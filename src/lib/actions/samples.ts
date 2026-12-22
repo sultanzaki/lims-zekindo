@@ -682,10 +682,10 @@ export async function bulkApproveSamplesAction(sampleIds: string[], password: st
     }
   }
 
+  if (approved > 0) await flash(`${approved} sample(s) approved`);
   revalidatePath("/dashboard");
   revalidatePath("/samples");
   revalidatePath("/notifications");
-  if (approved > 0) await flash(`${approved} sample(s) approved`);
   return { approved, skipped };
 }
 
