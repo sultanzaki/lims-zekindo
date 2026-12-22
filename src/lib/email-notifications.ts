@@ -2,7 +2,7 @@ import { after } from "next/server";
 import { prisma } from "@/lib/db";
 import { appUrl, sendMails, type Mail } from "@/lib/mailer";
 import { renderEmail } from "@/lib/email-template";
-import { parseVerdict } from "@/lib/spec";
+import { verdictOf } from "@/lib/spec";
 import { formatDateTime } from "@/lib/format";
 
 // Which moments email the requestor. Flip one to false to stop sending it.
@@ -74,7 +74,7 @@ export function emailRequestor(sampleId: string, event: RequestorEvent) {
     if (!sample?.requestorEmail || !sample.accessCode) return;
 
     const name = noDash(sample.name || sample.type, ", ");
-    const verdicts = sample.tests.map((t) => parseVerdict(t, t.result));
+    const verdicts = sample.tests.map((t) => verdictOf(t));
     const copy = {
       received: {
         subject: "Sample Anda Telah Diterima",

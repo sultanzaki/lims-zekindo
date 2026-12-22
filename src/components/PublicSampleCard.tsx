@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { parseVerdict, type ResultTypeConfig } from "@/lib/spec";
+import { verdictOf, type ResultTypeConfig } from "@/lib/spec";
 import { clientStageLabel, clientStageColors } from "@/lib/publicStage";
+import WorksheetTable from "@/components/WorksheetTable";
 import AttachmentGallery from "@/components/AttachmentGallery";
 import type { PublicSample, PublicSampleView } from "@/lib/publicSample";
 
@@ -282,6 +283,13 @@ export default function PublicSampleCard({
             )}
           </div>
 
+          {completed && sample.conclusion && (
+            <div className="border border-border-soft rounded-[14px] p-3.5">
+              <div className="text-[11px] text-faint tracking-wide uppercase font-semibold">Conclusion</div>
+              <p className="text-sm text-text mt-1 whitespace-pre-wrap">{sample.conclusion}</p>
+            </div>
+          )}
+
           <div className="flex flex-col gap-2.5">
             {testsWithUrls.map((test) => (
               <ParameterRow key={test.id} test={test} revealDetail={completed} />
@@ -308,19 +316,22 @@ type ParameterTest = ResultTypeConfig & {
   result: string | null;
   unit: string;
   spec: string;
+  judgement: string;
+  manualVerdict: string | null;
+  worksheet: { data: unknown } | null;
   attachments: { id: string; fileName: string; fileType: string; fileSize: number; url: string | null }[];
 };
 
 function ParameterRow({ test, revealDetail }: { test: ParameterTest; revealDetail: boolean }) {
   const submitted = test.status === "awaiting";
-  const verdict = revealDetail ? parseVerdict(test, test.result) : null;
+  const verdict = revealDetail ? verdictOf(test) : null;
 
   const pill = revealDetail
     ? verdict === "Fail"
       ? { label: "Fail", bg: "#FDECEA", color: "#B00016" }
       : verdict === "Pass"
         ? { label: "Pass", bg: "#E6F4EA", color: "#1E7A34" }
-        : { label: "Reported", bg: "#EEF2F5", color: "#5B6B74" }
+        : { label: verdict === "Info" ? "Informative" : "Reported", bg: "#EEF2F5", color: "#5B6B74" }
     : submitted
       ? { label: "Under review", bg: "#FEF3E0", color: "#9A6100" }
       : { label: "Not started", bg: "#EEF2F5", color: "#93A6B0" };
@@ -345,6 +356,7 @@ function ParameterRow({ test, revealDetail }: { test: ParameterTest; revealDetai
           <div className="text-[15px] font-bold text-text font-mono-data">
             {test.result} {test.unit}
           </div>
+          {test.worksheet && <WorksheetTable data={test.worksheet.data} />}
           {test.attachments.length > 0 && <AttachmentGallery attachments={test.attachments} canDownloadDocs={true} />}
         </div>
       )}

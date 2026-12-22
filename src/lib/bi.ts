@@ -7,7 +7,7 @@
 //   submitting user is actually recorded — Test rows themselves carry no
 //   technician reference).
 import { prisma } from "@/lib/db";
-import { parseVerdict } from "@/lib/spec";
+import { verdictOf } from "@/lib/spec";
 
 const OPEN_STATUSES = ["Pending Login", "In Testing", "Awaiting Supervisor Review", "Awaiting QA Approval"];
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -179,8 +179,8 @@ export async function getTechnicianPerformance(days = 90): Promise<TechnicianSta
     const targetHours = test.sample.sampleType?.targetTatHours ?? 48;
     const dueAt = test.sample.receivedDate.getTime() + targetHours * HOUR_MS;
     if (log.createdAt.getTime() <= dueAt) entry.onTime += 1;
-    const verdict = parseVerdict(test, test.result);
-    if (verdict) {
+    const verdict = verdictOf(test);
+    if (verdict === "Pass" || verdict === "Fail") {
       entry.verdictable += 1;
       if (verdict === "Fail") entry.fails += 1;
     }

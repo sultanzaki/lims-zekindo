@@ -203,6 +203,22 @@ export function parseVerdict(
   return parseStructuredVerdict(test, result);
 }
 
+export type Verdict = SpecVerdict | "Info";
+
+/**
+ * The verdict of a whole test. Manually judged tests carry the Supervisor's
+ * choice; everything else is computed from the spec.
+ */
+export function verdictOf(
+  test: ResultTypeConfig & { spec: string; result: string | null; judgement?: string; manualVerdict?: string | null }
+): Verdict {
+  if (test.judgement === "MANUAL") {
+    const v = test.manualVerdict;
+    return v === "Pass" || v === "Fail" || v === "Info" ? v : null;
+  }
+  return parseVerdict(test, test.result);
+}
+
 /**
  * Progress-bar limit dispatcher (mirrors specNumericLimit for structured
  * rows). Only "at most X" numeric specs have a meaningful bar today, on

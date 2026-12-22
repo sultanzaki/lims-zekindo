@@ -151,6 +151,7 @@ export async function createSampleAction(
           categoricalPassOptions: t.categoricalPassOptions,
           categoricalOrdered: t.categoricalOrdered,
           requiresAttachment: t.requiresAttachment,
+          judgement: t.judgement,
         }))
       : [{ name: `${sampleType.name} — Screening`, status: "pending", unit: "", spec: "Per SOP", order: 0, resultMode: "SINGLE", replicateCount: null, intervalPlan: null }];
 
@@ -449,7 +450,15 @@ async function emailSubmitters(sampleId: string, actorId: string, title: string,
   else emailNotices([notice]);
 }
 
-async function performSupervisorApprove(sample: { id: string; type: string }, user: { id: string; name: string; role: string; email: string }, outbox?: Notice[]) {
+const MANUAL_REVIEW_MESSAGE = "This sample has tests that need a manual verdict. Open the sample to choose them and write a conclusion.";
+
+async function needsManualVerdict(sampleId: string) {
+  return (await prisma.test.count({ where: { sampleId, judgement: "MANUAL", manualVerdict: null } })) > 0;
+}
+
+type ManualReview = { verdicts: { testId: string; verdict: string }[]; conclusion: string };
+
+async function performSupervisorApprove(sample: { id: string; type: string }, user: { id: string; name: string; role: string; email: string }, outbox?: Notice[], review?: ManualReview) {
   // Wrapped in one transaction so the status flip, custody event, and audit
   // entry either all land together or none do — previously each ran as its
   // own auto-committed statement, so a failure after the status write (a
@@ -466,6 +475,16 @@ async function performSupervisorApprove(sample: { id: string; type: string }, us
       data: { status: "Awaiting QA Approval", reviewedByRole: user.role },
     });
     if (updated.count === 0) throw new Error("Sample no longer awaiting supervisor review");
+    if (review) {
+      for (const { testId, verdict } of review.verdicts) {
+        await tx.test.updateMany({ where: { id: testId, sampleId: sample.id, judgement: "MANUAL" }, data: { manualVerdict: verdict } });
+      }
+      await tx.sample.update({ where: { id: sample.id }, data: { conclusion: review.conclusion } });
+    }
+    // No path (bulk, assistant, mobile) may endorse past an undecided manual test.
+    if ((await tx.test.count({ where: { sampleId: sample.id, judgement: "MANUAL", manualVerdict: null } })) > 0) {
+      throw new Error("Manual verdict missing");
+    }
     const eventCount = await tx.custodyEvent.count({ where: { sampleId: sample.id } });
     await tx.sample.update({
       where: { id: sample.id },
@@ -478,7 +497,10 @@ async function performSupervisorApprove(sample: { id: string; type: string }, us
         entityType: "Sample",
         entityId: sample.id,
         detail: `e-signed by ${user.email}`,
-        metadata: { status: { from: "Awaiting Supervisor Review", to: "Awaiting QA Approval" } },
+        metadata: {
+          status: { from: "Awaiting Supervisor Review", to: "Awaiting QA Approval" },
+          ...(review ? { manualReview: { from: null, to: review } } : {}),
+        },
       },
       tx
     );
@@ -543,8 +565,21 @@ export async function supervisorApproveAction(
   const sample = await prisma.sample.findUnique({ where: { id: sampleId } });
   if (!sample || sample.status !== "Awaiting Supervisor Review") return { error: "This sample is no longer awaiting supervisor review." };
 
+  const manualTests = await prisma.test.findMany({ where: { sampleId, judgement: "MANUAL" }, select: { id: true, name: true } });
+  let review: ManualReview | undefined;
+  if (manualTests.length > 0) {
+    const verdicts = manualTests.map((t) => ({ testId: t.id, verdict: String(formData.get(`verdict:${t.id}`) || "") }));
+    if (verdicts.some((v) => !["Pass", "Fail", "Info"].includes(v.verdict))) {
+      return { error: "Choose a verdict for every manually judged test." };
+    }
+    const conclusion = String(formData.get("conclusion") || "").trim();
+    if (!conclusion) return { error: "Write a conclusion for this sample." };
+    if (conclusion.length > 2000) return { error: "Keep the conclusion under 2,000 characters." };
+    review = { verdicts, conclusion };
+  }
+
   try {
-    await performSupervisorApprove(sample, user);
+    await performSupervisorApprove(sample, user, undefined, review);
   } catch (e) {
     return handleActionError(e);
   }
@@ -691,6 +726,10 @@ export async function bulkApproveSamplesAction(sampleIds: string[], password: st
         continue;
       }
       if (sample.status === "Awaiting Supervisor Review" && canReviewAsSupervisor(user.accessRole)) {
+        if (await needsManualVerdict(sampleId)) {
+          skipped.push({ id: sampleId, reason: MANUAL_REVIEW_MESSAGE });
+          continue;
+        }
         await performSupervisorApprove(sample, user, outbox);
         approved++;
       } else if (sample.status === "Awaiting QA Approval" && canApproveAsQa(user.accessRole)) {
@@ -732,6 +771,7 @@ export async function approveSampleForAssistant(sampleId: string, actingUser: As
   if (!sample) return { ok: false, error: "Sample not found." };
 
   if (sample.status === "Awaiting Supervisor Review" && canReviewAsSupervisor(actingUser.accessRole)) {
+    if (await needsManualVerdict(sampleId)) return { ok: false, error: MANUAL_REVIEW_MESSAGE };
     await performSupervisorApprove(sample, actingUser);
     revalidatePath("/dashboard");
     revalidatePath("/samples");
@@ -911,6 +951,7 @@ export async function retestSampleAction(originalSampleId: string) {
           categoricalPassOptions: t.categoricalPassOptions,
           categoricalOrdered: t.categoricalOrdered,
           requiresAttachment: t.requiresAttachment,
+          judgement: t.judgement,
         })),
       },
       custodyEvents: {

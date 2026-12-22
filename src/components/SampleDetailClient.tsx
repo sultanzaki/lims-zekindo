@@ -6,7 +6,7 @@ import type { getSampleDetail } from "@/lib/data";
 import type { FormState } from "@/lib/actions/samples";
 import { formatDateTime } from "@/lib/format";
 import { CUSTODY_DOT_COLOR, STATUS_STYLES, TEST_STATUS_STYLES, type SampleStatus, type TestStatus } from "@/lib/status";
-import { parseVerdict, numericLimitFor } from "@/lib/spec";
+import { verdictOf, numericLimitFor } from "@/lib/spec";
 import StatusBadge from "@/components/StatusBadge";
 import StorageLocationForm from "@/components/StorageLocationForm";
 import ReviewPanel from "@/components/ReviewPanel";
@@ -95,10 +95,13 @@ export default function SampleDetailClient({
       {sample.tests.map((test) => {
         const st = TEST_STATUS_STYLES[test.status as TestStatus];
         const hasResult = test.result != null;
-        const verdict = hasResult ? parseVerdict(test, test.result) : null;
+        const verdict = hasResult ? verdictOf(test) : null;
         const verdictBg = verdict === "Pass" ? "#E6F4EA" : verdict === "Fail" ? "#FDECEA" : "#EEF2F5";
         const verdictColor = verdict === "Pass" ? "#1E7A34" : verdict === "Fail" ? "#B00016" : "#5B6B74";
-        const verdictNote = verdict === "Pass" ? "Within limit" : verdict === "Fail" ? "Exceeds limit" : "Manual review";
+        const manual = test.judgement === "MANUAL";
+        const verdictNote = manual
+          ? verdict ? "Judged by Supervisor" : "Awaiting judgement"
+          : verdict === "Pass" ? "Within limit" : verdict === "Fail" ? "Exceeds limit" : "Manual review";
         const limit = numericLimitFor(test);
         const resultN = parseResultNumber(test.result);
         const showBar = hasResult && limit != null && limit > 0 && resultN != null && /^[≤<]/.test(test.spec.trim());
@@ -133,7 +136,7 @@ export default function SampleDetailClient({
                   </div>
                   <div className="w-[92px] px-3 py-3 flex flex-col justify-center" style={{ background: verdictBg }}>
                     <div className="text-[13px] font-bold leading-tight" style={{ color: verdictColor }}>
-                      {verdict ?? "—"}
+                      {verdict === "Info" ? "Informative" : (verdict ?? "—")}
                     </div>
                     <div className="text-[11px] mt-0.5 opacity-80" style={{ color: verdictColor }}>
                       {verdictNote}
@@ -177,6 +180,14 @@ export default function SampleDetailClient({
               </div>
             )}
 
+            {(test.status === "pending" || test.worksheet) && (
+              <div className={`${test.worksheet ? "flex" : "hidden md:flex"} px-[15px] py-2.5 border-t border-border-soft`}>
+                <Link href={`/samples/${sample.id}/tests/${test.id}/worksheet`} className="text-xs font-semibold text-primary">
+                  {test.worksheet ? "Open worksheet" : "Create worksheet"}
+                </Link>
+              </div>
+            )}
+
             {test.attachments.length > 0 && (
               <div className="px-[15px] py-3 border-t border-border-soft flex flex-col gap-1.5">
                 <div className="text-[11px] text-faint tracking-wide uppercase font-semibold">
@@ -189,6 +200,13 @@ export default function SampleDetailClient({
         );
       })}
 
+      {sample.conclusion && (
+        <div className="bg-white border border-border rounded-[18px] md:rounded-2xl shadow-card p-4">
+          <div className="text-[11px] text-faint tracking-wide uppercase font-semibold">Conclusion</div>
+          <p className="text-sm text-text mt-1 whitespace-pre-wrap">{sample.conclusion}</p>
+        </div>
+      )}
+
       {status === "Awaiting Supervisor Review" && (
         <ReviewPanel
           title="Supervisor Review"
@@ -197,6 +215,7 @@ export default function SampleDetailClient({
           approveAction={actions.supervisorApproveAction}
           rejectAction={actions.supervisorRejectAction}
           approveLabel="Endorse"
+          manualTests={sample.tests.filter((t) => t.judgement === "MANUAL").map((t) => ({ id: t.id, name: t.name }))}
         />
       )}
 
