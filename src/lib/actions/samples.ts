@@ -2,6 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { randomUUID } from "crypto";
+import type { Prisma } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
@@ -387,8 +388,15 @@ export async function deleteSampleReportAction(sampleId: string, reportId: strin
   revalidatePath(`/samples/${sampleId}`);
 }
 
-async function openDeviationForRejection(sampleId: string, sampleType: string, userId: string, stage: string, reason?: string) {
-  await prisma.deviation.create({
+async function openDeviationForRejection(
+  sampleId: string,
+  sampleType: string,
+  userId: string,
+  stage: string,
+  reason: string | undefined,
+  client: Prisma.TransactionClient | typeof prisma = prisma
+) {
+  await client.deviation.create({
     data: {
       sampleId,
       description: reason
@@ -418,59 +426,80 @@ async function verifySignature(userId: string, formData: FormData): Promise<{ us
 // one sample at a time through the review panel — the only thing bulk mode
 // changes is how many samples get looped through, not what happens to each.
 async function performSupervisorApprove(sample: { id: string }, user: { id: string; name: string; role: string; email: string }) {
-  // Conditional update — the status guard lives in the WHERE clause, so two
-  // reviewers approving at the same instant can't both pass the pre-check
-  // and double-transition the sample. Exactly one caller wins. (updateMany
-  // can't nest custodyEvents.create, so the transition is split: the guarded
-  // status flip first, then the custody event on the row we just won.)
-  const updated = await prisma.sample.updateMany({
-    where: { id: sample.id, status: "Awaiting Supervisor Review" },
-    data: { status: "Awaiting QA Approval", reviewedByRole: user.role },
-  });
-  if (updated.count === 0) throw new Error("Sample no longer awaiting supervisor review");
-  const eventCount = await prisma.custodyEvent.count({ where: { sampleId: sample.id } });
-  await prisma.sample.update({
-    where: { id: sample.id },
-    data: { custodyEvents: { create: [{ label: `Supervisor Reviewed (${user.name})`, time: new Date(), order: eventCount }] } },
-  });
-  await logAudit({
-    userId: user.id,
-    action: "sample.supervisor_approved",
-    entityType: "Sample",
-    entityId: sample.id,
-    detail: `e-signed by ${user.email}`,
-    metadata: { status: { from: "Awaiting Supervisor Review", to: "Awaiting QA Approval" } },
+  // Wrapped in one transaction so the status flip, custody event, and audit
+  // entry either all land together or none do — previously each ran as its
+  // own auto-committed statement, so a failure after the status write (a
+  // dropped connection, say) could leave the DB already transitioned while
+  // the user was told the action failed, with no audit trail of it.
+  await prisma.$transaction(async (tx) => {
+    // Conditional update — the status guard lives in the WHERE clause, so two
+    // reviewers approving at the same instant can't both pass the pre-check
+    // and double-transition the sample. Exactly one caller wins. (updateMany
+    // can't nest custodyEvents.create, so the transition is split: the guarded
+    // status flip first, then the custody event on the row we just won.)
+    const updated = await tx.sample.updateMany({
+      where: { id: sample.id, status: "Awaiting Supervisor Review" },
+      data: { status: "Awaiting QA Approval", reviewedByRole: user.role },
+    });
+    if (updated.count === 0) throw new Error("Sample no longer awaiting supervisor review");
+    const eventCount = await tx.custodyEvent.count({ where: { sampleId: sample.id } });
+    await tx.sample.update({
+      where: { id: sample.id },
+      data: { custodyEvents: { create: [{ label: `Supervisor Reviewed (${user.name})`, time: new Date(), order: eventCount }] } },
+    });
+    await logAudit(
+      {
+        userId: user.id,
+        action: "sample.supervisor_approved",
+        entityType: "Sample",
+        entityId: sample.id,
+        detail: `e-signed by ${user.email}`,
+        metadata: { status: { from: "Awaiting Supervisor Review", to: "Awaiting QA Approval" } },
+      },
+      tx
+    );
   });
 }
 
 async function performQaApprove(sample: { id: string; type: string }, user: { id: string; name: string; role: string; email: string }) {
-  // Same guarded transition as performSupervisorApprove — the status check
-  // lives in the WHERE so only one concurrent approver wins.
-  const updated = await prisma.sample.updateMany({
-    where: { id: sample.id, status: "Awaiting QA Approval" },
-    data: { status: "Complete", approvedBy: `${user.name}, ${user.role}`, approvedAt: new Date() },
-  });
-  if (updated.count === 0) throw new Error("Sample no longer awaiting QA approval");
-  const eventCount = await prisma.custodyEvent.count({ where: { sampleId: sample.id } });
-  const submitterIds = await getSubmitterIds(sample.id);
-  await prisma.sample.update({
-    where: { id: sample.id },
-    data: { custodyEvents: { create: [{ label: "QA Approved", time: new Date(), order: eventCount }] } },
-  });
-  await prisma.test.updateMany({ where: { sampleId: sample.id, status: "awaiting" }, data: { status: "complete" } });
-  await notifyUsers({
-    userIds: [user.id, ...submitterIds],
-    title: `Result approved — ${sample.id}`,
-    body: `${sample.type} passed QA review and is ready for release.`,
-    sampleId: sample.id,
-  });
-  await logAudit({
-    userId: user.id,
-    action: "sample.qa_approved",
-    entityType: "Sample",
-    entityId: sample.id,
-    detail: `e-signed by ${user.email}`,
-    metadata: { status: { from: "Awaiting QA Approval", to: "Complete" } },
+  // Same reasoning as performSupervisorApprove — without this, a failure
+  // between the status flip and the test.updateMany below could leave the
+  // Sample "Complete" while one of its Tests is permanently stuck "awaiting".
+  await prisma.$transaction(async (tx) => {
+    // Same guarded transition as performSupervisorApprove — the status check
+    // lives in the WHERE so only one concurrent approver wins.
+    const updated = await tx.sample.updateMany({
+      where: { id: sample.id, status: "Awaiting QA Approval" },
+      data: { status: "Complete", approvedBy: `${user.name}, ${user.role}`, approvedAt: new Date() },
+    });
+    if (updated.count === 0) throw new Error("Sample no longer awaiting QA approval");
+    const eventCount = await tx.custodyEvent.count({ where: { sampleId: sample.id } });
+    const submitterIds = await getSubmitterIds(sample.id, tx);
+    await tx.sample.update({
+      where: { id: sample.id },
+      data: { custodyEvents: { create: [{ label: "QA Approved", time: new Date(), order: eventCount }] } },
+    });
+    await tx.test.updateMany({ where: { sampleId: sample.id, status: "awaiting" }, data: { status: "complete" } });
+    await notifyUsers(
+      {
+        userIds: [user.id, ...submitterIds],
+        title: `Result approved — ${sample.id}`,
+        body: `${sample.type} passed QA review and is ready for release.`,
+        sampleId: sample.id,
+      },
+      tx
+    );
+    await logAudit(
+      {
+        userId: user.id,
+        action: "sample.qa_approved",
+        entityType: "Sample",
+        entityId: sample.id,
+        detail: `e-signed by ${user.email}`,
+        metadata: { status: { from: "Awaiting QA Approval", to: "Complete" } },
+      },
+      tx
+    );
   });
 }
 
@@ -500,34 +529,43 @@ export async function supervisorApproveAction(
 }
 
 async function performSupervisorReject(sample: { id: string; type: string }, user: { id: string; name: string; email: string }, reason?: string) {
-  // Guarded transition — same anti-double-action pattern as approve.
-  const updated = await prisma.sample.updateMany({
-    where: { id: sample.id, status: "Awaiting Supervisor Review" },
-    data: { status: "Rejected" },
-  });
-  if (updated.count === 0) throw new Error("Sample no longer awaiting supervisor review");
-  const eventCount = await prisma.custodyEvent.count({ where: { sampleId: sample.id } });
-  const submitterIds = await getSubmitterIds(sample.id);
-  await prisma.sample.update({
-    where: { id: sample.id },
-    data: { custodyEvents: { create: [{ label: `Supervisor Rejected (${user.name})`, detail: reason, time: new Date(), order: eventCount }] } },
-  });
-  await notifyUsers({
-    userIds: [user.id, ...submitterIds],
-    title: `Supervisor rejected ${sample.id}`,
-    body: reason
-      ? `${sample.type}: ${reason}`
-      : `${sample.type} did not pass supervisor review. Recollection may be required.`,
-    sampleId: sample.id,
-  });
-  await openDeviationForRejection(sample.id, sample.type, user.id, "supervisor", reason);
-  await logAudit({
-    userId: user.id,
-    action: "sample.supervisor_rejected",
-    entityType: "Sample",
-    entityId: sample.id,
-    detail: `e-signed by ${user.email}`,
-    metadata: { status: { from: "Awaiting Supervisor Review", to: "Rejected" } },
+  // Transactional for the same reason as performSupervisorApprove/performQaApprove.
+  await prisma.$transaction(async (tx) => {
+    // Guarded transition — same anti-double-action pattern as approve.
+    const updated = await tx.sample.updateMany({
+      where: { id: sample.id, status: "Awaiting Supervisor Review" },
+      data: { status: "Rejected" },
+    });
+    if (updated.count === 0) throw new Error("Sample no longer awaiting supervisor review");
+    const eventCount = await tx.custodyEvent.count({ where: { sampleId: sample.id } });
+    const submitterIds = await getSubmitterIds(sample.id, tx);
+    await tx.sample.update({
+      where: { id: sample.id },
+      data: { custodyEvents: { create: [{ label: `Supervisor Rejected (${user.name})`, detail: reason, time: new Date(), order: eventCount }] } },
+    });
+    await notifyUsers(
+      {
+        userIds: [user.id, ...submitterIds],
+        title: `Supervisor rejected ${sample.id}`,
+        body: reason
+          ? `${sample.type}: ${reason}`
+          : `${sample.type} did not pass supervisor review. Recollection may be required.`,
+        sampleId: sample.id,
+      },
+      tx
+    );
+    await openDeviationForRejection(sample.id, sample.type, user.id, "supervisor", reason, tx);
+    await logAudit(
+      {
+        userId: user.id,
+        action: "sample.supervisor_rejected",
+        entityType: "Sample",
+        entityId: sample.id,
+        detail: `e-signed by ${user.email}`,
+        metadata: { status: { from: "Awaiting Supervisor Review", to: "Rejected" } },
+      },
+      tx
+    );
   });
 }
 
@@ -712,32 +750,41 @@ export async function rejectSampleForAssistant(sampleId: string, actingUser: Ass
 }
 
 async function performQaReject(sample: { id: string; type: string }, user: { id: string; name: string; email: string }, reason?: string) {
-  // Guarded transition — same anti-double-action pattern as approve.
-  const updated = await prisma.sample.updateMany({
-    where: { id: sample.id, status: "Awaiting QA Approval" },
-    data: { status: "Rejected" },
-  });
-  if (updated.count === 0) throw new Error("Sample no longer awaiting QA approval");
-  const eventCount = await prisma.custodyEvent.count({ where: { sampleId: sample.id } });
-  const submitterIds = await getSubmitterIds(sample.id);
-  await prisma.sample.update({
-    where: { id: sample.id },
-    data: { custodyEvents: { create: [{ label: "QA Rejected", detail: reason, time: new Date(), order: eventCount }] } },
-  });
-  await notifyUsers({
-    userIds: [user.id, ...submitterIds],
-    title: `QA rejected ${sample.id}`,
-    body: reason ? `${sample.type}: ${reason}` : `${sample.type} did not meet spec. Recollection requested.`,
-    sampleId: sample.id,
-  });
-  await openDeviationForRejection(sample.id, sample.type, user.id, "QA", reason);
-  await logAudit({
-    userId: user.id,
-    action: "sample.qa_rejected",
-    entityType: "Sample",
-    entityId: sample.id,
-    detail: `e-signed by ${user.email}`,
-    metadata: { status: { from: "Awaiting QA Approval", to: "Rejected" } },
+  // Transactional for the same reason as performSupervisorApprove/performQaApprove.
+  await prisma.$transaction(async (tx) => {
+    // Guarded transition — same anti-double-action pattern as approve.
+    const updated = await tx.sample.updateMany({
+      where: { id: sample.id, status: "Awaiting QA Approval" },
+      data: { status: "Rejected" },
+    });
+    if (updated.count === 0) throw new Error("Sample no longer awaiting QA approval");
+    const eventCount = await tx.custodyEvent.count({ where: { sampleId: sample.id } });
+    const submitterIds = await getSubmitterIds(sample.id, tx);
+    await tx.sample.update({
+      where: { id: sample.id },
+      data: { custodyEvents: { create: [{ label: "QA Rejected", detail: reason, time: new Date(), order: eventCount }] } },
+    });
+    await notifyUsers(
+      {
+        userIds: [user.id, ...submitterIds],
+        title: `QA rejected ${sample.id}`,
+        body: reason ? `${sample.type}: ${reason}` : `${sample.type} did not meet spec. Recollection requested.`,
+        sampleId: sample.id,
+      },
+      tx
+    );
+    await openDeviationForRejection(sample.id, sample.type, user.id, "QA", reason, tx);
+    await logAudit(
+      {
+        userId: user.id,
+        action: "sample.qa_rejected",
+        entityType: "Sample",
+        entityId: sample.id,
+        detail: `e-signed by ${user.email}`,
+        metadata: { status: { from: "Awaiting QA Approval", to: "Rejected" } },
+      },
+      tx
+    );
   });
 }
 

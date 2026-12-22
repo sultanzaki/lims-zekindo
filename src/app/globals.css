@@ -89,6 +89,21 @@ body {
   }
 }
 
+/* Dashboard-only: the AI Assistant button (AssistantWidget.tsx) floats
+   above the bottom nav on mobile at `96px + 14px` from the bottom — its
+   own footprint (14px gap + 56px button + a little breathing room) needs
+   to be cleared too, or it sits on top of the last card/row instead of in
+   genuinely empty space below it. */
+.pb-bottom-nav-fab {
+  padding-bottom: calc(96px + 14px + 56px + 12px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .pb-bottom-nav-fab {
+    padding-bottom: 0;
+  }
+}
+
 html {
   overscroll-behavior-y: none;
 }
