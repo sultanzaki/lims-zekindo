@@ -75,6 +75,7 @@ model Sample {
   status           String
   accessCode       String?   @unique
   requestorName    String?
+  requestorEmail   String?
   businessUnitId   String?
   businessUnit     BusinessUnit? @relation(fields: [businessUnitId], references: [id], onDelete: SetNull)
   collectedBy      String

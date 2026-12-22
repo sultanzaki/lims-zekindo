@@ -263,6 +263,7 @@ export default function SampleDetailClient({
         <InfoRow label="Sample type" value={sample.type} />
         <InfoRow label="Source" value={sample.source} />
         <InfoRow label="Requestor" value={sample.requestorName || "Not set"} />
+        <InfoRow label="Requestor Email" value={sample.requestorEmail || "Not set"} />
         <InfoRow label="Business unit" value={sample.businessUnit?.name || "Not set"} />
         <InfoRow label="Priority" value={sample.priority} />
         <InfoRow label="Collected by" value={sample.collectedBy} />

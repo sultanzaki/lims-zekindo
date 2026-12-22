@@ -14,6 +14,7 @@ import { uploadAttachment, deleteAttachment } from "@/lib/storage";
 import { detectUploadType } from "@/lib/fileType";
 import { parseJakartaLocalDateTime } from "@/lib/tz";
 import { generateAccessCode } from "@/lib/tracking";
+import { parseOptionalEmail } from "@/lib/email";
 import { notifyUsers, getSubmitterIds } from "@/lib/notify";
 import { toUserMessage, handleActionError } from "@/lib/userFacingError";
 import {
@@ -62,6 +63,7 @@ export async function createSampleAction(
   const source = String(formData.get("source") || "").trim();
   const requestorName = String(formData.get("requestorName") || "").trim();
   const businessUnitId = String(formData.get("businessUnitId") || "").trim();
+  const requestorEmail = parseOptionalEmail(formData.get("requestorEmail"));
   const collectedBy = String(formData.get("collectedBy") || user.name).trim();
   const collectedDateRaw = String(formData.get("collectedDate") || "");
   const storageLocation = String(formData.get("storageLocation") || "").trim();
@@ -73,6 +75,9 @@ export async function createSampleAction(
   }
   if (!sampleTypeId) {
     return { error: "Select a sample type." };
+  }
+  if (!requestorEmail) {
+    return { error: "Enter a valid requestor email, or leave it blank." };
   }
 
   // --- Duplicate-sample guard ------------------------------------------
@@ -158,6 +163,7 @@ export async function createSampleAction(
       status: "Pending Login",
       accessCode: generateAccessCode(),
       requestorName: requestorName || null,
+      requestorEmail: requestorEmail.email,
       businessUnitId: businessUnitId || null,
       collectedBy: collectedBy || user.name,
       collectedDate,
@@ -844,6 +850,7 @@ export async function retestSampleAction(originalSampleId: string) {
       status: "Pending Login",
       accessCode: generateAccessCode(),
       requestorName: original.requestorName,
+      requestorEmail: original.requestorEmail,
       businessUnitId: original.businessUnitId,
       collectedBy: user.name,
       collectedDate: now,
@@ -916,7 +923,10 @@ export async function updateSampleAction(
   const source = String(formData.get("source") || "").trim();
   const collectedDateRaw = String(formData.get("collectedDate") || "");
 
+  const requestorEmail = parseOptionalEmail(formData.get("requestorEmail"));
+
   if (!name) return { error: "Enter a sample name." };
+  if (!requestorEmail) return { error: "Enter a valid requestor email, or leave it blank." };
   if (!source) return { error: "Enter a source / location." };
   if (!collectedDateRaw) return { error: "Enter the collection date & time." };
 
@@ -925,10 +935,10 @@ export async function updateSampleAction(
 
   await prisma.sample.update({
     where: { id: sampleId },
-    data: { name, requestorName: requestorName || null, source, collectedDate },
+    data: { name, requestorName: requestorName || null, requestorEmail: requestorEmail.email, source, collectedDate },
   });
 
-  await logAudit({ userId: user.id, action: "sample.edited", entityType: "Sample", entityId: sampleId, detail: `name/requestor/source/collectedDate updated by ${user.name}` });
+  await logAudit({ userId: user.id, action: "sample.edited", entityType: "Sample", entityId: sampleId, detail: `name/requestor/requestor email/source/collectedDate updated by ${user.name}` });
 
   revalidatePath(`/samples/${sampleId}`);
   redirect(`/samples/${sampleId}`);

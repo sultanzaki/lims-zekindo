@@ -266,6 +266,18 @@ export default function NewSampleForm({
             className={inputClass}
           />
         </Field>
+
+        <Field label="Requestor Email (optional)" htmlFor="requestorEmail">
+          <input
+            id="requestorEmail"
+            name="requestorEmail"
+            type="email"
+            pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+            maxLength={254}
+            placeholder="name@company.com"
+            className={inputClass}
+          />
+        </Field>
       </div>
 
       <div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:gap-x-4 md:gap-y-5">
