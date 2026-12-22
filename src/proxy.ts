@@ -57,5 +57,6 @@ export const config = {
     "/inventory/:path*",
     "/deviations/:path*",
     "/help/:path*",
+    "/requests/:path*",
   ],
 };

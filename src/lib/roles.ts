@@ -27,3 +27,7 @@ export function canManageInventoryAndCatalog(role: string) {
 export function canViewAnalytics(role: string) {
   return role === "SUPERVISOR" || role === "QA_MANAGER" || role === "ADMIN";
 }
+
+export function canTriageRequests(role: string) {
+  return role === "SUPERVISOR" || role === "QA_MANAGER" || role === "ADMIN";
+}

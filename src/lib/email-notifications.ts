@@ -9,12 +9,12 @@ import { formatDateTime } from "@/lib/format";
 const REQUESTOR_EMAIL_EVENTS = { received: true, completed: true, rejected: true };
 export type RequestorEvent = keyof typeof REQUESTOR_EMAIL_EVENTS;
 
-export type Notice = { userIds: string[]; title: string; body: string; sampleId?: string };
+export type Notice = { userIds: string[]; title: string; body: string; sampleId?: string; path?: string };
 
 const noDash = (text: string, joiner: string) => text.replace(/\s*—\s*/g, joiner);
 
 // Runs after the response is sent; an email problem never fails the action.
-function later(job: () => Promise<void>) {
+export function later(job: () => Promise<void>) {
   const safe = () => job().catch((err) => console.error("Email job failed:", err));
   try {
     after(safe);
@@ -35,7 +35,7 @@ export function emailNotices(notices: Notice[]) {
       "Anda menerima email ini karena terdaftar sebagai pengguna Zekindo LIMS.",
       "Pengiriman email dapat diatur melalui menu Notification Settings.",
     ];
-    const urlFor = (n: Notice) => (n.sampleId ? `${appUrl()}/samples/${n.sampleId}` : `${appUrl()}/notifications`);
+    const urlFor = (n: Notice) => `${appUrl()}${n.path ?? (n.sampleId ? `/samples/${n.sampleId}` : "/notifications")}`;
     const mails: Mail[] = [];
     for (const user of users) {
       const mine = notices.filter((n) => n.userIds.includes(user.id));
@@ -53,7 +53,7 @@ export function emailNotices(notices: Notice[]) {
             ? {
                 body: noDash(single.body, ", "),
                 meta: single.sampleId ? [["Sample ID", single.sampleId]] : [],
-                cta: { label: single.sampleId ? "View Sample" : "View Notifications", url: urlFor(single) },
+                cta: { label: single.path ? "Open in LIMS" : single.sampleId ? "View Sample" : "View Notifications", url: urlFor(single) },
               }
             : {
                 items: mine.map((n) => ({ title: noDash(n.title, ": "), body: noDash(n.body, ", "), url: urlFor(n) })),

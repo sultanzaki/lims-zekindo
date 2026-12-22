@@ -19,6 +19,7 @@ import {
   Warehouse,
   Users,
   Mail,
+  Inbox,
   FileClock,
   KeyRound,
   CircleHelp,
@@ -29,7 +30,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { signOutAction } from "@/lib/actions/auth";
-import { canReviewAsSupervisor, canManageInventoryAndCatalog, canViewAnalytics, isAdmin } from "@/lib/roles";
+import { canTriageRequests, canReviewAsSupervisor, canManageInventoryAndCatalog, canViewAnalytics, isAdmin } from "@/lib/roles";
 import { GlobalSearchDesktop } from "@/components/GlobalSearch";
 import NotificationsBell from "@/components/NotificationsBell";
 
@@ -81,6 +82,10 @@ function buildGroups(role: string): NavGroup[] {
       ],
     },
   ];
+
+  if (canTriageRequests(role)) {
+    groups[0].items.splice(2, 0, { href: "/requests", label: "Test Requests", icon: Inbox });
+  }
 
   const insights: NavItem[] = [];
   if (canViewAnalytics(role)) insights.push({ href: "/analytics", label: "Analytics", icon: BarChart3 });

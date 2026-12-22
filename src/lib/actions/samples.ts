@@ -15,6 +15,8 @@ import { uploadAttachment, deleteAttachment } from "@/lib/storage";
 import { detectUploadType } from "@/lib/fileType";
 import { parseJakartaLocalDateTime } from "@/lib/tz";
 import { generateAccessCode } from "@/lib/tracking";
+import { canTriageRequests } from "@/lib/roles";
+import { OPEN_REQUEST_STATUSES } from "@/lib/test-requests";
 import { parseOptionalEmail } from "@/lib/email";
 import { emailNotices, emailRequestor, type Notice } from "@/lib/email-notifications";
 import { notifyUsers, getSubmitterIds } from "@/lib/notify";
@@ -71,6 +73,10 @@ export async function createSampleAction(
   const storageLocation = String(formData.get("storageLocation") || "").trim();
   const priorityRaw = String(formData.get("priority") || "Routine");
   const priority = ["Routine", "Urgent", "STAT"].includes(priorityRaw) ? priorityRaw : "Routine";
+  const requestId = String(formData.get("requestId") || "");
+  if (requestId && !canTriageRequests(user.accessRole)) {
+    return { error: "Only a Supervisor, QA Manager or Admin can accept a test request." };
+  }
 
   if (!name) {
     return { error: "Enter a sample name." };
@@ -155,37 +161,51 @@ export async function createSampleAction(
         }))
       : [{ name: `${sampleType.name} — Screening`, status: "pending", unit: "", spec: "Per SOP", order: 0, resultMode: "SINGLE", replicateCount: null, intervalPlan: null }];
 
-  await prisma.sample.create({
-    data: {
-      id,
-      name,
-      priority,
-      type: sampleType.name,
-      sampleTypeId: sampleType.id,
-      source: source || "—",
-      status: "Pending Login",
-      accessCode: generateAccessCode(),
-      requestorName: requestorName || null,
-      requestorEmail: requestorEmail.email,
-      businessUnitId: businessUnitId || null,
-      collectedBy: collectedBy || user.name,
-      collectedDate,
-      receivedDate: now,
-      container: "Sterile bag",
-      storageLocation: storageLocation || null,
-      retentionUntil,
-      tests: { create: testsToCreate },
-      custodyEvents: {
-        create: [
-          { label: "Collected", time: collectedDate, order: 0 },
-          { label: "Received at Lab", time: now, order: 1 },
-          { label: "Logged In", time: now, order: 2 },
-        ],
+  const accepted = await prisma.$transaction(async (tx) => {
+    // Claim the request first so two people can't accept the same one.
+    if (requestId) {
+      const claimed = await tx.testRequest.updateMany({
+        where: { id: requestId, status: { in: OPEN_REQUEST_STATUSES } },
+        data: { status: "Accepted", handledBy: user.name, handledAt: new Date() },
+      });
+      if (claimed.count === 0) return false;
+    }
+    await tx.sample.create({
+      data: {
+        id,
+        name,
+        priority,
+        type: sampleType.name,
+        sampleTypeId: sampleType.id,
+        source: source || "—",
+        status: "Pending Login",
+        accessCode: generateAccessCode(),
+        requestorName: requestorName || null,
+        requestorEmail: requestorEmail.email,
+        businessUnitId: businessUnitId || null,
+        collectedBy: collectedBy || user.name,
+        collectedDate,
+        receivedDate: now,
+        container: "Sterile bag",
+        storageLocation: storageLocation || null,
+        retentionUntil,
+        tests: { create: testsToCreate },
+        custodyEvents: {
+          create: [
+            { label: "Collected", time: collectedDate, order: 0 },
+            { label: "Received at Lab", time: now, order: 1 },
+            { label: "Logged In", time: now, order: 2 },
+          ],
+        },
       },
-    },
+    });
+    if (requestId) await tx.testRequest.update({ where: { id: requestId }, data: { sampleId: id } });
+    return true;
   });
+  if (!accepted) return { error: "This test request has already been handled." };
 
   await logAudit({ userId: user.id, action: "sample.created", entityType: "Sample", entityId: id });
+  if (requestId) await logAudit({ userId: user.id, action: "request.accepted", entityType: "TestRequest", entityId: requestId, detail: id });
   emailRequestor(id, "received");
 
   revalidatePath("/dashboard");
