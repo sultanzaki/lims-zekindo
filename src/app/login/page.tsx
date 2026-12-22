@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Eye, EyeOff, Lock, User } from "lucide-react";
 import { loginAction, type LoginState } from "@/lib/actions/auth";
 import ColonyPlate from "@/components/ColonyPlate";
+import SampleJourney from "@/components/SampleJourney";
 import Button from "@/components/ui/Button";
 
 const initialState: LoginState = {};
@@ -22,11 +23,14 @@ export default function LoginPage() {
     <div className="min-h-dvh flex flex-col bg-white lg:grid lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel: a band on phones, the left half on wide screens */}
       <aside className="relative overflow-hidden bg-[linear-gradient(150deg,#2b8db8_0%,#1a5f7a_45%,#0d3446_100%)] text-white px-7 pt-10 pb-16 lg:p-14 lg:flex lg:flex-col lg:justify-between">
-        <ColonyPlate className="absolute w-[260px] -right-20 -top-16 lg:w-[min(78%,520px)] lg:-right-24 lg:top-auto lg:-bottom-24" />
-        <div className="relative inline-flex self-start bg-white rounded-xl px-4 py-2.5">
-          <Image src="/zekindo-logo.png" alt="Zekindo Chemicals" width={110} height={37} className="h-7 w-auto" priority />
+        <div aria-hidden="true" className="aurora aurora-a" />
+        <div aria-hidden="true" className="aurora aurora-b" />
+        <div className="absolute w-[260px] -right-20 -top-16 lg:w-[min(70%,460px)] lg:-right-28 lg:top-auto lg:-bottom-32">
+          <ColonyPlate className="dish w-full" />
         </div>
-        <div className="relative mt-8 lg:my-auto lg:max-w-[440px]">
+        {/* The logo file is blue and black; the filter turns it solid white. */}
+        <Image src="/zekindo-logo.png" alt="Zekindo Chemicals" width={140} height={47} className="relative self-start h-10 lg:h-12 w-auto brightness-0 invert" priority />
+        <div className="relative mt-8 lg:my-auto lg:max-w-[440px] rise">
           <h1 className="text-[26px] lg:text-[40px] font-bold leading-[1.18] tracking-tight">
             Every sample,
             <br />
@@ -35,13 +39,14 @@ export default function LoginPage() {
           <p className="mt-3 text-[13px] lg:text-[15px] text-white/70 leading-relaxed max-w-[300px] lg:max-w-[380px]">
             Laboratory Information Management System for testing, review and certificates of analysis.
           </p>
+          <SampleJourney className="hidden lg:block mt-9 max-w-[420px]" />
         </div>
         <p className="relative hidden lg:block text-[11px] text-white/50 tracking-wide">Powered by Product Specialist Microbiology</p>
       </aside>
 
       {/* Sign-in form */}
       <main className="relative -mt-7 rounded-t-[28px] bg-white px-7 pt-8 pb-8 flex-1 flex flex-col lg:mt-0 lg:rounded-none lg:justify-center lg:px-16">
-        <div className="w-full max-w-[380px] mx-auto flex flex-col gap-7">
+        <div className="w-full max-w-[380px] mx-auto flex flex-col gap-7 stagger">
           <div>
             <h2 className="text-[22px] lg:text-[26px] font-bold text-text tracking-tight">Welcome back</h2>
             <p className="text-[13px] text-muted mt-1">Sign in with your lab account.</p>

@@ -901,8 +901,158 @@ a[class*="hover:bg-chip-bg"]:active {
   }
 }
 
+.drift {
+  animation: drift 7s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  to {
+    transform: translate(3px, -5px);
+  }
+}
+
+.dish {
+  animation: dish-turn 140s linear infinite;
+}
+
+@keyframes dish-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Soft coloured light moving slowly behind the brand panel. */
+.aurora {
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.aurora-a {
+  top: -20%;
+  left: -15%;
+  background: #35c3ea;
+  animation: aurora 16s ease-in-out infinite alternate;
+}
+
+.aurora-b {
+  right: -10%;
+  bottom: 5%;
+  background: #2fd3a0;
+  opacity: 0.25;
+  animation: aurora 21s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes aurora {
+  to {
+    transform: translate(30%, 25%) scale(1.25);
+  }
+}
+
+.rise,
+.stagger > * {
+  animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.stagger > :nth-child(2) {
+  animation-delay: 90ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 180ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 270ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.journey {
+  animation: bob 7s ease-in-out infinite alternate;
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+/* One 8s loop: each stage ticks 1.6s after the one before, then all reset. */
+.journey-dot {
+  opacity: 0;
+  animation: stage 8s ease-out infinite;
+}
+
+@keyframes stage {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  6% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  10%,
+  35% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  40%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.journey-line {
+  animation: journey-line 8s linear infinite;
+}
+
+@keyframes journey-line {
+  0% {
+    transform: scaleX(0);
+  }
+  60%,
+  90% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+.journey-pulse {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  50% {
+    opacity: 0.25;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .colony {
+  .colony,
+  .drift,
+  .dish,
+  .aurora,
+  .rise,
+  .stagger > *,
+  .journey,
+  .journey-line,
+  .journey-pulse {
     animation: none;
+  }
+  .journey-dot {
+    animation: none;
+    opacity: 1;
   }
 }
