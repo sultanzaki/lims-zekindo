@@ -70,6 +70,7 @@ export default async function ProfilePage() {
             <SettingsRow label="Change Password" href="/profile/change-password" />
             {canTriageRequests(user.accessRole) && <SettingsRow label="Test Requests" href="/requests" />}
             <SettingsRow label="Projects" href="/projects" />
+            <SettingsRow label="SDS Library" href="/sds" />
             <SettingsRow label="Notification Settings" href="/profile/notifications" />
             <SettingsRow label="Help & Support" href="/help" last />
           </div>

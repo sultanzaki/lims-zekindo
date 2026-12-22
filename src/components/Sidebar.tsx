@@ -20,6 +20,7 @@ import {
   Users,
   Mail,
   Inbox,
+  ShieldAlert,
   FolderOpen,
   FileClock,
   KeyRound,
@@ -85,6 +86,8 @@ function buildGroups(role: string): NavGroup[] {
   ];
 
   groups[0].items.splice(2, 0, { href: "/projects", label: "Projects", icon: FolderOpen });
+
+  groups[0].items.push({ href: "/sds", label: "SDS Library", icon: ShieldAlert });
 
   if (canTriageRequests(role)) {
     groups[0].items.splice(2, 0, { href: "/requests", label: "Test Requests", icon: Inbox });

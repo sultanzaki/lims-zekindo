@@ -28,6 +28,11 @@ export function canViewAnalytics(role: string) {
   return role === "SUPERVISOR" || role === "QA_MANAGER" || role === "ADMIN";
 }
 
+/** May add or change SDS records and see product compositions. */
+export function canManageSds(role: string) {
+  return role === "SUPERVISOR" || role === "QA_MANAGER" || role === "ADMIN";
+}
+
 export function canTriageRequests(role: string) {
   return role === "SUPERVISOR" || role === "QA_MANAGER" || role === "ADMIN";
 }

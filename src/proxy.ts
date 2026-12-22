@@ -59,5 +59,6 @@ export const config = {
     "/help/:path*",
     "/requests/:path*",
     "/projects/:path*",
+    "/sds/:path*",
   ],
 };
