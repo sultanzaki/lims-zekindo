@@ -16,7 +16,7 @@ export default function ColonyPlate({ className = "" }: { className?: string }) 
       {COLONIES.map(([x, y, r, opacity], i) => (
         <g key={i} className="colony" style={{ animationDelay: `${i * 70}ms` }}>
           {/* Matte colony: faint spreading edge, body, denser centre */}
-          <circle cx={x} cy={y} r={r * 1.18} fill="none" stroke="#e9e3c8" strokeWidth={r * 0.14} strokeDasharray={`${r * 0.5} ${r * 0.22}`} opacity={opacity * 0.3} />
+          <circle cx={x} cy={y} r={r * 1.22} fill="#e9e3c8" opacity={opacity * 0.12} />
           <circle cx={x} cy={y} r={r} fill="#e9e3c8" opacity={opacity * 0.62} />
           <circle cx={x + r * 0.08} cy={y + r * 0.06} r={r * 0.55} fill="#f6f1da" opacity={opacity * 0.55} />
           <circle cx={x + r * 0.08} cy={y + r * 0.06} r={r * 0.2} fill="#cfc59a" opacity={opacity * 0.8} />
