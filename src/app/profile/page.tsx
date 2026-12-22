@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requirePageUser } from "@/lib/auth";
 import { getUnreadCount } from "@/lib/data";
-import { ROLE_LABELS, AccessRole, canReviewAsSupervisor, canManageInventoryAndCatalog } from "@/lib/roles";
+import { ROLE_LABELS, AccessRole, canReviewAsSupervisor, canManageInventoryAndCatalog, canTriageRequests } from "@/lib/roles";
 import BottomNav from "@/components/BottomNav";
 import Sidebar from "@/components/Sidebar";
 import { signOutAction } from "@/lib/actions/auth";
@@ -68,6 +68,8 @@ export default async function ProfilePage() {
           <div className="bg-white border border-border rounded-2xl shadow-card overflow-hidden">
             <InstallPwaButton />
             <SettingsRow label="Change Password" href="/profile/change-password" />
+            {canTriageRequests(user.accessRole) && <SettingsRow label="Test Requests" href="/requests" />}
+            <SettingsRow label="Notification Settings" href="/profile/notifications" />
             <SettingsRow label="Help & Support" href="/help" last />
           </div>
         </div>

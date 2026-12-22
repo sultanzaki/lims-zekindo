@@ -159,6 +159,7 @@ export async function getSampleDetail(id: string) {
         include: {
           attachments: { orderBy: { uploadedAt: "desc" } },
           correctedBy: { select: { name: true } },
+          worksheet: { select: { data: true } },
         },
       },
       custodyEvents: { orderBy: { order: "asc" } },

@@ -23,7 +23,7 @@ export default async function EditSamplePage({
   const [sample, unread] = await Promise.all([
     prisma.sample.findUnique({
       where: { id },
-      select: { id: true, name: true, requestorName: true, source: true, collectedDate: true, status: true },
+      select: { id: true, name: true, requestorName: true, requestorEmail: true, source: true, collectedDate: true, status: true },
     }),
     getUnreadCount(user.id),
   ]);
@@ -38,6 +38,7 @@ export default async function EditSamplePage({
         action={updateSampleAction.bind(null, sample.id)}
         defaultName={sample.name ?? ""}
         defaultRequestorName={sample.requestorName ?? ""}
+        defaultRequestorEmail={sample.requestorEmail ?? ""}
         defaultSource={sample.source}
         defaultCollectedDate={dateAsJakartaLocalInput(sample.collectedDate)}
       />

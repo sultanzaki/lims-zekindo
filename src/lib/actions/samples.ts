@@ -6,6 +6,7 @@ import type { Prisma } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import { flash } from "@/lib/flash";
 import { requireUser, requireRole } from "@/lib/auth";
 import { getNextSampleId } from "@/lib/data";
 import { logAudit } from "@/lib/audit";
@@ -14,6 +15,10 @@ import { uploadAttachment, deleteAttachment } from "@/lib/storage";
 import { detectUploadType } from "@/lib/fileType";
 import { parseJakartaLocalDateTime } from "@/lib/tz";
 import { generateAccessCode } from "@/lib/tracking";
+import { canTriageRequests } from "@/lib/roles";
+import { OPEN_REQUEST_STATUSES } from "@/lib/test-requests";
+import { parseOptionalEmail } from "@/lib/email";
+import { emailNotices, emailRequestor, type Notice } from "@/lib/email-notifications";
 import { notifyUsers, getSubmitterIds } from "@/lib/notify";
 import { toUserMessage, handleActionError } from "@/lib/userFacingError";
 import {
@@ -62,17 +67,25 @@ export async function createSampleAction(
   const source = String(formData.get("source") || "").trim();
   const requestorName = String(formData.get("requestorName") || "").trim();
   const businessUnitId = String(formData.get("businessUnitId") || "").trim();
+  const requestorEmail = parseOptionalEmail(formData.get("requestorEmail"));
   const collectedBy = String(formData.get("collectedBy") || user.name).trim();
   const collectedDateRaw = String(formData.get("collectedDate") || "");
   const storageLocation = String(formData.get("storageLocation") || "").trim();
   const priorityRaw = String(formData.get("priority") || "Routine");
   const priority = ["Routine", "Urgent", "STAT"].includes(priorityRaw) ? priorityRaw : "Routine";
+  const requestId = String(formData.get("requestId") || "");
+  if (requestId && !canTriageRequests(user.accessRole)) {
+    return { error: "Only a Supervisor, QA Manager or Admin can accept a test request." };
+  }
 
   if (!name) {
     return { error: "Enter a sample name." };
   }
   if (!sampleTypeId) {
     return { error: "Select a sample type." };
+  }
+  if (!requestorEmail) {
+    return { error: "Enter a valid requestor email, or leave it blank." };
   }
 
   // --- Duplicate-sample guard ------------------------------------------
@@ -144,42 +157,60 @@ export async function createSampleAction(
           categoricalPassOptions: t.categoricalPassOptions,
           categoricalOrdered: t.categoricalOrdered,
           requiresAttachment: t.requiresAttachment,
+          judgement: t.judgement,
         }))
       : [{ name: `${sampleType.name} — Screening`, status: "pending", unit: "", spec: "Per SOP", order: 0, resultMode: "SINGLE", replicateCount: null, intervalPlan: null }];
 
-  await prisma.sample.create({
-    data: {
-      id,
-      name,
-      priority,
-      type: sampleType.name,
-      sampleTypeId: sampleType.id,
-      source: source || "—",
-      status: "Pending Login",
-      accessCode: generateAccessCode(),
-      requestorName: requestorName || null,
-      businessUnitId: businessUnitId || null,
-      collectedBy: collectedBy || user.name,
-      collectedDate,
-      receivedDate: now,
-      container: "Sterile bag",
-      storageLocation: storageLocation || null,
-      retentionUntil,
-      tests: { create: testsToCreate },
-      custodyEvents: {
-        create: [
-          { label: "Collected", time: collectedDate, order: 0 },
-          { label: "Received at Lab", time: now, order: 1 },
-          { label: "Logged In", time: now, order: 2 },
-        ],
+  const accepted = await prisma.$transaction(async (tx) => {
+    // Claim the request first so two people can't accept the same one.
+    if (requestId) {
+      const claimed = await tx.testRequest.updateMany({
+        where: { id: requestId, status: { in: OPEN_REQUEST_STATUSES } },
+        data: { status: "Accepted", handledBy: user.name, handledAt: new Date() },
+      });
+      if (claimed.count === 0) return false;
+    }
+    await tx.sample.create({
+      data: {
+        id,
+        name,
+        priority,
+        type: sampleType.name,
+        sampleTypeId: sampleType.id,
+        source: source || "—",
+        status: "Pending Login",
+        accessCode: generateAccessCode(),
+        requestorName: requestorName || null,
+        requestorEmail: requestorEmail.email,
+        businessUnitId: businessUnitId || null,
+        collectedBy: collectedBy || user.name,
+        collectedDate,
+        receivedDate: now,
+        container: "Sterile bag",
+        storageLocation: storageLocation || null,
+        retentionUntil,
+        tests: { create: testsToCreate },
+        custodyEvents: {
+          create: [
+            { label: "Collected", time: collectedDate, order: 0 },
+            { label: "Received at Lab", time: now, order: 1 },
+            { label: "Logged In", time: now, order: 2 },
+          ],
+        },
       },
-    },
+    });
+    if (requestId) await tx.testRequest.update({ where: { id: requestId }, data: { sampleId: id } });
+    return true;
   });
+  if (!accepted) return { error: "This test request has already been handled." };
 
   await logAudit({ userId: user.id, action: "sample.created", entityType: "Sample", entityId: id });
+  if (requestId) await logAudit({ userId: user.id, action: "request.accepted", entityType: "TestRequest", entityId: requestId, detail: id });
+  emailRequestor(id, "received");
 
   revalidatePath("/dashboard");
   revalidatePath("/samples");
+  await flash(`Sample ${id} logged in`);
   redirect(`/samples/${id}`);
 }
 
@@ -200,6 +231,7 @@ export async function submitTestResultAction(
   revalidatePath("/dashboard");
   revalidatePath("/samples");
   revalidatePath(`/samples/${sampleId}`);
+  await flash("Result submitted");
   redirect(`/samples/${sampleId}`);
 }
 
@@ -255,6 +287,7 @@ export async function correctTestResultAction(
   revalidatePath("/dashboard");
   revalidatePath("/samples");
   revalidatePath(`/samples/${sampleId}`);
+  await flash("Result corrected");
   return {};
 }
 
@@ -298,6 +331,7 @@ export async function uploadTestAttachmentAction(
   if (!outcome.ok) return { error: outcome.error };
 
   revalidatePath(`/samples/${sampleId}/tests/${testId}`);
+  await flash("File uploaded");
   return {};
 }
 
@@ -368,6 +402,7 @@ export async function uploadSampleReportAction(
   await logAudit({ userId: user.id, action: "sample.report_added", entityType: "Sample", entityId: sampleId, detail: file.name });
 
   revalidatePath(`/samples/${sampleId}`);
+  await flash("Report uploaded");
   return {};
 }
 
@@ -425,7 +460,25 @@ async function verifySignature(userId: string, formData: FormData): Promise<{ us
 // exact same status transition, custody event, and audit entry as approving
 // one sample at a time through the review panel — the only thing bulk mode
 // changes is how many samples get looped through, not what happens to each.
-async function performSupervisorApprove(sample: { id: string }, user: { id: string; name: string; role: string; email: string }) {
+// Reviewers aren't emailed about their own action; bulk approve passes an
+// outbox so each person gets one combined email.
+async function emailSubmitters(sampleId: string, actorId: string, title: string, body: string, outbox?: Notice[]) {
+  const userIds = (await getSubmitterIds(sampleId)).filter((id) => id !== actorId);
+  if (userIds.length === 0) return;
+  const notice = { userIds, title, body, sampleId };
+  if (outbox) outbox.push(notice);
+  else emailNotices([notice]);
+}
+
+const MANUAL_REVIEW_MESSAGE = "This sample has tests that need a manual verdict. Open the sample to choose them and write a conclusion.";
+
+async function needsManualVerdict(sampleId: string) {
+  return (await prisma.test.count({ where: { sampleId, judgement: "MANUAL", manualVerdict: null } })) > 0;
+}
+
+type ManualReview = { verdicts: { testId: string; verdict: string }[]; conclusion: string };
+
+async function performSupervisorApprove(sample: { id: string; type: string }, user: { id: string; name: string; role: string; email: string }, outbox?: Notice[], review?: ManualReview) {
   // Wrapped in one transaction so the status flip, custody event, and audit
   // entry either all land together or none do — previously each ran as its
   // own auto-committed statement, so a failure after the status write (a
@@ -442,6 +495,16 @@ async function performSupervisorApprove(sample: { id: string }, user: { id: stri
       data: { status: "Awaiting QA Approval", reviewedByRole: user.role },
     });
     if (updated.count === 0) throw new Error("Sample no longer awaiting supervisor review");
+    if (review) {
+      for (const { testId, verdict } of review.verdicts) {
+        await tx.test.updateMany({ where: { id: testId, sampleId: sample.id, judgement: "MANUAL" }, data: { manualVerdict: verdict } });
+      }
+      await tx.sample.update({ where: { id: sample.id }, data: { conclusion: review.conclusion } });
+    }
+    // No path (bulk, assistant, mobile) may endorse past an undecided manual test.
+    if ((await tx.test.count({ where: { sampleId: sample.id, judgement: "MANUAL", manualVerdict: null } })) > 0) {
+      throw new Error("Manual verdict missing");
+    }
     const eventCount = await tx.custodyEvent.count({ where: { sampleId: sample.id } });
     await tx.sample.update({
       where: { id: sample.id },
@@ -454,14 +517,18 @@ async function performSupervisorApprove(sample: { id: string }, user: { id: stri
         entityType: "Sample",
         entityId: sample.id,
         detail: `e-signed by ${user.email}`,
-        metadata: { status: { from: "Awaiting Supervisor Review", to: "Awaiting QA Approval" } },
+        metadata: {
+          status: { from: "Awaiting Supervisor Review", to: "Awaiting QA Approval" },
+          ...(review ? { manualReview: { from: null, to: review } } : {}),
+        },
       },
       tx
     );
   });
+  await emailSubmitters(sample.id, user.id, `Supervisor review approved: ${sample.id}`, `${sample.type} is now awaiting QA approval.`, outbox);
 }
 
-async function performQaApprove(sample: { id: string; type: string }, user: { id: string; name: string; role: string; email: string }) {
+async function performQaApprove(sample: { id: string; type: string }, user: { id: string; name: string; role: string; email: string }, outbox?: Notice[]) {
   // Same reasoning as performSupervisorApprove — without this, a failure
   // between the status flip and the test.updateMany below could leave the
   // Sample "Complete" while one of its Tests is permanently stuck "awaiting".
@@ -501,6 +568,8 @@ async function performQaApprove(sample: { id: string; type: string }, user: { id
       tx
     );
   });
+  await emailSubmitters(sample.id, user.id, `Result approved: ${sample.id}`, `${sample.type} passed QA review and is ready for release.`, outbox);
+  emailRequestor(sample.id, "completed");
 }
 
 export async function supervisorApproveAction(
@@ -516,8 +585,21 @@ export async function supervisorApproveAction(
   const sample = await prisma.sample.findUnique({ where: { id: sampleId } });
   if (!sample || sample.status !== "Awaiting Supervisor Review") return { error: "This sample is no longer awaiting supervisor review." };
 
+  const manualTests = await prisma.test.findMany({ where: { sampleId, judgement: "MANUAL" }, select: { id: true, name: true } });
+  let review: ManualReview | undefined;
+  if (manualTests.length > 0) {
+    const verdicts = manualTests.map((t) => ({ testId: t.id, verdict: String(formData.get(`verdict:${t.id}`) || "") }));
+    if (verdicts.some((v) => !["Pass", "Fail", "Info"].includes(v.verdict))) {
+      return { error: "Choose a verdict for every manually judged test." };
+    }
+    const conclusion = String(formData.get("conclusion") || "").trim();
+    if (!conclusion) return { error: "Write a conclusion for this sample." };
+    if (conclusion.length > 2000) return { error: "Keep the conclusion under 2,000 characters." };
+    review = { verdicts, conclusion };
+  }
+
   try {
-    await performSupervisorApprove(sample, user);
+    await performSupervisorApprove(sample, user, undefined, review);
   } catch (e) {
     return handleActionError(e);
   }
@@ -525,6 +607,7 @@ export async function supervisorApproveAction(
   revalidatePath("/dashboard");
   revalidatePath("/samples");
   revalidatePath(`/samples/${sampleId}`);
+  await flash("Review endorsed");
   return {};
 }
 
@@ -567,6 +650,8 @@ async function performSupervisorReject(sample: { id: string; type: string }, use
       tx
     );
   });
+  await emailSubmitters(sample.id, user.id, `Supervisor rejected ${sample.id}`, reason ? `${sample.type}: ${reason}` : `${sample.type} did not pass supervisor review.`);
+  emailRequestor(sample.id, "rejected");
 }
 
 export async function supervisorRejectAction(
@@ -595,6 +680,7 @@ export async function supervisorRejectAction(
   revalidatePath(`/samples/${sampleId}`);
   revalidatePath("/notifications");
   revalidatePath("/deviations");
+  await flash("Sample rejected");
   return {};
 }
 
@@ -621,6 +707,7 @@ export async function qaApproveAction(
   revalidatePath("/samples");
   revalidatePath(`/samples/${sampleId}`);
   revalidatePath("/notifications");
+  await flash("Sample approved");
   return {};
 }
 
@@ -642,6 +729,7 @@ export async function bulkApproveSamplesAction(sampleIds: string[], password: st
   if (sampleIds.length > 100) return { error: "Too many samples selected at once (max 100)." };
 
   let approved = 0;
+  const outbox: Notice[] = [];
   const skipped: { id: string; reason: string }[] = [];
 
   // Each per-sample transition runs in its own transaction (via the
@@ -658,10 +746,14 @@ export async function bulkApproveSamplesAction(sampleIds: string[], password: st
         continue;
       }
       if (sample.status === "Awaiting Supervisor Review" && canReviewAsSupervisor(user.accessRole)) {
-        await performSupervisorApprove(sample, user);
+        if (await needsManualVerdict(sampleId)) {
+          skipped.push({ id: sampleId, reason: MANUAL_REVIEW_MESSAGE });
+          continue;
+        }
+        await performSupervisorApprove(sample, user, outbox);
         approved++;
       } else if (sample.status === "Awaiting QA Approval" && canApproveAsQa(user.accessRole)) {
-        await performQaApprove(sample, user);
+        await performQaApprove(sample, user, outbox);
         approved++;
       } else if (sample.status === "Awaiting Supervisor Review" || sample.status === "Awaiting QA Approval") {
         skipped.push({ id: sampleId, reason: "You don't have permission to approve this stage" });
@@ -673,9 +765,11 @@ export async function bulkApproveSamplesAction(sampleIds: string[], password: st
     }
   }
 
+  if (approved > 0) await flash(`${approved} sample(s) approved`);
   revalidatePath("/dashboard");
   revalidatePath("/samples");
   revalidatePath("/notifications");
+  emailNotices(outbox);
   return { approved, skipped };
 }
 
@@ -697,6 +791,7 @@ export async function approveSampleForAssistant(sampleId: string, actingUser: As
   if (!sample) return { ok: false, error: "Sample not found." };
 
   if (sample.status === "Awaiting Supervisor Review" && canReviewAsSupervisor(actingUser.accessRole)) {
+    if (await needsManualVerdict(sampleId)) return { ok: false, error: MANUAL_REVIEW_MESSAGE };
     await performSupervisorApprove(sample, actingUser);
     revalidatePath("/dashboard");
     revalidatePath("/samples");
@@ -786,6 +881,8 @@ async function performQaReject(sample: { id: string; type: string }, user: { id:
       tx
     );
   });
+  await emailSubmitters(sample.id, user.id, `QA rejected ${sample.id}`, reason ? `${sample.type}: ${reason}` : `${sample.type} did not meet spec.`);
+  emailRequestor(sample.id, "rejected");
 }
 
 export async function qaRejectAction(
@@ -814,6 +911,7 @@ export async function qaRejectAction(
   revalidatePath(`/samples/${sampleId}`);
   revalidatePath("/notifications");
   revalidatePath("/deviations");
+  await flash("Sample rejected");
   return {};
 }
 
@@ -844,6 +942,7 @@ export async function retestSampleAction(originalSampleId: string) {
       status: "Pending Login",
       accessCode: generateAccessCode(),
       requestorName: original.requestorName,
+      requestorEmail: original.requestorEmail,
       businessUnitId: original.businessUnitId,
       collectedBy: user.name,
       collectedDate: now,
@@ -872,6 +971,7 @@ export async function retestSampleAction(originalSampleId: string) {
           categoricalPassOptions: t.categoricalPassOptions,
           categoricalOrdered: t.categoricalOrdered,
           requiresAttachment: t.requiresAttachment,
+          judgement: t.judgement,
         })),
       },
       custodyEvents: {
@@ -884,10 +984,12 @@ export async function retestSampleAction(originalSampleId: string) {
   });
 
   await logAudit({ userId: user.id, action: "sample.retest_created", entityType: "Sample", entityId: id, detail: `retest of ${original.id}` });
+  emailRequestor(id, "received");
 
   revalidatePath("/dashboard");
   revalidatePath("/samples");
   revalidatePath(`/samples/${originalSampleId}`);
+  await flash(`Retest ${id} created`);
   redirect(`/samples/${id}`);
 }
 
@@ -905,7 +1007,7 @@ export async function updateSampleAction(
 ): Promise<FormState> {
   const user = await requireUser();
 
-  const sample = await prisma.sample.findUnique({ where: { id: sampleId }, select: { status: true } });
+  const sample = await prisma.sample.findUnique({ where: { id: sampleId }, select: { status: true, requestorEmail: true } });
   if (!sample) return { error: "Sample not found." };
   if (!EDITABLE_STATUSES.has(sample.status)) {
     return { error: "This sample can no longer be edited — it has moved past In Testing." };
@@ -916,7 +1018,10 @@ export async function updateSampleAction(
   const source = String(formData.get("source") || "").trim();
   const collectedDateRaw = String(formData.get("collectedDate") || "");
 
+  const requestorEmail = parseOptionalEmail(formData.get("requestorEmail"));
+
   if (!name) return { error: "Enter a sample name." };
+  if (!requestorEmail) return { error: "Enter a valid requestor email, or leave it blank." };
   if (!source) return { error: "Enter a source / location." };
   if (!collectedDateRaw) return { error: "Enter the collection date & time." };
 
@@ -925,12 +1030,14 @@ export async function updateSampleAction(
 
   await prisma.sample.update({
     where: { id: sampleId },
-    data: { name, requestorName: requestorName || null, source, collectedDate },
+    data: { name, requestorName: requestorName || null, requestorEmail: requestorEmail.email, source, collectedDate },
   });
 
-  await logAudit({ userId: user.id, action: "sample.edited", entityType: "Sample", entityId: sampleId, detail: `name/requestor/source/collectedDate updated by ${user.name}` });
+  await logAudit({ userId: user.id, action: "sample.edited", entityType: "Sample", entityId: sampleId, detail: `name/requestor/requestor email/source/collectedDate updated by ${user.name}` });
+  if (requestorEmail.email && requestorEmail.email !== sample.requestorEmail) emailRequestor(sampleId, "received");
 
   revalidatePath(`/samples/${sampleId}`);
+  await flash("Changes saved");
   redirect(`/samples/${sampleId}`);
 }
 
@@ -950,6 +1057,7 @@ export async function updateStorageAction(
   await logAudit({ userId: user.id, action: "sample.storage_updated", entityType: "Sample", entityId: sampleId, detail: storageLocation });
 
   revalidatePath(`/samples/${sampleId}`);
+  await flash("Storage location saved");
   redirect(`/samples/${sampleId}`);
 }
 

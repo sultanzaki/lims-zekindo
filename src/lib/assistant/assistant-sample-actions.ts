@@ -93,6 +93,7 @@ export async function createSampleForAssistant(
           categoricalPassOptions: t.categoricalPassOptions,
           categoricalOrdered: t.categoricalOrdered,
           requiresAttachment: t.requiresAttachment,
+          judgement: t.judgement,
         }))
       : [{ name: `${sampleType.name} — Screening`, status: "pending" as const, unit: "", spec: "Per SOP", order: 0, resultMode: "SINGLE", replicateCount: null, intervalPlan: null }];
 

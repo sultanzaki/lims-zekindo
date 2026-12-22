@@ -10,7 +10,7 @@ export async function loadPublicSample(id: string) {
     include: {
       sampleType: { select: { targetTatHours: true } },
       businessUnit: { select: { name: true } },
-      tests: { orderBy: { order: "asc" }, include: { attachments: { orderBy: { uploadedAt: "asc" } } } },
+      tests: { orderBy: { order: "asc" }, include: { attachments: { orderBy: { uploadedAt: "asc" } }, worksheet: { select: { data: true } } } },
       reports: { orderBy: { uploadedAt: "desc" } },
     },
   });

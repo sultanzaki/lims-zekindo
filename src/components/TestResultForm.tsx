@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useActionState } from "react";
 import { submitTestResultAction, type FormState } from "@/lib/actions/samples";
 import { parseSpecLimit, parseVerdict, parseOptionList, type ResultTypeConfig } from "@/lib/spec";
+import { WORKSHEET_RESULT } from "@/lib/worksheet";
 import Field, { inputClass } from "@/components/ui/Field";
 import Button from "@/components/ui/Button";
 import { FlaskSpinner } from "@/components/FlaskMascot";
@@ -30,6 +31,8 @@ export default function TestResultForm({
   spec,
   isMulti = false,
   resultConfig,
+  manual = false,
+  hasWorksheet = false,
 }: {
   sampleId: string;
   testId: string;
@@ -37,6 +40,8 @@ export default function TestResultForm({
   spec: string;
   isMulti?: boolean;
   resultConfig: ResultTypeConfig;
+  manual?: boolean;
+  hasWorksheet?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(submitTestResultAction, initialState);
   const [result, setResult] = useState("");
@@ -49,7 +54,7 @@ export default function TestResultForm({
   const qualitative = !resultConfig.resultType ? qualitativeOptionsFor(spec) : null;
   const categoricalOptions = isCategorical ? parseOptionList(resultConfig.categoricalOptions) : [];
 
-  const verdict = parseVerdict({ ...resultConfig, spec }, result || null);
+  const verdict = manual ? null : parseVerdict({ ...resultConfig, spec }, result || null);
   const liveBorder = verdict === "Fail" ? "#D0021B" : verdict === "Pass" ? "#28A745" : "#E3EAEF";
   const liveVerdictBg = verdict === "Fail" ? "#FDECEA" : "#E6F4EA";
   const liveVerdictColor = verdict === "Fail" ? "#B00016" : "#1E7A34";
@@ -187,6 +192,16 @@ export default function TestResultForm({
             }}
           >
             {belowLimit ? "✓ " : ""}Below detection limit (&lt;)
+          </button>
+        )}
+
+        {manual && hasWorksheet && (
+          <button
+            type="button"
+            onClick={() => setResult(WORKSHEET_RESULT)}
+            className="self-start text-[13px] font-semibold text-primary cursor-pointer"
+          >
+            Use the worksheet as the result
           </button>
         )}
 

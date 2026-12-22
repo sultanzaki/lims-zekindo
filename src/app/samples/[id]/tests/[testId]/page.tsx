@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { signedUrlFor } from "@/lib/storage";
 import BackHeader from "@/components/BackHeader";
 import Sidebar from "@/components/Sidebar";
+import LinkButton from "@/components/ui/LinkButton";
 import TestResultForm from "@/components/TestResultForm";
 import TestReadingsPanel from "@/components/TestReadingsPanel";
 import TestAttachmentsPanel from "@/components/TestAttachmentsPanel";
@@ -25,6 +26,7 @@ export default async function TestEntryPage({
       include: {
         readings: { orderBy: { takenAt: "asc" } },
         attachments: { orderBy: { uploadedAt: "desc" } },
+        worksheet: { select: { updatedBy: true } },
       },
     }),
     getUnreadCount(user.id),
@@ -74,11 +76,27 @@ export default async function TestEntryPage({
           />
         )}
 
+        <div className="bg-white border border-border rounded-[18px] shadow-card px-4 py-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div className="text-[13px] font-semibold text-text">Worksheet</div>
+            <div className="text-xs text-muted">
+              {test.worksheet ? `Saved by ${test.worksheet.updatedBy}` : "A spreadsheet for raw data and calculations (desktop)."}
+            </div>
+          </div>
+          <LinkButton href={`/samples/${id}/tests/${test.id}/worksheet`} size="sm" className="!w-auto shrink-0">
+            {test.worksheet ? "Open" : "Create"}
+          </LinkButton>
+        </div>
+
         <TestAttachmentsPanel sampleId={id} testId={test.id} attachments={attachments} />
       </div>
 
       <div className="mx-5 mt-3.5 border-t border-border-soft" />
-      <TestResultForm sampleId={id} testId={test.id} unit={test.unit} spec={test.spec} isMulti={isMulti} resultConfig={test} />
+      <TestResultForm sampleId={id} testId={test.id} unit={test.unit} spec={test.spec} isMulti={isMulti}
+        resultConfig={test}
+        manual={test.judgement === "MANUAL"}
+        hasWorksheet={test.worksheet != null}
+      />
     </div>
   );
 }

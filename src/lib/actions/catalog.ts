@@ -158,7 +158,8 @@ export async function createTestCatalogAction(
 
   const { config, error: resultTypeError } = parseResultTypeFields(formData);
   if (resultTypeError) return { error: resultTypeError };
-  const spec = buildSpecLabel(config, unit);
+  const judgement = formData.get("manualVerdict") === "on" ? "MANUAL" : "AUTO";
+  const spec = judgement === "MANUAL" && config.resultType === "TEXT" ? "Reviewed manually" : buildSpecLabel(config, unit);
 
   let replicateCount: number | null = null;
   let intervalPlan: string | null = null;
@@ -178,6 +179,7 @@ export async function createTestCatalogAction(
       name,
       unit,
       spec,
+      judgement,
       method: method || null,
       order: count,
       resultMode,

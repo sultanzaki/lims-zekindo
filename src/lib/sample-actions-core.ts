@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { uploadAttachment } from "@/lib/storage";
 import { detectUploadType } from "@/lib/fileType";
+import { WORKSHEET_RESULT } from "@/lib/worksheet";
 import type { User } from "@prisma/client";
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
@@ -48,6 +49,10 @@ export async function submitTestResultCore(
   const test = sample.tests.find((t) => t.id === testId);
   if (!test) return { ok: false, error: "Test not found on this sample." };
   if (test.status !== "pending") return { ok: false, error: "This test has already been submitted." };
+
+  if (trimmedResult === WORKSHEET_RESULT && !(await prisma.testWorksheet.findUnique({ where: { testId }, select: { id: true } }))) {
+    return { ok: false, error: "Save the worksheet before submitting it as the result." };
+  }
 
   await prisma.test.update({
     where: { id: testId },

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { parseVerdict } from "@/lib/spec";
+import WorksheetTable from "@/components/WorksheetTable";
+import { verdictOf } from "@/lib/spec";
 import type { getSampleDetail } from "@/lib/data";
 
 type SampleDetail = NonNullable<Awaited<ReturnType<typeof getSampleDetail>>>;
@@ -57,7 +58,7 @@ export default function CertificateDocument({ sample, qrDataUrl }: { sample: Sam
         </thead>
         <tbody>
           {sample.tests.map((test) => {
-            const verdict = parseVerdict(test, test.result);
+            const verdict = verdictOf(test);
             return (
               <tr key={test.id} className="border-b border-border-soft break-inside-avoid">
                 <td className="py-1.5 pr-2 font-medium">{test.name}</td>
@@ -69,13 +70,30 @@ export default function CertificateDocument({ sample, qrDataUrl }: { sample: Sam
                   className="py-1.5 text-right font-bold whitespace-nowrap"
                   style={{ color: verdict === "Fail" ? "var(--color-danger)" : verdict === "Pass" ? "var(--color-success-dark)" : undefined }}
                 >
-                  {verdict ?? "—"}
+                  {verdict === "Info" ? "Informative" : (verdict ?? "—")}
                 </td>
               </tr>
             );
           })}
         </tbody>
       </table>
+
+      {sample.conclusion && (
+        <div className="mb-4 text-[11px] break-inside-avoid">
+          <div className="font-bold uppercase tracking-wide text-[10px] mb-1">Conclusion</div>
+          <p className="whitespace-pre-wrap leading-relaxed">{sample.conclusion}</p>
+        </div>
+      )}
+
+      {sample.tests.map(
+        (test) =>
+          test.worksheet && (
+            <div key={test.id} className="mb-4">
+              <div className="font-bold uppercase tracking-wide text-[10px] mb-1">Data: {test.name}</div>
+              <WorksheetTable data={test.worksheet.data} />
+            </div>
+          )
+      )}
 
       <div className="border-[1.5px] border-success text-success-dark text-center text-[12px] font-bold tracking-wide uppercase py-2 mb-6 break-inside-avoid">
         Approved for Release

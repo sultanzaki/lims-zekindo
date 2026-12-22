@@ -11,12 +11,14 @@ export default function EditSampleForm({
   action,
   defaultName,
   defaultRequestorName,
+  defaultRequestorEmail,
   defaultSource,
   defaultCollectedDate,
 }: {
   action: (prevState: FormState, formData: FormData) => Promise<FormState>;
   defaultName: string;
   defaultRequestorName: string;
+  defaultRequestorEmail: string;
   defaultSource: string;
   defaultCollectedDate: string;
 }) {
@@ -35,6 +37,19 @@ export default function EditSampleForm({
           type="text"
           defaultValue={defaultRequestorName}
           placeholder="Who requested this testing"
+          className={inputClass}
+        />
+      </Field>
+
+      <Field label="Requestor Email (optional)" htmlFor="requestorEmail">
+        <input
+          id="requestorEmail"
+          name="requestorEmail"
+          type="email"
+          pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+          maxLength={254}
+          defaultValue={defaultRequestorEmail}
+          placeholder="name@company.com"
           className={inputClass}
         />
       </Field>

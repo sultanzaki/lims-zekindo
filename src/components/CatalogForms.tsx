@@ -140,6 +140,11 @@ export function CreateTestCatalogForm({ sampleTypes }: { sampleTypes: { id: stri
         </label>
       )}
 
+      <label className="flex items-start gap-2 text-[11px] text-muted">
+        <input name="manualVerdict" type="checkbox" className="w-3.5 h-3.5 mt-px" />
+        <span>Manual verdict: the Supervisor decides Pass, Fail or Informative instead of the spec limit</span>
+      </label>
+
       <div className="flex flex-col gap-1.5 pt-1.5 border-t border-border-soft">
         <label className="text-[11px] text-muted">Result Mode</label>
         <select

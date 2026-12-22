@@ -27,6 +27,7 @@ export default function NewSampleForm({
   businessUnits,
   testCatalog,
   testPanels,
+  request = null,
 }: {
   nextSampleId: string;
   defaultCollectedBy: string;
@@ -35,14 +36,27 @@ export default function NewSampleForm({
   businessUnits: { id: string; name: string }[];
   testCatalog: TestCatalogOption[];
   testPanels: TestPanelOption[];
+  // Set when accepting a public test request: prefills the form.
+  request?: {
+    id: string;
+    code: string;
+    name: string;
+    email: string;
+    businessUnit: string | null;
+    sampleName: string;
+    description: string;
+    testsWanted: string;
+    reply: string | null;
+    priority: string;
+  } | null;
 }) {
   const [state, formAction, pending] = useActionState(createSampleAction, initialState);
   const [sampleTypeId, setSampleTypeId] = useState("");
-  const [priority, setPriority] = useState<(typeof PRIORITIES)[number]["value"]>("Routine");
+  const [priority, setPriority] = useState<(typeof PRIORITIES)[number]["value"]>(request?.priority === "Urgent" ? "Urgent" : "Routine");
   const [extraTestIds, setExtraTestIds] = useState<string[]>([]);
   const [testSearch, setTestSearch] = useState("");
   const [panelToAdd, setPanelToAdd] = useState("");
-  const [name, setName] = useState("");
+  const [name, setName] = useState(request?.sampleName ?? "");
   const [similarSamples, setSimilarSamples] = useState<Awaited<ReturnType<typeof findRecentSimilarSamplesAction>>>([]);
   const dupCheckSeq = useRef(0);
 
@@ -122,6 +136,16 @@ export default function NewSampleForm({
           on save
         </span>
       </div>
+
+      {request && (
+        <div className="bg-warning-bg border border-warning/30 rounded-[13px] px-4 py-3.5 text-sm text-text flex flex-col gap-1.5">
+          <input type="hidden" name="requestId" value={request.id} />
+          <div className="text-[11px] font-bold text-warning-dark tracking-wider uppercase">From request {request.code}</div>
+          <div className="whitespace-pre-wrap break-words"><b>Tests needed:</b> {request.testsWanted}</div>
+          <div className="whitespace-pre-wrap break-words"><b>Description:</b> {request.description}</div>
+          {request.reply && <div className="whitespace-pre-wrap break-words"><b>Their answer:</b> {request.reply}</div>}
+        </div>
+      )}
 
       <Field label="Sample Name" htmlFor="name">
         <input
@@ -261,8 +285,21 @@ export default function NewSampleForm({
             id="requestorName"
             name="requestorName"
             type="text"
-            defaultValue={defaultRequestor}
+            defaultValue={request?.name ?? defaultRequestor}
             placeholder="Who requested this testing"
+            className={inputClass}
+          />
+        </Field>
+
+        <Field label="Requestor Email (optional)" htmlFor="requestorEmail">
+          <input
+            id="requestorEmail"
+            name="requestorEmail"
+            type="email"
+            defaultValue={request?.email}
+            pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+            maxLength={254}
+            placeholder="name@company.com"
             className={inputClass}
           />
         </Field>
@@ -271,7 +308,11 @@ export default function NewSampleForm({
       <div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:gap-x-4 md:gap-y-5">
         <div className="flex flex-col gap-2">
           <label className="text-[13px] font-semibold text-text">Business Unit</label>
-          <select name="businessUnitId" defaultValue="" className={inputClass}>
+          <select
+            name="businessUnitId"
+            defaultValue={businessUnits.find((bu) => bu.name.toLowerCase() === request?.businessUnit?.toLowerCase())?.id ?? ""}
+            className={inputClass}
+          >
             <option value="">Not specified</option>
             {businessUnits.map((bu) => (
               <option key={bu.id} value={bu.id}>
