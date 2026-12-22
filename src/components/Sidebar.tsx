@@ -32,7 +32,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { signOutAction } from "@/lib/actions/auth";
-import { canTriageRequests, canReviewAsSupervisor, canManageInventoryAndCatalog, canViewAnalytics, isAdmin } from "@/lib/roles";
+import { canTriageRequests, canManageSds, canReviewAsSupervisor, canManageInventoryAndCatalog, canViewAnalytics, isAdmin } from "@/lib/roles";
 import { GlobalSearchDesktop } from "@/components/GlobalSearch";
 import NotificationsBell from "@/components/NotificationsBell";
 
@@ -62,7 +62,6 @@ type NavFolder = {
   label: string;
   icon: LucideIcon;
   children: NavChild[];
-  defaultOpen?: boolean;
 };
 
 type NavEntry = NavItem | NavFolder;
@@ -71,72 +70,82 @@ function isFolder(entry: NavEntry): entry is NavFolder {
   return "children" in entry;
 }
 
+// A folder with a single visible child is shown as that child, so no role gets
+// a submenu with only one entry.
+function folder(key: string, label: string, icon: LucideIcon, children: NavChild[]): NavEntry[] {
+  if (children.length === 0) return [];
+  if (children.length === 1) return [{ href: children[0].href, label, icon }];
+  return [{ key, label, icon, children }];
+}
+
 function buildGroups(role: string): NavGroup[] {
+  const triage = canTriageRequests(role);
+  const manage = canManageInventoryAndCatalog(role);
+
   const groups: NavGroup[] = [
+    { label: "", items: [{ href: "/dashboard", label: "Dashboard", icon: LayoutDashboard }] },
     {
-      label: "Main",
+      label: "Laboratory",
       items: [
-        { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-        { href: "/samples", label: "Samples", icon: FlaskConical },
+        ...folder("samples", "Samples", FlaskConical, [
+          { href: "/samples", label: "All Samples", icon: FlaskConical },
+          ...(triage ? [{ href: "/requests", label: "Test Requests", icon: Inbox }] : []),
+          { href: "/calendar", label: "TAT Calendar", icon: CalendarClock },
+        ]),
         { href: "/scan", label: "Scan", icon: ScanLine },
-        { href: "/calendar", label: "TAT Calendar", icon: CalendarClock },
-        { href: "/profile/notifications", label: "Notification Settings", icon: Mail },
+        { href: "/projects", label: "Projects", icon: FolderOpen },
+        ...folder("sds", "SDS Library", ShieldAlert, [
+          { href: "/sds", label: "Products", icon: ShieldAlert },
+          ...(canManageSds(role) ? [{ href: "/sds/ingredients", label: "Ingredients", icon: Beaker }] : []),
+        ]),
       ],
     },
   ];
 
-  groups[0].items.splice(2, 0, { href: "/projects", label: "Projects", icon: FolderOpen });
-
-  groups[0].items.push({ href: "/sds", label: "SDS Library", icon: ShieldAlert });
-
-  if (canTriageRequests(role)) {
-    groups[0].items.splice(2, 0, { href: "/requests", label: "Test Requests", icon: Inbox });
-  }
-
-  const insights: NavItem[] = [];
-  if (canViewAnalytics(role)) insights.push({ href: "/analytics", label: "Analytics", icon: BarChart3 });
-  if (canReviewAsSupervisor(role)) insights.push({ href: "/deviations", label: "Deviations", icon: TriangleAlert });
-  if (insights.length > 0) groups.push({ label: "Insights", items: insights });
-
-  if (canManageInventoryAndCatalog(role)) {
+  if (manage) {
     groups.push({
-      label: "Catalog & Inventory",
+      label: "Inventory",
       items: [
-        { href: "/admin/catalog", label: "Sample & Test Catalog", icon: ClipboardList },
-        { href: "/admin/business-units", label: "Business Units", icon: Building2 },
-        {
-          key: "reagents-chem",
-          label: "Reagents & Chemicals",
-          icon: Beaker,
-          defaultOpen: true,
-          children: [
-            // Lab Inventory = chemicals the lab (Product Specialist) manages
-            // with stock movements. Plant Stock = factory chemical stock
-            // snapshots from the Stock Ending / Odoo export.
-            { href: "/inventory/reagents", label: "Lab Inventory", icon: Beaker },
-            { href: "/inventory/warehouse-stock", label: "Plant Stock", icon: Warehouse },
-          ],
-        },
+        // Lab Inventory is the lab's own stock with movements; Plant Stock is
+        // the factory snapshot from the Stock Ending / Odoo export.
+        ...folder("reagents-chem", "Reagents & Chemicals", Beaker, [
+          { href: "/inventory/reagents", label: "Lab Inventory", icon: Beaker },
+          { href: "/inventory/warehouse-stock", label: "Plant Stock", icon: Warehouse },
+        ]),
         { href: "/inventory/equipment", label: "Equipment", icon: Wrench },
-        // The physical lab storage-location tree — renamed from "Warehouse"
-        // so the sidebar's "Warehouse" entry can now mean the plant stock
-        // snapshot page. URL and data model are unchanged.
         { href: "/inventory/warehouse", label: "Storage Locations", icon: Warehouse },
       ],
     });
   }
 
-  if (isAdmin(role)) {
-    groups.push({
-      label: "Administration",
-      items: [
-        { href: "/admin/users", label: "Users", icon: Users },
-        { href: "/admin/audit", label: "Audit Log", icon: FileClock },
-      ],
-    });
-  }
+  const quality: NavItem[] = [];
+  if (canViewAnalytics(role)) quality.push({ href: "/analytics", label: "Analytics", icon: BarChart3 });
+  if (canReviewAsSupervisor(role)) quality.push({ href: "/deviations", label: "Deviations", icon: TriangleAlert });
+  if (quality.length > 0) groups.push({ label: "Quality", items: quality });
+
+  const setup: NavEntry[] = [
+    ...(manage
+      ? folder("master-data", "Master Data", ClipboardList, [
+          { href: "/admin/catalog", label: "Sample & Test Catalog", icon: ClipboardList },
+          { href: "/admin/business-units", label: "Business Units", icon: Building2 },
+        ])
+      : []),
+    ...(isAdmin(role)
+      ? folder("administration", "Administration", Users, [
+          { href: "/admin/users", label: "Users", icon: Users },
+          { href: "/admin/audit", label: "Audit Log", icon: FileClock },
+        ])
+      : []),
+  ];
+  if (setup.length > 0) groups.push({ label: "Settings", items: setup });
 
   return groups;
+}
+
+// The most specific entry wins, so "/sds/ingredients" does not also light up "/sds".
+function activeHrefFor(pathname: string, groups: NavGroup[]) {
+  const hrefs = groups.flatMap((g) => g.items.flatMap((e) => (isFolder(e) ? e.children.map((c) => c.href) : [e.href])));
+  return hrefs.filter((h) => isItemActive(pathname, h)).sort((a, b) => b.length - a.length)[0] ?? "";
 }
 
 function isItemActive(pathname: string, href: string) {
@@ -174,21 +183,19 @@ function AccountMenuAction({
 
 function SidebarFolder({
   folder,
-  pathname,
+  activeHref,
   collapsed,
   onExpand,
 }: {
   folder: NavFolder;
-  pathname: string;
+  activeHref: string;
   collapsed: boolean;
   onExpand: () => void;
 }) {
-  const [open, setOpen] = useState(folder.defaultOpen ?? false);
   const Icon = folder.icon;
-  // Active styling when a child route is current, but do NOT force the
-  // folder open — the user must be able to collapse it anytime by clicking.
-  const childActive = folder.children.some((c) => isItemActive(pathname, c.href));
-  const expanded = open;
+  const childActive = folder.children.some((c) => c.href === activeHref);
+  // Opens by itself only when you are inside it; can still be closed by hand.
+  const [expanded, setOpen] = useState(childActive);
 
   if (collapsed) {
     // Collapsed sidebar: clicking the icon expands the sidebar so the folder
@@ -215,7 +222,7 @@ function SidebarFolder({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={expanded}
-        className={`flex items-center gap-2.5 px-2.5 py-2.5 rounded-xl text-[13px] font-semibold transition-colors cursor-pointer w-full text-left ${
+        className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-semibold transition-colors cursor-pointer w-full text-left ${
           childActive ? "text-primary-dark" : "text-muted hover:bg-chip-bg hover:text-text"
         }`}
       >
@@ -230,8 +237,7 @@ function SidebarFolder({
       {expanded && (
         <div className="flex flex-col gap-0.5 ml-[13px] pl-[18px] border-l border-border-soft mt-0.5">
           {folder.children.map((child) => {
-            const active = isItemActive(pathname, child.href);
-            const ChildIcon = child.icon;
+            const active = child.href === activeHref;
             return (
               <Link
                 key={child.href}
@@ -240,7 +246,6 @@ function SidebarFolder({
                   active ? "bg-primary-soft text-primary-dark font-semibold" : "text-muted hover:bg-chip-bg hover:text-text"
                 }`}
               >
-                <ChildIcon size={16} strokeWidth={2} className="shrink-0" />
                 <span className="flex-1 truncate">{child.label}</span>
               </Link>
             );
@@ -262,6 +267,7 @@ export default function Sidebar({
 }) {
   const pathname = usePathname();
   const groups = buildGroups(role);
+  const activeHref = activeHrefFor(pathname, groups);
   const [menuOpen, setMenuOpen] = useState(false);
   // Hydration-safe collapsed state: SSR always renders the expanded sidebar
   // (width 16rem). The user's stored preference is read in an effect after
@@ -337,10 +343,10 @@ export default function Sidebar({
         </div>
       )}
 
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 flex flex-col gap-5">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-3 flex flex-col gap-4">
         {groups.map((group) => (
           <div key={group.label}>
-            {!collapsed && (
+            {!collapsed && group.label && (
               <div className="px-2.5 mb-1.5 text-[11px] font-semibold text-faint uppercase tracking-wider whitespace-nowrap">
                 {group.label}
               </div>
@@ -348,16 +354,16 @@ export default function Sidebar({
             <div className="flex flex-col gap-0.5">
               {group.items.map((item) => {
                 if (isFolder(item)) {
-                  return <SidebarFolder key={item.key} folder={item} pathname={pathname} collapsed={collapsed} onExpand={() => setCollapsed(false)} />;
+                  return <SidebarFolder key={item.key} folder={item} activeHref={activeHref} collapsed={collapsed} onExpand={() => setCollapsed(false)} />;
                 }
-                const active = isItemActive(pathname, item.href);
+                const active = item.href === activeHref;
                 const Icon = item.icon;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     title={collapsed ? item.label : undefined}
-                    className={`relative flex items-center gap-2.5 px-2.5 py-2.5 rounded-xl text-[13px] font-semibold transition-colors ${
+                    className={`relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-semibold transition-colors ${
                       collapsed ? "justify-center" : ""
                     } ${active ? "bg-primary-soft text-primary-dark" : "text-muted hover:bg-chip-bg hover:text-text"}`}
                   >
@@ -383,6 +389,7 @@ export default function Sidebar({
               collapsed ? "left-[calc(100%+8px)] bottom-3 w-56" : "left-3 right-3 bottom-[64px]"
             }`}
           >
+            <AccountMenuAction href="/profile/notifications" label="Notification Settings" icon={Mail} onNavigate={close} />
             <AccountMenuAction href="/profile/change-password" label="Reset Password" icon={KeyRound} onNavigate={close} />
             <AccountMenuAction href="/help" label="Help & Support" icon={CircleHelp} onNavigate={close} />
             <div className="my-1.5 border-t border-border-soft" />
