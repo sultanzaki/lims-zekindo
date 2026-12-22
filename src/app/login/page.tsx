@@ -1,165 +1,121 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Eye, EyeOff, Lock, User } from "lucide-react";
 import { loginAction, type LoginState } from "@/lib/actions/auth";
-import Field, { inputClass } from "@/components/ui/Field";
+import ColonyPlate from "@/components/ColonyPlate";
 import Button from "@/components/ui/Button";
 
 const initialState: LoginState = {};
 
+const inputClass =
+  "w-full h-12 rounded-xl border-[1.5px] border-border bg-surface-alt/50 pl-11 pr-4 text-[15px] md:text-sm text-text placeholder:text-faint outline-none transition focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/15";
+
 export default function LoginPage() {
   const [state, formAction, pending] = useActionState(loginAction, initialState);
+  const [identifier, setIdentifier] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className="min-h-screen">
-      {/* Mobile: centered card (unchanged) */}
-      <div className="md:hidden min-h-screen flex flex-col bg-page-bg px-6">
-        <div className="flex-1 flex flex-col justify-center gap-7 py-10 max-w-sm mx-auto w-full">
-          <div className="flex flex-col items-center gap-3">
-            <Image
-              src="/zekindo-logo.png"
-              alt="Zekindo Chemicals"
-              width={90}
-              height={30}
-              style={{ height: 30, width: "auto" }}
-              priority
-            />
-            <div className="text-[10.5px] font-semibold text-muted tracking-[0.14em] uppercase text-center">
-              Laboratory Information Management System
-            </div>
-          </div>
-
-          <form action={formAction} className="flex flex-col gap-4 bg-white rounded-[18px] shadow-card p-6 border border-border">
-            <div>
-              <div className="text-[19px] font-bold text-text mb-1 tracking-tight">Sign in</div>
-              <div className="text-[13px] text-muted">Use your lab credentials to continue</div>
-            </div>
-
-            <Field label="Email or Employee ID" htmlFor="identifier">
-              <input
-                id="identifier"
-                name="identifier"
-                type="text"
-                placeholder="a.wijaya@lab.local"
-                autoComplete="username"
-                className={inputClass}
-              />
-            </Field>
-
-            <Field label="Password" htmlFor="password">
-              <input
-                id="password"
-                name="password"
-                type="password"
-                placeholder="••••••••"
-                autoComplete="current-password"
-                className={inputClass}
-              />
-            </Field>
-
-            {state.error && <div className="text-xs font-medium text-danger -mt-1">{state.error}</div>}
-
-            <Button type="submit" disabled={pending} className="mt-1">
-              {pending ? "Signing in…" : "Sign In"}
-            </Button>
-            <div className="text-center text-xs text-muted">
-              <Link href="/forgot-password" className="font-semibold text-primary">Forgot your password?</Link>
-            </div>
-          </form>
-
-          <div className="text-center text-[10px] text-faint tracking-wide">
-            Powered by Product Specialist Microbiology
-          </div>
+    <div className="min-h-dvh flex flex-col bg-white lg:grid lg:grid-cols-[1.05fr_1fr]">
+      {/* Brand panel: a band on phones, the left half on wide screens */}
+      <aside className="relative overflow-hidden bg-[linear-gradient(150deg,#2b8db8_0%,#1a5f7a_45%,#0d3446_100%)] text-white px-7 pt-10 pb-16 lg:p-14 lg:flex lg:flex-col lg:justify-between">
+        <ColonyPlate className="absolute w-[260px] -right-20 -top-16 lg:w-[min(78%,520px)] lg:-right-24 lg:top-auto lg:-bottom-24" />
+        <div className="relative inline-flex self-start bg-white rounded-xl px-4 py-2.5">
+          <Image src="/zekindo-logo.png" alt="Zekindo Chemicals" width={110} height={37} className="h-7 w-auto" priority />
         </div>
-      </div>
-
-      {/* Desktop: split-screen — brand panel + sign-in form */}
-      <div className="hidden md:grid md:grid-cols-[44%_56%] md:min-h-screen">
-        <div className="relative bg-primary-dark px-16 flex flex-col justify-center overflow-hidden">
-          <div className="absolute -top-24 -right-28 w-[340px] h-[340px] rounded-full border border-white/10" />
-          <div className="absolute -top-10 -right-16 w-[220px] h-[220px] rounded-full border border-white/[0.14]" />
-          <div className="absolute -bottom-32 -left-24 w-[280px] h-[280px] rounded-full bg-white/[0.04]" />
-          <svg
-            className="absolute bottom-16 right-14 opacity-[0.14]"
-            width="150"
-            height="150"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#fff"
-            strokeWidth="1.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M9 3h6M9.5 3v5.7a3 3 0 01-.6 1.8L4.9 16.8a3.3 3.3 0 002.6 5.2h9a3.3 3.3 0 002.6-5.2L14.6 10.5a3 3 0 01-.6-1.8V3" />
-            <path d="M6.8 17h10.4" />
-          </svg>
-
-          <div className="relative flex flex-col gap-7 max-w-[420px]">
-            <div className="inline-flex items-center bg-white rounded-2xl px-5 py-3.5 self-start">
-              <Image
-                src="/zekindo-logo.png"
-                alt="Zekindo Chemicals"
-                width={110}
-                height={28}
-                style={{ height: 28, width: "auto" }}
-                priority
-              />
-            </div>
-
-            <div className="text-[32px] font-bold text-white leading-[1.25] tracking-tight">
-              Laboratory Information
-              <br />
-              Management System
-            </div>
-
-            <div className="text-[11px] text-white/50 tracking-wide mt-2">Powered by Product Specialist Microbiology</div>
-          </div>
+        <div className="relative mt-8 lg:my-auto lg:max-w-[440px]">
+          <h1 className="text-[26px] lg:text-[40px] font-bold leading-[1.18] tracking-tight">
+            Every sample,
+            <br />
+            traced to the result.
+          </h1>
+          <p className="mt-3 text-[13px] lg:text-[15px] text-white/70 leading-relaxed max-w-[300px] lg:max-w-[380px]">
+            Laboratory Information Management System for testing, review and certificates of analysis.
+          </p>
         </div>
+        <p className="relative hidden lg:block text-[11px] text-white/50 tracking-wide">Powered by Product Specialist Microbiology</p>
+      </aside>
 
-        <div className="flex items-center justify-center px-16">
-          <form action={formAction} className="w-full max-w-[380px] flex flex-col gap-6">
-            <div>
-              <div className="text-[22px] font-bold text-text tracking-tight mb-1.5">Sign in</div>
-              <div className="text-[13.5px] text-muted">Use your lab credentials to continue</div>
-            </div>
+      {/* Sign-in form */}
+      <main className="relative -mt-7 rounded-t-[28px] bg-white px-7 pt-8 pb-8 flex-1 flex flex-col lg:mt-0 lg:rounded-none lg:justify-center lg:px-16">
+        <div className="w-full max-w-[380px] mx-auto flex flex-col gap-7">
+          <div>
+            <h2 className="text-[22px] lg:text-[26px] font-bold text-text tracking-tight">Welcome back</h2>
+            <p className="text-[13px] text-muted mt-1">Sign in with your lab account.</p>
+          </div>
 
-            <div className="flex flex-col gap-4">
-              <Field label="Email or Employee ID" htmlFor="identifier-desktop">
+          <form action={formAction} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="identifier" className="text-xs font-semibold text-text">Email or Employee ID</label>
+              <div className="relative">
+                <User aria-hidden size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-faint pointer-events-none" />
+                {/* Controlled so a wrong password doesn't clear it. */}
                 <input
-                  id="identifier-desktop"
+                  id="identifier"
                   name="identifier"
-                  type="text"
-                  placeholder="a.wijaya@lab.local"
                   autoComplete="username"
+                  required
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="name@company.com"
                   className={inputClass}
                 />
-              </Field>
-
-              <Field label="Password" htmlFor="password-desktop">
-                <input
-                  id="password-desktop"
-                  name="password"
-                  type="password"
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                  className={inputClass}
-                />
-              </Field>
+              </div>
             </div>
 
-            {state.error && <div className="text-xs font-medium text-danger -mt-2">{state.error}</div>}
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <label htmlFor="password" className="text-xs font-semibold text-text">Password</label>
+                <Link href="/forgot-password" className="text-xs font-semibold text-primary hover:underline">Forgot password?</Link>
+              </div>
+              <div className="relative">
+                <Lock aria-hidden size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-faint pointer-events-none" />
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  placeholder="Enter your password"
+                  className={`${inputClass} !pr-12`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-lg text-faint hover:text-primary cursor-pointer"
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
+            </div>
 
-            <Button type="submit" disabled={pending}>
+            {state.error && (
+              <div role="alert" className="text-xs font-medium text-danger bg-danger-bg rounded-xl px-3.5 py-2.5">{state.error}</div>
+            )}
+
+            <Button type="submit" disabled={pending} className="mt-1 !h-12 !text-sm">
               {pending ? "Signing in…" : "Sign In"}
             </Button>
-            <div className="text-center text-xs text-muted">
-              <Link href="/forgot-password" className="font-semibold text-primary">Forgot your password?</Link>
-            </div>
           </form>
+
+          <div className="border-t border-border pt-5">
+            <p className="text-xs text-muted mb-2.5">Not a lab user?</p>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Link href="/request" className="text-center text-xs font-semibold text-primary-dark border border-primary-soft rounded-xl py-3 hover:bg-primary-soft transition-colors">
+                Request testing
+              </Link>
+              <Link href="/track" className="text-center text-xs font-semibold text-primary-dark border border-primary-soft rounded-xl py-3 hover:bg-primary-soft transition-colors">
+                Track a sample
+              </Link>
+            </div>
+          </div>
+          <p className="lg:hidden text-center text-[10px] text-faint tracking-wide">Powered by Product Specialist Microbiology</p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

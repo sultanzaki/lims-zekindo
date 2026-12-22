@@ -886,3 +886,23 @@ a[class*="shadow-card"]:active,
 a[class*="hover:bg-chip-bg"]:active {
   scale: 0.985;
 }
+
+/* Sign-in page: colonies grow in once, one after another. */
+.colony {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: colony-grow 900ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes colony-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .colony {
+    animation: none;
+  }
+}
