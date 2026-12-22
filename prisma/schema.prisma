@@ -21,6 +21,7 @@ model User {
   section       String
   accessRole    String   @default("TECHNICIAN")
   active        Boolean  @default(true)
+  emailNotifications Boolean @default(true)
   createdAt     DateTime @default(now())
   failedLoginAttempts Int      @default(0)
   lockedUntil         DateTime?

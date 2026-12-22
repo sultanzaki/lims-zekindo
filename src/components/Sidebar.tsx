@@ -18,6 +18,7 @@ import {
   Wrench,
   Warehouse,
   Users,
+  Mail,
   FileClock,
   KeyRound,
   CircleHelp,
@@ -76,6 +77,7 @@ function buildGroups(role: string): NavGroup[] {
         { href: "/samples", label: "Samples", icon: FlaskConical },
         { href: "/scan", label: "Scan", icon: ScanLine },
         { href: "/calendar", label: "TAT Calendar", icon: CalendarClock },
+        { href: "/profile/notifications", label: "Notification Settings", icon: Mail },
       ],
     },
   ];

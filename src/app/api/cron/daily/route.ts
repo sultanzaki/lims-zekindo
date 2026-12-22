@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { notifyUsers } from "@/lib/notify";
+import { emailNotices, type Notice } from "@/lib/email-notifications";
 
 // This app has no scheduled-job infra at all until this route — everything
 // else is purely request-driven. Vercel Cron hits this once a day (see
@@ -15,7 +16,8 @@ const EXPIRY_WINDOW_MS = 14 * DAY_MS;
 // still-overdue item every single day. Before sending, check whether a
 // notification with this exact title already went out inside the window —
 // title is a deliberately stable, deterministic key per entity+condition.
-const DEDUP_WINDOW_MS = 20 * 60 * 60 * 1000;
+// A still-open item is reminded again weekly, not on every daily run.
+const DEDUP_WINDOW_MS = 7 * DAY_MS - 2 * 60 * 60 * 1000;
 
 // Batches the dedup check into one query per run (per candidate list)
 // instead of one round-trip per candidate item — each check function below
@@ -36,7 +38,13 @@ async function usersWithRoles(roles: string[]): Promise<string[]> {
   return users.map((u) => u.id);
 }
 
-async function checkOverdueTat(): Promise<number> {
+// In-app now; the email goes out once per person after every check has run.
+async function notify(outbox: Notice[], notice: Notice) {
+  await notifyUsers(notice);
+  outbox.push(notice);
+}
+
+async function checkOverdueTat(outbox: Notice[]): Promise<number> {
   const recipients = await usersWithRoles(["SUPERVISOR", "QA_MANAGER", "ADMIN"]);
   if (recipients.length === 0) return 0;
 
@@ -57,13 +65,13 @@ async function checkOverdueTat(): Promise<number> {
   let sent = 0;
   for (const c of candidates) {
     if (notified.has(c.title)) continue;
-    await notifyUsers({ userIds: recipients, title: c.title, body: c.body, sampleId: c.sampleId });
+    await notify(outbox, { userIds: recipients, title: c.title, body: c.body, sampleId: c.sampleId });
     sent++;
   }
   return sent;
 }
 
-async function checkReagents(): Promise<number> {
+async function checkReagents(outbox: Notice[]): Promise<number> {
   const recipients = await usersWithRoles(["ADMIN", "QA_MANAGER"]);
   if (recipients.length === 0) return 0;
 
@@ -96,13 +104,13 @@ async function checkReagents(): Promise<number> {
   let sent = 0;
   for (const c of candidates) {
     if (notified.has(c.title)) continue;
-    await notifyUsers({ userIds: recipients, title: c.title, body: c.body });
+    await notify(outbox, { userIds: recipients, title: c.title, body: c.body });
     sent++;
   }
   return sent;
 }
 
-async function checkEquipment(): Promise<number> {
+async function checkEquipment(outbox: Notice[]): Promise<number> {
   const recipients = await usersWithRoles(["ADMIN", "QA_MANAGER"]);
   if (recipients.length === 0) return 0;
 
@@ -133,7 +141,7 @@ async function checkEquipment(): Promise<number> {
   let sent = 0;
   for (const c of candidates) {
     if (notified.has(c.title)) continue;
-    await notifyUsers({ userIds: recipients, title: c.title, body: c.body });
+    await notify(outbox, { userIds: recipients, title: c.title, body: c.body });
     sent++;
   }
   return sent;
@@ -142,7 +150,7 @@ async function checkEquipment(): Promise<number> {
 // Notify-only, deliberately — a human still has to click the existing
 // "mark disposed" action. Auto-purging regulated lab records on a timer
 // with no sign-off is the wrong default.
-async function checkRetention(): Promise<number> {
+async function checkRetention(outbox: Notice[]): Promise<number> {
   const recipients = await usersWithRoles(["ADMIN"]);
   if (recipients.length === 0) return 0;
 
@@ -161,7 +169,7 @@ async function checkRetention(): Promise<number> {
   let sent = 0;
   for (const c of candidates) {
     if (notified.has(c.title)) continue;
-    await notifyUsers({ userIds: recipients, title: c.title, body: c.body, sampleId: c.sampleId });
+    await notify(outbox, { userIds: recipients, title: c.title, body: c.body, sampleId: c.sampleId });
     sent++;
   }
   return sent;
@@ -170,7 +178,7 @@ async function checkRetention(): Promise<number> {
 // Overdue deviations notify their assignee — falling back to Supervisors
 // when nobody's been assigned yet, so an unassigned overdue deviation
 // doesn't just silently go unnoticed.
-async function checkOverdueDeviations(): Promise<number> {
+async function checkOverdueDeviations(outbox: Notice[]): Promise<number> {
   const fallbackRecipients = await usersWithRoles(["SUPERVISOR"]);
 
   const overdue = await prisma.deviation.findMany({
@@ -189,7 +197,7 @@ async function checkOverdueDeviations(): Promise<number> {
   let sent = 0;
   for (const c of candidates) {
     if (c.recipients.length === 0 || notified.has(c.title)) continue;
-    await notifyUsers({ userIds: c.recipients, title: c.title, body: c.body, sampleId: c.sampleId });
+    await notify(outbox, { userIds: c.recipients, title: c.title, body: c.body, sampleId: c.sampleId });
     sent++;
   }
   return sent;
@@ -209,13 +217,16 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const outbox: Notice[] = [];
   const [overdueTat, reagents, equipment, retention, deviations] = await Promise.all([
-    checkOverdueTat(),
-    checkReagents(),
-    checkEquipment(),
-    checkRetention(),
-    checkOverdueDeviations(),
+    checkOverdueTat(outbox),
+    checkReagents(outbox),
+    checkEquipment(outbox),
+    checkRetention(outbox),
+    checkOverdueDeviations(outbox),
   ]);
+
+  emailNotices(outbox);
 
   return NextResponse.json({ ok: true, sent: { overdueTat, reagents, equipment, retention, deviations } });
 }

@@ -15,6 +15,7 @@ import { detectUploadType } from "@/lib/fileType";
 import { parseJakartaLocalDateTime } from "@/lib/tz";
 import { generateAccessCode } from "@/lib/tracking";
 import { parseOptionalEmail } from "@/lib/email";
+import { emailNotices, emailRequestor, type Notice } from "@/lib/email-notifications";
 import { notifyUsers, getSubmitterIds } from "@/lib/notify";
 import { toUserMessage, handleActionError } from "@/lib/userFacingError";
 import {
@@ -183,6 +184,7 @@ export async function createSampleAction(
   });
 
   await logAudit({ userId: user.id, action: "sample.created", entityType: "Sample", entityId: id });
+  emailRequestor(id, "received");
 
   revalidatePath("/dashboard");
   revalidatePath("/samples");
@@ -431,7 +433,17 @@ async function verifySignature(userId: string, formData: FormData): Promise<{ us
 // exact same status transition, custody event, and audit entry as approving
 // one sample at a time through the review panel — the only thing bulk mode
 // changes is how many samples get looped through, not what happens to each.
-async function performSupervisorApprove(sample: { id: string }, user: { id: string; name: string; role: string; email: string }) {
+// Reviewers aren't emailed about their own action; bulk approve passes an
+// outbox so each person gets one combined email.
+async function emailSubmitters(sampleId: string, actorId: string, title: string, body: string, outbox?: Notice[]) {
+  const userIds = (await getSubmitterIds(sampleId)).filter((id) => id !== actorId);
+  if (userIds.length === 0) return;
+  const notice = { userIds, title, body, sampleId };
+  if (outbox) outbox.push(notice);
+  else emailNotices([notice]);
+}
+
+async function performSupervisorApprove(sample: { id: string; type: string }, user: { id: string; name: string; role: string; email: string }, outbox?: Notice[]) {
   // Wrapped in one transaction so the status flip, custody event, and audit
   // entry either all land together or none do — previously each ran as its
   // own auto-committed statement, so a failure after the status write (a
@@ -465,9 +477,10 @@ async function performSupervisorApprove(sample: { id: string }, user: { id: stri
       tx
     );
   });
+  await emailSubmitters(sample.id, user.id, `Supervisor review approved: ${sample.id}`, `${sample.type} is now awaiting QA approval.`, outbox);
 }
 
-async function performQaApprove(sample: { id: string; type: string }, user: { id: string; name: string; role: string; email: string }) {
+async function performQaApprove(sample: { id: string; type: string }, user: { id: string; name: string; role: string; email: string }, outbox?: Notice[]) {
   // Same reasoning as performSupervisorApprove — without this, a failure
   // between the status flip and the test.updateMany below could leave the
   // Sample "Complete" while one of its Tests is permanently stuck "awaiting".
@@ -507,6 +520,8 @@ async function performQaApprove(sample: { id: string; type: string }, user: { id
       tx
     );
   });
+  await emailSubmitters(sample.id, user.id, `Result approved: ${sample.id}`, `${sample.type} passed QA review and is ready for release.`, outbox);
+  emailRequestor(sample.id, "completed");
 }
 
 export async function supervisorApproveAction(
@@ -573,6 +588,8 @@ async function performSupervisorReject(sample: { id: string; type: string }, use
       tx
     );
   });
+  await emailSubmitters(sample.id, user.id, `Supervisor rejected ${sample.id}`, reason ? `${sample.type}: ${reason}` : `${sample.type} did not pass supervisor review.`);
+  emailRequestor(sample.id, "rejected");
 }
 
 export async function supervisorRejectAction(
@@ -648,6 +665,7 @@ export async function bulkApproveSamplesAction(sampleIds: string[], password: st
   if (sampleIds.length > 100) return { error: "Too many samples selected at once (max 100)." };
 
   let approved = 0;
+  const outbox: Notice[] = [];
   const skipped: { id: string; reason: string }[] = [];
 
   // Each per-sample transition runs in its own transaction (via the
@@ -664,10 +682,10 @@ export async function bulkApproveSamplesAction(sampleIds: string[], password: st
         continue;
       }
       if (sample.status === "Awaiting Supervisor Review" && canReviewAsSupervisor(user.accessRole)) {
-        await performSupervisorApprove(sample, user);
+        await performSupervisorApprove(sample, user, outbox);
         approved++;
       } else if (sample.status === "Awaiting QA Approval" && canApproveAsQa(user.accessRole)) {
-        await performQaApprove(sample, user);
+        await performQaApprove(sample, user, outbox);
         approved++;
       } else if (sample.status === "Awaiting Supervisor Review" || sample.status === "Awaiting QA Approval") {
         skipped.push({ id: sampleId, reason: "You don't have permission to approve this stage" });
@@ -682,6 +700,7 @@ export async function bulkApproveSamplesAction(sampleIds: string[], password: st
   revalidatePath("/dashboard");
   revalidatePath("/samples");
   revalidatePath("/notifications");
+  emailNotices(outbox);
   return { approved, skipped };
 }
 
@@ -792,6 +811,8 @@ async function performQaReject(sample: { id: string; type: string }, user: { id:
       tx
     );
   });
+  await emailSubmitters(sample.id, user.id, `QA rejected ${sample.id}`, reason ? `${sample.type}: ${reason}` : `${sample.type} did not meet spec.`);
+  emailRequestor(sample.id, "rejected");
 }
 
 export async function qaRejectAction(
@@ -891,6 +912,7 @@ export async function retestSampleAction(originalSampleId: string) {
   });
 
   await logAudit({ userId: user.id, action: "sample.retest_created", entityType: "Sample", entityId: id, detail: `retest of ${original.id}` });
+  emailRequestor(id, "received");
 
   revalidatePath("/dashboard");
   revalidatePath("/samples");
@@ -912,7 +934,7 @@ export async function updateSampleAction(
 ): Promise<FormState> {
   const user = await requireUser();
 
-  const sample = await prisma.sample.findUnique({ where: { id: sampleId }, select: { status: true } });
+  const sample = await prisma.sample.findUnique({ where: { id: sampleId }, select: { status: true, requestorEmail: true } });
   if (!sample) return { error: "Sample not found." };
   if (!EDITABLE_STATUSES.has(sample.status)) {
     return { error: "This sample can no longer be edited — it has moved past In Testing." };
@@ -939,6 +961,7 @@ export async function updateSampleAction(
   });
 
   await logAudit({ userId: user.id, action: "sample.edited", entityType: "Sample", entityId: sampleId, detail: `name/requestor/requestor email/source/collectedDate updated by ${user.name}` });
+  if (requestorEmail.email && requestorEmail.email !== sample.requestorEmail) emailRequestor(sampleId, "received");
 
   revalidatePath(`/samples/${sampleId}`);
   redirect(`/samples/${sampleId}`);

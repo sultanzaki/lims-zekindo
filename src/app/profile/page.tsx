@@ -68,6 +68,7 @@ export default async function ProfilePage() {
           <div className="bg-white border border-border rounded-2xl shadow-card overflow-hidden">
             <InstallPwaButton />
             <SettingsRow label="Change Password" href="/profile/change-password" />
+            <SettingsRow label="Notification Settings" href="/profile/notifications" />
             <SettingsRow label="Help & Support" href="/help" last />
           </div>
         </div>
