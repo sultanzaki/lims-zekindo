@@ -17,7 +17,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <main className="min-h-dvh flex flex-col items-center bg-page-bg px-5 py-8">
+    <main className="min-h-dvh flex flex-col items-center bg-page-bg bg-[radial-gradient(90%_60%_at_0%_0%,rgba(43,141,184,0.18),transparent_70%),radial-gradient(80%_60%_at_100%_100%,rgba(47,190,170,0.14),transparent_70%)] px-5 py-8">
       <div className="w-full max-w-[400px] my-auto flex flex-col gap-6">
         <div className="flex flex-col items-center gap-3">
           <Image src="/zekindo-logo.png" alt="Zekindo Chemicals" width={140} height={47} className="h-11 w-auto" priority />
@@ -71,7 +71,7 @@ export default function LoginPage() {
               <div role="alert" className="text-xs font-medium text-danger bg-danger-bg rounded-[10px] px-3.5 py-2.5">{state.error}</div>
             )}
 
-            <Button type="submit" disabled={pending} className="mt-1">
+            <Button type="submit" disabled={pending} className="mt-1 bg-[linear-gradient(135deg,#2b8db8,#1a5f7a)] hover:brightness-110">
               {pending ? "Signing in…" : "Sign In"}
             </Button>
             <Link href="/forgot-password" className="self-center text-xs font-semibold text-primary hover:underline">
