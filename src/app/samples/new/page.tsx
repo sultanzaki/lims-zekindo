@@ -10,9 +10,10 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "New Sample" };
 
-export default async function NewSamplePage({ searchParams }: { searchParams: Promise<{ requestId?: string }> }) {
+export default async function NewSamplePage({ searchParams }: { searchParams: Promise<{ requestId?: string; projectId?: string }> }) {
   const user = await requirePageUser();
-  const { requestId } = await searchParams;
+  const { requestId, projectId } = await searchParams;
+  const project = projectId ? await prisma.project.findFirst({ where: { id: projectId, status: "Active" }, select: { id: true, name: true } }) : null;
   const request =
     requestId && canTriageRequests(user.accessRole)
       ? await prisma.testRequest.findFirst({
@@ -56,7 +57,7 @@ export default async function NewSamplePage({ searchParams }: { searchParams: Pr
   return (
     <div className="min-h-screen flex flex-col bg-white md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
-      <BackHeader title="New Sample" backHref={request ? "/requests" : "/dashboard"} />
+      <BackHeader title="New Sample" backHref={request ? "/requests" : project ? `/projects/${project.id}` : "/dashboard"} />
       <NewSampleForm
         nextSampleId={nextSampleId}
         defaultCollectedBy={user.name}
@@ -66,6 +67,7 @@ export default async function NewSamplePage({ searchParams }: { searchParams: Pr
         testCatalog={testCatalog}
         testPanels={testPanels}
         request={request}
+        project={project}
       />
     </div>
   );

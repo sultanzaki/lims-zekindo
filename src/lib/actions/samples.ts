@@ -15,6 +15,7 @@ import { uploadAttachment, deleteAttachment } from "@/lib/storage";
 import { detectUploadType } from "@/lib/fileType";
 import { parseJakartaLocalDateTime } from "@/lib/tz";
 import { generateAccessCode } from "@/lib/tracking";
+import { canEditProject } from "@/lib/projects";
 import { canTriageRequests } from "@/lib/roles";
 import { OPEN_REQUEST_STATUSES } from "@/lib/test-requests";
 import { parseOptionalEmail } from "@/lib/email";
@@ -76,6 +77,14 @@ export async function createSampleAction(
   const requestId = String(formData.get("requestId") || "");
   if (requestId && !canTriageRequests(user.accessRole)) {
     return { error: "Only a Supervisor, QA Manager or Admin can accept a test request." };
+  }
+
+  const projectId = String(formData.get("projectId") || "") || null;
+  if (projectId) {
+    const project = await prisma.project.findUnique({ where: { id: projectId }, include: { members: true } });
+    if (!project || project.status === "Done" || !canEditProject(user, project)) {
+      return { error: "You can't add samples to that project." };
+    }
   }
 
   if (!name) {
@@ -183,6 +192,7 @@ export async function createSampleAction(
         requestorName: requestorName || null,
         requestorEmail: requestorEmail.email,
         businessUnitId: businessUnitId || null,
+        projectId,
         collectedBy: collectedBy || user.name,
         collectedDate,
         receivedDate: now,
@@ -944,6 +954,7 @@ export async function retestSampleAction(originalSampleId: string) {
       requestorName: original.requestorName,
       requestorEmail: original.requestorEmail,
       businessUnitId: original.businessUnitId,
+      projectId: original.projectId,
       collectedBy: user.name,
       collectedDate: now,
       receivedDate: now,

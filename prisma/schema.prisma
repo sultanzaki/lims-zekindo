@@ -37,6 +37,8 @@ model User {
   submittedTests      Test[]               @relation("TestSubmittedBy")
   correctedTests      Test[]               @relation("TestCorrectedBy")
   assignedDeviations  Deviation[]
+  ownedProjects       Project[]            @relation("ProjectOwner")
+  projectMemberships  ProjectMember[]
 
   @@index([accessRole])
 }
@@ -105,7 +107,10 @@ model Sample {
   notifications Notification[]
   deviations    Deviation[]
   reports       SampleReport[]
+  projectId     String?
+  project       Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
 
+  @@index([projectId])
   @@index([status])
   @@index([sampleTypeId])
   @@index([retestOfSampleId])
@@ -632,4 +637,32 @@ model AuthToken {
   createdAt DateTime  @default(now())
 
   @@index([userId, createdAt])
+}
+
+// A study that groups samples. status: "Active" | "Done"
+model Project {
+  id         String    @id @default(cuid())
+  name       String
+  objective  String
+  status     String    @default("Active")
+  conclusion String?
+  targetDate DateTime?
+  ownerId    String
+  owner      User      @relation("ProjectOwner", fields: [ownerId], references: [id])
+  createdAt  DateTime  @default(now())
+
+  members ProjectMember[]
+  samples Sample[]
+
+  @@index([status, createdAt])
+}
+
+model ProjectMember {
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId])
 }
