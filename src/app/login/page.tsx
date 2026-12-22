@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { loginAction, type LoginState } from "@/lib/actions/auth";
 import Field, { inputClass } from "@/components/ui/Field";
 import Button from "@/components/ui/Button";
@@ -64,7 +65,7 @@ export default function LoginPage() {
               {pending ? "Signing in…" : "Sign In"}
             </Button>
             <div className="text-center text-xs text-muted">
-              Forgot your password? Ask your Lab Manager to reset it.
+              <Link href="/forgot-password" className="font-semibold text-primary">Forgot your password?</Link>
             </div>
           </form>
 
@@ -154,7 +155,7 @@ export default function LoginPage() {
               {pending ? "Signing in…" : "Sign In"}
             </Button>
             <div className="text-center text-xs text-muted">
-              Forgot your password? Ask your Lab Manager to reset it.
+              <Link href="/forgot-password" className="font-semibold text-primary">Forgot your password?</Link>
             </div>
           </form>
         </div>

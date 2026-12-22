@@ -33,6 +33,11 @@ export default function CreateUserForm() {
       </div>
 
       {state.error && <div className="text-xs font-medium text-danger">{state.error}</div>}
+      {state.invited && (
+        <div className="text-xs font-medium text-success-dark bg-success-bg border border-success/30 rounded-[13px] p-3">
+          User created. An invitation was emailed to <strong>{state.invited}</strong> (the link works for 3 days; after that they can use Forgot password).
+        </div>
+      )}
       {state.tempPassword && (
         <div className="text-xs font-medium text-success-dark bg-success-bg border border-success/30 rounded-[13px] p-3">
           User created. Temporary password (share with them once, they should change it):{" "}
