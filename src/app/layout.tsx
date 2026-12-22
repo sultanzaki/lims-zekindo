@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins, Roboto_Mono } from "next/font/google";
 import PwaRegister from "@/components/PwaRegister";
+import Toaster from "@/components/Toaster";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-page-bg">
         <PwaRegister />
         {children}
+        <Toaster />
       </body>
     </html>
   );

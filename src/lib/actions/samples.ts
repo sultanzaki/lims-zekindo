@@ -6,6 +6,7 @@ import type { Prisma } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import { flash } from "@/lib/flash";
 import { requireUser, requireRole } from "@/lib/auth";
 import { getNextSampleId } from "@/lib/data";
 import { logAudit } from "@/lib/audit";
@@ -180,6 +181,7 @@ export async function createSampleAction(
 
   revalidatePath("/dashboard");
   revalidatePath("/samples");
+  await flash(`Sample ${id} logged in`);
   redirect(`/samples/${id}`);
 }
 
@@ -200,6 +202,7 @@ export async function submitTestResultAction(
   revalidatePath("/dashboard");
   revalidatePath("/samples");
   revalidatePath(`/samples/${sampleId}`);
+  await flash("Result submitted");
   redirect(`/samples/${sampleId}`);
 }
 
@@ -255,6 +258,7 @@ export async function correctTestResultAction(
   revalidatePath("/dashboard");
   revalidatePath("/samples");
   revalidatePath(`/samples/${sampleId}`);
+  await flash("Result corrected");
   return {};
 }
 
@@ -298,6 +302,7 @@ export async function uploadTestAttachmentAction(
   if (!outcome.ok) return { error: outcome.error };
 
   revalidatePath(`/samples/${sampleId}/tests/${testId}`);
+  await flash("File uploaded");
   return {};
 }
 
@@ -368,6 +373,7 @@ export async function uploadSampleReportAction(
   await logAudit({ userId: user.id, action: "sample.report_added", entityType: "Sample", entityId: sampleId, detail: file.name });
 
   revalidatePath(`/samples/${sampleId}`);
+  await flash("Report uploaded");
   return {};
 }
 
@@ -525,6 +531,7 @@ export async function supervisorApproveAction(
   revalidatePath("/dashboard");
   revalidatePath("/samples");
   revalidatePath(`/samples/${sampleId}`);
+  await flash("Review endorsed");
   return {};
 }
 
@@ -595,6 +602,7 @@ export async function supervisorRejectAction(
   revalidatePath(`/samples/${sampleId}`);
   revalidatePath("/notifications");
   revalidatePath("/deviations");
+  await flash("Sample rejected");
   return {};
 }
 
@@ -621,6 +629,7 @@ export async function qaApproveAction(
   revalidatePath("/samples");
   revalidatePath(`/samples/${sampleId}`);
   revalidatePath("/notifications");
+  await flash("Sample approved");
   return {};
 }
 
@@ -676,6 +685,7 @@ export async function bulkApproveSamplesAction(sampleIds: string[], password: st
   revalidatePath("/dashboard");
   revalidatePath("/samples");
   revalidatePath("/notifications");
+  if (approved > 0) await flash(`${approved} sample(s) approved`);
   return { approved, skipped };
 }
 
@@ -814,6 +824,7 @@ export async function qaRejectAction(
   revalidatePath(`/samples/${sampleId}`);
   revalidatePath("/notifications");
   revalidatePath("/deviations");
+  await flash("Sample rejected");
   return {};
 }
 
@@ -888,6 +899,7 @@ export async function retestSampleAction(originalSampleId: string) {
   revalidatePath("/dashboard");
   revalidatePath("/samples");
   revalidatePath(`/samples/${originalSampleId}`);
+  await flash(`Retest ${id} created`);
   redirect(`/samples/${id}`);
 }
 
@@ -931,6 +943,7 @@ export async function updateSampleAction(
   await logAudit({ userId: user.id, action: "sample.edited", entityType: "Sample", entityId: sampleId, detail: `name/requestor/source/collectedDate updated by ${user.name}` });
 
   revalidatePath(`/samples/${sampleId}`);
+  await flash("Changes saved");
   redirect(`/samples/${sampleId}`);
 }
 
@@ -950,6 +963,7 @@ export async function updateStorageAction(
   await logAudit({ userId: user.id, action: "sample.storage_updated", entityType: "Sample", entityId: sampleId, detail: storageLocation });
 
   revalidatePath(`/samples/${sampleId}`);
+  await flash("Storage location saved");
   redirect(`/samples/${sampleId}`);
 }
 
