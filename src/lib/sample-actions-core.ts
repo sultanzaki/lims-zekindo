@@ -54,33 +54,48 @@ export async function submitTestResultCore(
     data: { status: "awaiting", result: trimmedResult, notes: notes.trim() || null, submittedById: user.id },
   });
 
-  const otherTests = sample.tests.filter((t) => t.id !== testId);
-  const allSubmitted = otherTests.every((t) => t.status !== "pending");
+  // Re-check against the database — not the `sample.tests` snapshot read
+  // above — so two submissions landing on a sample's last two pending tests
+  // at nearly the same instant each see the other's just-committed update
+  // instead of stale data. Using the stale snapshot here used to mean both
+  // requests could compute "not all submitted yet" and neither would ever
+  // advance the sample, stranding it in "In Testing" forever even though
+  // every test had a result in.
+  const pendingCount = await prisma.test.count({ where: { sampleId, status: "pending" } });
+  const allSubmitted = pendingCount === 0;
 
-  if (allSubmitted && sample.status !== "Awaiting Supervisor Review") {
-    const eventCount = await prisma.custodyEvent.count({ where: { sampleId } });
-    const events = [];
+  if (allSubmitted) {
+    const events: { label: string; time: Date; order: number }[] = [];
     if (sample.status === "Pending Login") {
-      events.push({ label: "Testing Started", time: new Date(), order: eventCount + events.length });
+      events.push({ label: "Testing Started", time: new Date(), order: 0 });
     }
-    events.push({ label: "Result Submitted", time: new Date(), order: eventCount + events.length });
+    events.push({ label: "Result Submitted", time: new Date(), order: events.length });
 
-    await prisma.sample.update({
-      where: { id: sampleId },
-      data: {
-        status: "Awaiting Supervisor Review",
-        custodyEvents: { create: events },
-      },
-    });
-  } else if (sample.status === "Pending Login") {
+    // Guarded by the expected current status, same pattern used for
+    // approve/reject elsewhere — if two submissions both compute
+    // allSubmitted=true (the actual race this fixes), only the updateMany
+    // that still finds the sample NOT already "Awaiting Supervisor Review"
+    // performs the transition and writes custody events, so the sample
+    // never ends up with duplicate "Result Submitted" events.
     const eventCount = await prisma.custodyEvent.count({ where: { sampleId } });
-    await prisma.sample.update({
-      where: { id: sampleId },
-      data: {
-        status: "In Testing",
-        custodyEvents: { create: [{ label: "Testing Started", time: new Date(), order: eventCount }] },
-      },
+    const { count } = await prisma.sample.updateMany({
+      where: { id: sampleId, status: { not: "Awaiting Supervisor Review" } },
+      data: { status: "Awaiting Supervisor Review" },
     });
+    if (count > 0) {
+      await prisma.custodyEvent.createMany({
+        data: events.map((e, i) => ({ sampleId, label: e.label, time: e.time, order: eventCount + i })),
+      });
+    }
+  } else if (sample.status === "Pending Login") {
+    const { count } = await prisma.sample.updateMany({
+      where: { id: sampleId, status: "Pending Login" },
+      data: { status: "In Testing" },
+    });
+    if (count > 0) {
+      const eventCount = await prisma.custodyEvent.count({ where: { sampleId } });
+      await prisma.custodyEvent.create({ data: { sampleId, label: "Testing Started", time: new Date(), order: eventCount } });
+    }
   }
 
   await logAudit({

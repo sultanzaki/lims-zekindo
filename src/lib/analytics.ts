@@ -6,10 +6,19 @@ const OPEN_STATUSES = ["Pending Login", "In Testing", "Awaiting Supervisor Revie
 
 function jakartaWeekKey(date: Date): string {
   // ISO-ish week key: the Monday of the week the date falls in, in Jakarta local time.
-  const key = jakartaDayKey(date);
-  const d = new Date(`${key}T00:00:00+07:00`);
-  const dow = d.getUTCDay() === 0 ? 7 : d.getUTCDay();
-  const monday = new Date(d.getTime() - (dow - 1) * DAY_MS);
+  const key = jakartaDayKey(date); // "YYYY-MM-DD" — already the correct Jakarta calendar date
+  const [y, m, d] = key.split("-").map(Number);
+  // Build the day-of-week from the calendar components directly via
+  // Date.UTC (a pure Y/M/D → instant mapping with no timezone offset
+  // involved) rather than parsing `${key}T00:00:00+07:00` and reading
+  // getUTCDay() on that — Jakarta midnight is 17:00 UTC the *previous*
+  // day, so getUTCDay() on the shifted instant returned the weekday of
+  // (date − 1), silently filing every Jakarta-Monday's activity under the
+  // prior week and mislabeling the rest of the week under a Tuesday date.
+  const dayUtc = Date.UTC(y, m - 1, d);
+  const dow = new Date(dayUtc).getUTCDay();
+  const isoDow = dow === 0 ? 7 : dow;
+  const monday = new Date(dayUtc - (isoDow - 1) * DAY_MS);
   return jakartaDayKey(monday);
 }
 
