@@ -9,6 +9,8 @@ export function appUrl(): string {
   return vercel ? `https://${vercel}` : "http://localhost:3000";
 }
 
+export const emailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+
 export async function sendMails(mails: Mail[]): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;

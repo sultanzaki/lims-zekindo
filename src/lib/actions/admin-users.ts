@@ -7,8 +7,11 @@ import { prisma } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { isAdmin, ACCESS_ROLES } from "@/lib/roles";
+import { emailConfigured } from "@/lib/mailer";
+import { createAuthToken } from "@/lib/auth-tokens";
+import { emailAuthLink } from "@/lib/account-emails";
 
-export type FormState = { error?: string; tempPassword?: string };
+export type FormState = { error?: string; tempPassword?: string; invited?: string };
 
 function randomPassword() {
   return randomBytes(9).toString("base64url");
@@ -65,12 +68,19 @@ export async function createUserAction(
   await logAudit({ userId: admin.id, action: "user.created", entityType: "User", entityId: user.id, detail: email });
 
   revalidatePath("/admin/users");
+  // With email set up, the new user picks their own password from a link and
+  // the random one above is never shown to anyone.
+  if (emailConfigured()) {
+    emailAuthLink(email, name, await createAuthToken(user.id, "invite"), "invite");
+    return { invited: email };
+  }
   return { tempPassword };
 }
 
 export async function setUserActiveAction(userId: string, active: boolean) {
   const admin = await requireRole(isAdmin);
   await prisma.user.update({ where: { id: userId }, data: { active } });
+  if (!active) await prisma.authToken.deleteMany({ where: { userId } });
   await logAudit({
     userId: admin.id,
     action: active ? "user.reactivated" : "user.deactivated",
@@ -91,6 +101,7 @@ export async function resetPasswordAction(userId: string): Promise<FormState> {
     where: { id: userId },
     data: { passwordHash, sessionVersion: { increment: 1 } },
   });
+  await prisma.authToken.deleteMany({ where: { userId } });
   await logAudit({ userId: admin.id, action: "user.password_reset", entityType: "User", entityId: userId });
   revalidatePath("/admin/users");
   return { tempPassword };

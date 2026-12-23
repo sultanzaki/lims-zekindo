@@ -65,6 +65,7 @@ export async function changePasswordAction(
     where: { id: user.id },
     data: { passwordHash, sessionVersion: { increment: 1 } },
   });
+  await prisma.authToken.deleteMany({ where: { userId: user.id } });
 
   return { success: true };
 }
