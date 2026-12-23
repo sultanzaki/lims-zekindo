@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import BottomNav from "@/components/BottomNav";
-import Sidebar from "@/components/Sidebar";
 import Chevron from "@/components/ui/Chevron";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
@@ -64,7 +63,6 @@ export default function SamplesClient({
   samples,
   unreadCount,
   role,
-  userName,
   initialStatus = "All",
   initialQuery = "",
   initialDateFrom = "",
@@ -75,7 +73,6 @@ export default function SamplesClient({
   samples: SampleRow[];
   unreadCount: number;
   role: string;
-  userName: string;
   initialStatus?: string;
   initialQuery?: string;
   initialDateFrom?: string;
@@ -217,7 +214,6 @@ export default function SamplesClient({
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={role} userName={userName} unreadCount={unreadCount} />
       <div className="sticky top-0 bg-white border-b border-border-soft px-5 md:px-9 pt-6 md:pt-7 pb-2.5 md:pb-4 z-10">
       {/* ============ Desktop header + toolbar ============ */}
       <div className="hidden md:flex md:flex-col md:gap-3 md:max-w-[1400px] md:w-full md:pr-10">

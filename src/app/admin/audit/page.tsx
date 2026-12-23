@@ -1,17 +1,14 @@
 import { requirePageRole } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
 import { isAdmin } from "@/lib/roles";
 import { prisma } from "@/lib/db";
 import BackHeader from "@/components/BackHeader";
-import Sidebar from "@/components/Sidebar";
 import AuditLogClient from "@/components/AuditLogClient";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Audit Log" };
 
 export default async function AdminAuditPage() {
-  const user = await requirePageRole(isAdmin);
-  const unread = await getUnreadCount(user.id);
+  await requirePageRole(isAdmin);
   const entries = await prisma.auditLog.findMany({
     orderBy: { createdAt: "desc" },
     take: 500,
@@ -38,7 +35,6 @@ export default async function AdminAuditPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <BackHeader title="Audit Log" backHref="/profile" hideDesktop />
       <AuditLogClient entries={rows} />
     </div>

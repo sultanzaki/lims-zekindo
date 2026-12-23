@@ -17,45 +17,6 @@ export function SkeletonRow({ withBadge = true, stagger = 0 }: { withBadge?: boo
   );
 }
 
-/** Static placeholder for Sidebar.tsx — shown while the real sidebar's user data
- * (role, name, unread count) is still loading, so desktop never flashes a
- * sidebar-less mobile layout during navigation. */
-export function SidebarSkeleton() {
-  return (
-    <>
-      <div className="hidden md:block fixed top-4 right-6 z-30">
-        <SkeletonBlock className="h-10 w-10 rounded-full" />
-      </div>
-      <aside
-        style={{ width: "var(--sidebar-w)" }}
-        className="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 bg-white border-r border-border z-20 overflow-hidden"
-      >
-        <div className="flex items-center h-16 shrink-0 border-b border-border px-5">
-          <SkeletonBlock className="h-6 w-24" />
-        </div>
-        <div className="px-4 pt-4">
-          <SkeletonBlock className="h-9 w-full rounded-full" />
-        </div>
-        <div className="flex-1 px-3 py-4 flex flex-col gap-5">
-          <div className="flex flex-col gap-0.5">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <SkeletonBlock key={i} className="h-9 w-full rounded-xl" />
-            ))}
-          </div>
-          <div className="flex flex-col gap-0.5">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <SkeletonBlock key={i} className="h-9 w-full rounded-xl" />
-            ))}
-          </div>
-        </div>
-        <div className="border-t border-border p-3">
-          <SkeletonBlock className="h-11 w-full rounded-xl" />
-        </div>
-      </aside>
-    </>
-  );
-}
-
 /** Desktop title bar to match BackHeader's md: look — plain title, no back button
  * (navigation lives in the sidebar). Pair with a `md:hidden` mobile header. */
 function DesktopTitleBar({ width = "w-40" }: { width?: string }) {
@@ -69,7 +30,6 @@ function DesktopTitleBar({ width = "w-40" }: { width?: string }) {
 export function TabScreenSkeleton({ rows = 5 }: { rows?: number }) {
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)]">
-      <SidebarSkeleton />
       <div className="md:hidden px-5 pt-6 pb-4 bg-white border-b border-border flex items-center justify-between">
         <div className="flex flex-col gap-1.5">
           <SkeletonBlock className="h-3 w-20" />
@@ -90,7 +50,6 @@ export function TabScreenSkeleton({ rows = 5 }: { rows?: number }) {
 export function DashboardSkeleton() {
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)]">
-      <SidebarSkeleton />
       <div className="md:hidden px-5 pt-6 pb-4 bg-white border-b border-border flex items-center justify-between">
         <div className="flex flex-col gap-1.5">
           <SkeletonBlock className="h-3 w-20" />
@@ -145,7 +104,6 @@ export function DetailScreenSkeleton() {
 export function DetailScreenSkeletonWithSidebar() {
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)]">
-      <SidebarSkeleton />
       <div className="md:hidden flex items-center gap-3 px-4 py-3.5 border-b border-border bg-white">
         <SkeletonBlock className="h-10 w-10 rounded-full" />
         <SkeletonBlock className="h-4 w-28" />
@@ -179,7 +137,6 @@ export function DetailScreenSkeletonWithSidebar() {
 export function FormScreenSkeleton() {
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)]">
-      <SidebarSkeleton />
       <div className="md:hidden flex items-center gap-3 px-4 py-3.5 border-b border-border bg-white">
         <SkeletonBlock className="h-10 w-10 rounded-full" />
         <SkeletonBlock className="h-4 w-28" />
@@ -191,6 +148,22 @@ export function FormScreenSkeleton() {
             <SkeletonBlock className="h-3 w-24" />
             <SkeletonBlock className="h-10 w-full rounded-[13px]" />
           </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Generic waiting state: a title bar and a few rows, offset past the sidebar. */
+export function PageSkeleton() {
+  return (
+    <div className="min-h-screen bg-page-bg md:pl-[var(--sidebar-w)]">
+      <div className="h-16 bg-white border-b border-border-soft px-5 md:px-8 flex items-center">
+        <SkeletonBlock className="h-5 w-44" />
+      </div>
+      <div className="px-5 md:px-8 py-4 flex flex-col gap-3 md:max-w-[880px]">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <SkeletonRow key={i} stagger={i} />
         ))}
       </div>
     </div>

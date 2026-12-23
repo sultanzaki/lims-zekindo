@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePageUser } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
 import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { canEditProject } from "@/lib/projects";
 import { removeProjectSampleAction } from "@/lib/actions/projects";
 import BackHeader from "@/components/BackHeader";
-import Sidebar from "@/components/Sidebar";
 import StatusBadge from "@/components/StatusBadge";
 import LinkButton from "@/components/ui/LinkButton";
 import SectionLabel from "@/components/ui/SectionLabel";
@@ -33,18 +31,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
   const editable = canEditProject(user, project);
   const done = project.status === "Done";
-  const [unassigned, people, unread] = await Promise.all([
+  const [unassigned, people] = await Promise.all([
     editable && !done
       ? prisma.sample.findMany({ where: { projectId: null }, orderBy: { createdAt: "desc" }, take: 200, select: { id: true, name: true, type: true } })
       : [],
     editable ? prisma.user.findMany({ where: { active: true, id: { not: project.ownerId } }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : [],
-    getUnreadCount(user.id),
   ]);
   const complete = project.samples.filter((s) => s.status === "Complete").length;
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <BackHeader title={project.name} backHref="/projects" />
       <div className="px-5 md:px-8 py-4 pb-28 md:pb-10 flex flex-col gap-3 md:max-w-[760px] md:w-full">
         <div className={`${card} flex flex-col gap-2`}>

@@ -13,7 +13,6 @@ import ReviewPanel from "@/components/ReviewPanel";
 import AttachmentGallery from "@/components/AttachmentGallery";
 import SampleReportPanel from "@/components/SampleReportPanel";
 import NfcTagPanel from "@/components/NfcTagPanel";
-import Sidebar from "@/components/Sidebar";
 import SectionLabel from "@/components/ui/SectionLabel";
 import Button from "@/components/ui/Button";
 import LinkButton from "@/components/ui/LinkButton";
@@ -46,9 +45,6 @@ export default function SampleDetailClient({
   accessCodeFormatted,
   activeNfcTag,
   actions,
-  role,
-  userName,
-  unreadCount,
 }: {
   sample: SampleDetail;
   targetHours: number;
@@ -70,9 +66,6 @@ export default function SampleDetailClient({
     uploadSampleReportAction: ServerAction;
     deleteSampleReportAction: (reportId: string) => Promise<void>;
   };
-  role: string;
-  userName: string;
-  unreadCount: number;
 }) {
   const [tab, setTab] = useState<Tab>("Results");
   const canDownloadDocs = actions.canReviewAsSupervisor || actions.canApproveAsQa;
@@ -357,7 +350,6 @@ export default function SampleDetailClient({
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={role} userName={userName} unreadCount={unreadCount} />
 
       {/* Mobile header (unchanged) */}
       <div className="md:hidden sticky top-0 bg-white border-b border-border-soft z-10">

@@ -1,12 +1,10 @@
 import { redirect } from "next/navigation";
 import { requirePageUser } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
 import { prisma } from "@/lib/db";
 import { canTriageRequests } from "@/lib/roles";
 import { formatDateTime } from "@/lib/format";
 import { OPEN_REQUEST_STATUSES, REQUEST_STATUS_STYLE } from "@/lib/test-requests";
 import BackHeader from "@/components/BackHeader";
-import Sidebar from "@/components/Sidebar";
 import SectionLabel from "@/components/ui/SectionLabel";
 import LinkButton from "@/components/ui/LinkButton";
 import CopyLinkButton from "@/components/CopyLinkButton";
@@ -20,15 +18,13 @@ export default async function RequestsPage() {
   const user = await requirePageUser();
   if (!canTriageRequests(user.accessRole)) redirect("/dashboard");
 
-  const [open, closed, unread] = await Promise.all([
+  const [open, closed] = await Promise.all([
     prisma.testRequest.findMany({ where: { status: { in: OPEN_REQUEST_STATUSES } }, orderBy: { createdAt: "asc" }, take: 100 }),
     prisma.testRequest.findMany({ where: { status: { notIn: OPEN_REQUEST_STATUSES } }, orderBy: { handledAt: "desc" }, take: 30 }),
-    getUnreadCount(user.id),
   ]);
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <BackHeader title="Test Requests" backHref="/dashboard" />
       <div className="px-5 md:px-8 py-4 pb-28 md:pb-10 flex flex-col gap-3.5 md:max-w-[760px] md:w-full">
         <div className="bg-white border border-border rounded-2xl shadow-card px-4 py-3 flex items-center justify-between gap-3">

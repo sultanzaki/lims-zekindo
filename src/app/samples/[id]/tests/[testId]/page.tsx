@@ -1,10 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { requirePageUser } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
 import { prisma } from "@/lib/db";
 import { signedUrlFor } from "@/lib/storage";
 import BackHeader from "@/components/BackHeader";
-import Sidebar from "@/components/Sidebar";
 import LinkButton from "@/components/ui/LinkButton";
 import TestResultForm from "@/components/TestResultForm";
 import TestReadingsPanel from "@/components/TestReadingsPanel";
@@ -19,8 +17,8 @@ export default async function TestEntryPage({
   params: Promise<{ id: string; testId: string }>;
 }) {
   const { id, testId } = await params;
-  const user = await requirePageUser();
-  const [test, unread] = await Promise.all([
+  await requirePageUser();
+  const [test] = await Promise.all([
     prisma.test.findUnique({
       where: { id: testId },
       include: {
@@ -29,7 +27,6 @@ export default async function TestEntryPage({
         worksheet: { select: { updatedBy: true } },
       },
     }),
-    getUnreadCount(user.id),
   ]);
   if (!test || test.sampleId !== id) notFound();
   if (test.status !== "pending") redirect(`/samples/${id}`);
@@ -41,7 +38,6 @@ export default async function TestEntryPage({
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <BackHeader title="Enter Result" backHref={`/samples/${id}`} />
       <div className="px-5 md:px-8 pt-4.5 flex flex-col gap-3.5 md:max-w-[640px] md:w-full">
         <div className="bg-white border border-border rounded-[18px] shadow-card px-4 py-3.5">

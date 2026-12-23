@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BrowserMultiFormatReader } from "@zxing/browser";
 import type { IScannerControls } from "@zxing/browser";
 import Button from "@/components/ui/Button";
 
@@ -15,11 +14,11 @@ export default function ScannerClient() {
   const [manualId, setManualId] = useState("");
 
   useEffect(() => {
-    const reader = new BrowserMultiFormatReader();
     let cancelled = false;
 
-    reader
-      .decodeFromVideoDevice(undefined, videoRef.current!, (result, err, controls) => {
+    // The barcode library is large, so it is fetched only when the camera starts.
+    import("@zxing/browser")
+      .then(({ BrowserMultiFormatReader }) => new BrowserMultiFormatReader().decodeFromVideoDevice(undefined, videoRef.current!, (result, err, controls) => {
         controlsRef.current = controls;
         if (cancelled) return;
         if (result) {
@@ -40,9 +39,11 @@ export default function ScannerClient() {
             router.push(`/samples/${encodeURIComponent(text)}`);
           }
         }
-      })
-      .then(() => {
-        if (!cancelled) setStatus("scanning");
+      }))
+      .then((controls) => {
+        // Left the page while the camera was still starting.
+        if (cancelled) controls.stop();
+        else setStatus("scanning");
       })
       .catch((e: unknown) => {
         if (cancelled) return;

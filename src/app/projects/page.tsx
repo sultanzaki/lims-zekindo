@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { requirePageUser } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
 import { prisma } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import BackHeader from "@/components/BackHeader";
-import Sidebar from "@/components/Sidebar";
 import LinkButton from "@/components/ui/LinkButton";
 import SectionLabel from "@/components/ui/SectionLabel";
 import type { Metadata } from "next";
@@ -12,14 +10,13 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Projects" };
 
 export default async function ProjectsPage() {
-  const user = await requirePageUser();
-  const [projects, unread] = await Promise.all([
+  await requirePageUser();
+  const [projects] = await Promise.all([
     prisma.project.findMany({
       orderBy: { createdAt: "desc" },
       take: 100,
       include: { owner: { select: { name: true } }, samples: { select: { status: true } } },
     }),
-    getUnreadCount(user.id),
   ]);
   const groups = [
     { label: "Active", items: projects.filter((p) => p.status !== "Done") },
@@ -28,7 +25,6 @@ export default async function ProjectsPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <BackHeader title="Projects" backHref="/dashboard" />
       <div className="px-5 md:px-8 py-4 pb-28 md:pb-10 flex flex-col gap-3 md:max-w-[760px] md:w-full">
         <LinkButton href="/projects/new" size="sm">New Project</LinkButton>

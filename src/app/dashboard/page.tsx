@@ -4,7 +4,6 @@ import { getDashboardData, getUnreadCount } from "@/lib/data";
 import { canReviewAsSupervisor, canManageInventoryAndCatalog } from "@/lib/roles";
 import BottomNav from "@/components/BottomNav";
 import AssistantWidget from "@/components/AssistantWidget";
-import Sidebar from "@/components/Sidebar";
 import DashboardMobileHeader, { DashboardHeaderDesktop } from "@/components/DashboardMobileHeader";
 import Card from "@/components/ui/Card";
 import type { Metadata } from "next";
@@ -104,7 +103,6 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <DashboardMobileHeader unreadCount={unread} userName={user.name} />
       <DashboardHeaderDesktop userName={user.name} />
 

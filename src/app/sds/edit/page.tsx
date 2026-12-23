@@ -38,7 +38,7 @@ export default async function EditSdsPage({ searchParams }: { searchParams: Prom
   };
 
   return (
-    <SdsShell user={user} title={d ? "Edit SDS" : "Add SDS"} backHref={d ? `/sds/product?name=${encodeURIComponent(d.product)}` : "/sds"}>
+    <SdsShell title={d ? "Edit SDS" : "Add SDS"} backHref={d ? `/sds/product?name=${encodeURIComponent(d.product)}` : "/sds"}>
       <SdsForm documentId={d?.id ?? null} values={values} />
     </SdsShell>
   );

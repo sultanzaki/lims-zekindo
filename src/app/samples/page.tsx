@@ -80,7 +80,6 @@ export default async function SamplesPage({ searchParams }: PageProps<"/samples"
       samples={samples}
       unreadCount={unread}
       role={user.accessRole}
-      userName={user.name}
       initialStatus={status}
       initialQuery={q}
       initialDateFrom={dateFrom}

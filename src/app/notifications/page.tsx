@@ -4,7 +4,6 @@ import { prisma } from "@/lib/db";
 import { relativeTime } from "@/lib/format";
 import { notifAccent } from "@/lib/notifications";
 import BottomNav from "@/components/BottomNav";
-import Sidebar from "@/components/Sidebar";
 import { markAllReadAction } from "@/lib/actions/notifications";
 import EmptyState from "@/components/ui/EmptyState";
 import type { Metadata } from "next";
@@ -25,7 +24,6 @@ export default async function NotificationsPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unreadCount} />
       <div className="sticky top-0 bg-white border-b border-border-soft px-5 md:px-8 pt-6 md:pt-10 pb-3.5 z-10">
         <div className="md:max-w-[720px] md:w-full flex items-center justify-between">
           <h1 className="text-[19px] font-bold text-text tracking-tight">Alerts</h1>

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins, Roboto_Mono } from "next/font/google";
+import { Suspense } from "react";
+import AppSidebar from "@/components/AppSidebar";
 import PwaRegister from "@/components/PwaRegister";
 import Toaster from "@/components/Toaster";
 import "./globals.css";
@@ -59,6 +61,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${poppins.variable} ${robotoMono.variable} antialiased`}>
       <body className="min-h-full flex flex-col bg-page-bg">
         <PwaRegister />
+        <Suspense fallback={null}>
+          <AppSidebar />
+        </Suspense>
         {children}
         <Toaster />
       </body>

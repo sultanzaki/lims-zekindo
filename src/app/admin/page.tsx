@@ -1,8 +1,6 @@
 import { requirePageRole } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
 import { canReviewAsSupervisor, canManageInventoryAndCatalog, canViewAnalytics, isAdmin } from "@/lib/roles";
 import BackHeader from "@/components/BackHeader";
-import Sidebar from "@/components/Sidebar";
 import SectionLabel from "@/components/ui/SectionLabel";
 import Chevron from "@/components/ui/Chevron";
 import AccordionRow from "@/components/AccordionRow";
@@ -14,11 +12,9 @@ export const metadata: Metadata = { title: "Lab Management" };
 export default async function AdminHubPage() {
   const user = await requirePageRole((role) => canReviewAsSupervisor(role) || canManageInventoryAndCatalog(role));
   const role = user.accessRole;
-  const unread = await getUnreadCount(user.id);
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={role} userName={user.name} unreadCount={unread} />
       <BackHeader title="Lab Management" backHref="/profile" />
       <div className="flex-1 px-5 md:px-8 pt-4.5 pb-7 flex flex-col gap-5 md:grid md:grid-cols-3 md:gap-4 md:items-start md:max-w-[1100px] md:w-full">
         {(canViewAnalytics(role) || canReviewAsSupervisor(role)) && (

@@ -1,8 +1,7 @@
 import { requirePageUser } from "@/lib/auth";
-import { getNextSampleId, getUnreadCount } from "@/lib/data";
+import { getNextSampleId } from "@/lib/data";
 import { prisma } from "@/lib/db";
 import BackHeader from "@/components/BackHeader";
-import Sidebar from "@/components/Sidebar";
 import NewSampleForm from "@/components/NewSampleForm";
 import { canTriageRequests } from "@/lib/roles";
 import { OPEN_REQUEST_STATUSES } from "@/lib/test-requests";
@@ -21,7 +20,7 @@ export default async function NewSamplePage({ searchParams }: { searchParams: Pr
           select: { id: true, code: true, name: true, email: true, businessUnit: true, sampleName: true, description: true, testsWanted: true, reply: true, priority: true },
         })
       : null;
-  const [nextSampleId, sampleTypes, businessUnits, testCatalogRows, testPanelRows, unread] = await Promise.all([
+  const [nextSampleId, sampleTypes, businessUnits, testCatalogRows, testPanelRows] = await Promise.all([
     getNextSampleId(),
     prisma.sampleTypeCatalog.findMany({
       where: { active: true },
@@ -42,7 +41,6 @@ export default async function NewSamplePage({ searchParams }: { searchParams: Pr
       where: { active: true },
       orderBy: { name: "asc" },
     }),
-    getUnreadCount(user.id),
   ]);
 
   const testCatalog = testCatalogRows.map((t) => ({
@@ -56,7 +54,6 @@ export default async function NewSamplePage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="min-h-screen flex flex-col bg-white md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <BackHeader title="New Sample" backHref={request ? "/requests" : project ? `/projects/${project.id}` : "/dashboard"} />
       <NewSampleForm
         nextSampleId={nextSampleId}

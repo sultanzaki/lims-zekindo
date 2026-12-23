@@ -36,6 +36,10 @@ import { canTriageRequests, canManageSds, canReviewAsSupervisor, canManageInvent
 import { GlobalSearchDesktop } from "@/components/GlobalSearch";
 import NotificationsBell from "@/components/NotificationsBell";
 
+// Signed-in screens. Public pages and print layouts get no sidebar.
+const APP_PATHS = /^\/(dashboard|samples|scan|calendar|projects|sds|requests|inventory|analytics|deviations|admin|notifications|profile|help)(\/|$)/;
+const PRINT_PATHS = /\/(label|label-batch|certificate)$/;
+
 const EXPANDED_W = "16rem";
 const COLLAPSED_W = "4.5rem";
 const STORAGE_KEY = "lims-sidebar-collapsed";
@@ -194,8 +198,9 @@ function SidebarFolder({
 }) {
   const Icon = folder.icon;
   const childActive = folder.children.some((c) => c.href === activeHref);
-  // Opens by itself only when you are inside it; can still be closed by hand.
-  const [expanded, setOpen] = useState(childActive);
+  // Open while you are inside it, unless you have opened or closed it yourself.
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const expanded = chosen ?? childActive;
 
   if (collapsed) {
     // Collapsed sidebar: clicking the icon expands the sidebar so the folder
@@ -220,7 +225,7 @@ function SidebarFolder({
     <div className="flex flex-col">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setChosen(!expanded)}
         aria-expanded={expanded}
         className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-semibold transition-colors cursor-pointer w-full text-left ${
           childActive ? "text-primary-dark" : "text-muted hover:bg-chip-bg hover:text-text"
@@ -311,6 +316,8 @@ export default function Sidebar({
   }, [menuOpen]);
 
   const close = () => setMenuOpen(false);
+
+  if (!APP_PATHS.test(pathname) || PRINT_PATHS.test(pathname)) return null;
 
   return (
     <>

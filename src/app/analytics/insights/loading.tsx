@@ -1,11 +1,10 @@
-import { SidebarSkeleton, SkeletonBlock, SkeletonRow } from "@/components/Skeleton";
+import { SkeletonBlock, SkeletonRow } from "@/components/Skeleton";
 
 // Loading state for Advanced Insights — a single-column stack of sections
 // (label + note + list rows), narrow max-width, no charts.
 export default function Loading() {
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)]">
-      <SidebarSkeleton />
       <div className="md:hidden flex items-center gap-3 px-4 py-3.5 border-b border-border bg-white">
         <SkeletonBlock className="h-10 w-10 rounded-full" />
         <SkeletonBlock className="h-4 w-36" />
