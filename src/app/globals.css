@@ -283,39 +283,6 @@ input.field-plain:focus {
   margin: 0;
 }
 
-/* ---- Motion ----
-   Page-level enter/exit uses React's <ViewTransition> (see app/template.tsx),
-   which activates on every navigation with no JS animation library. These
-   rules style the browser's View Transitions API pseudo-elements it drives.
-   Everything below degrades to an instant swap in browsers without support
-   (Safari <18, older Firefox) — no fallback needed. */
-::view-transition-old(.page-fade),
-::view-transition-new(.page-fade) {
-  animation-duration: 220ms;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-::view-transition-old(.page-fade) {
-  animation-name: page-fade-out;
-}
-::view-transition-new(.page-fade) {
-  animation-name: page-fade-in;
-}
-@keyframes page-fade-out {
-  to {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-@keyframes page-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-::view-transition {
-  pointer-events: none;
-}
-
 /* Skeleton shimmer — a moving highlight sweep reads as "actively loading"
    more clearly than a flat opacity pulse. */
 @keyframes shimmer {
@@ -327,6 +294,9 @@ input.field-plain:focus {
   position: relative;
   overflow: hidden;
   background: var(--color-chip-bg);
+  /* Invisible for the first moment, so a quick page change shows no flash of
+     placeholders. */
+  animation: fade-in 150ms ease-out 200ms both;
 }
 .skeleton-shimmer::after {
   content: "";
@@ -335,24 +305,6 @@ input.field-plain:focus {
   transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
   animation: shimmer 1.6s ease-in-out infinite;
-}
-
-/* Fade-up entrance for list rows/cards, staggered via the --stagger custom
-   property each row sets on itself (see .stagger-item usage). */
-@keyframes fade-slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.stagger-item {
-  animation: fade-slide-up 160ms cubic-bezier(0.25, 0.8, 0.4, 1) both;
-  /* Capped, so a long list never keeps its last rows hidden. */
-  animation-delay: calc(min(var(--stagger, 0), 5) * 15ms);
 }
 
 /* Crossfade for same-route content swaps (e.g. sample detail tabs) driven by
@@ -886,4 +838,8 @@ a[class*="hover:bg-chip-bg"] {
 a[class*="shadow-card"]:active,
 a[class*="hover:bg-chip-bg"]:active {
   scale: 0.985;
+}
+
+.skeleton-delay {
+  animation: fade-in 150ms ease-out 200ms both;
 }

@@ -1,5 +1,5 @@
-import { TabScreenSkeleton } from "@/components/Skeleton";
+import { PageSkeleton } from "@/components/Skeleton";
 
 export default function Loading() {
-  return <TabScreenSkeleton rows={8} />;
+  return <PageSkeleton />;
 }

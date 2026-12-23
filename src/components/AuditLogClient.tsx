@@ -221,8 +221,7 @@ export default function AuditLogClient({
                 return (
                   <div
                     key={e.id}
-                    className="stagger-item bg-white border border-border rounded-2xl shadow-card-sm p-3.5"
-                    style={{ "--stagger": i } as React.CSSProperties}
+                    className="bg-white border border-border rounded-2xl shadow-card-sm p-3.5"
                   >
                     <div className="flex items-start gap-2.5">
                       <div

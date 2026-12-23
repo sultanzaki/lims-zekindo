@@ -350,8 +350,7 @@ export default async function DashboardPage() {
                   <Link
                     key={`${a.tag}-${a.id}`}
                     href={`/samples/${a.id}`}
-                    className="stagger-item flex gap-3 items-center bg-white border border-border rounded-[18px] shadow-card p-3.5"
-                    style={{ "--stagger": i } as React.CSSProperties}
+                    className="flex gap-3 items-center bg-white border border-border rounded-[18px] shadow-card p-3.5"
                   >
                     <div
                       className="w-10 h-10 rounded-[13px] flex items-center justify-center shrink-0"
@@ -401,8 +400,7 @@ export default async function DashboardPage() {
               <Link
                 key={s.id}
                 href={`/samples/${s.id}`}
-                className={`stagger-item flex items-center gap-3 px-3.5 py-3.5 ${i < queueSamples.length - 1 ? "border-b border-border-soft" : ""}`}
-                style={{ "--stagger": i } as React.CSSProperties}
+                className={`flex items-center gap-3 px-3.5 py-3.5 ${i < queueSamples.length - 1 ? "border-b border-border-soft" : ""}`}
               >
                 <div className="w-2 h-2 rounded-full shrink-0" style={{ background: s.dotColor }} />
                 <div className="flex-1 min-w-0">
