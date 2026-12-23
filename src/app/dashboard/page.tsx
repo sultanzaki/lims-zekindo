@@ -107,7 +107,7 @@ export default async function DashboardPage() {
       <DashboardHeaderDesktop userName={user.name} />
 
       {/* ============ Desktop ============ */}
-      <div className="hidden md:flex md:flex-1 md:flex-col md:px-9 md:pt-7 md:pb-9 md:gap-[22px] md:max-w-[1176px] md:w-full">
+      <div className="hidden md:flex md:flex-1 md:flex-col md:px-9 md:pt-7 md:pb-9 md:gap-[22px] md:max-w-[1680px] md:w-full md:mx-auto">
         <div className="grid grid-cols-4 gap-3.5">
           <KpiCard dotColor="#93A6B0" label="Pending Login" value={pendingLogin} caption={`of ${totalActive} active samples`} />
           <KpiCard dotColor="#2B8DB8" label="In Testing" value={inTesting} caption={`of ${totalActive} active samples`} />

@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { EquipmentInsights } from "@/components/insights/lists";
 import { requirePageRole } from "@/lib/auth";
 import { canManageInventoryAndCatalog } from "@/lib/roles";
 import { prisma } from "@/lib/db";
@@ -63,6 +65,11 @@ export default async function EquipmentPage({ searchParams }: PageProps<"/invent
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <BackHeader title="Equipment" backHref="/profile" hideDesktop />
       <EquipmentListClient
+        insights={
+          <Suspense fallback={null}>
+            <EquipmentInsights />
+          </Suspense>
+        }
         equipment={equipmentRows}
         locations={locations}
         stats={stats}

@@ -1,6 +1,6 @@
+import Page, { Panel } from "@/components/ui/Page";
 import { requirePageUser } from "@/lib/auth";
 import { setEmailNotificationsAction } from "@/lib/actions/notification-settings";
-import BackHeader from "@/components/BackHeader";
 import Button from "@/components/ui/Button";
 import type { Metadata } from "next";
 
@@ -11,20 +11,26 @@ export default async function NotificationSettingsPage() {
   const on = user.emailNotifications;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <BackHeader title="Notification Settings" backHref="/profile" />
-      <div className="flex-1 px-5 md:px-8 pt-4.5 pb-28 md:pb-10 md:max-w-[480px] md:w-full flex flex-col gap-4">
-        <div className="border border-border rounded-2xl p-4">
-          <div className="text-sm font-semibold text-text">Email notifications: {on ? "On" : "Off"}</div>
-          <p className="text-[13px] text-muted mt-1">
+    <Page title="Notification Settings" subtitle="Choose what reaches your inbox" backHref="/profile">
+      <div className="grid gap-3.5 md:gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <Panel title={`Email notifications: ${on ? "On" : "Off"}`}>
+          <p className="text-[13px] text-muted mb-4">
             Lab notifications are sent to <span className="font-semibold break-all">{user.email}</span>. In-app alerts stay on either way.
           </p>
-        </div>
-        <form action={setEmailNotificationsAction}>
-          <input type="hidden" name="enabled" value={String(!on)} />
-          <Button type="submit">{on ? "Turn off email" : "Turn on email"}</Button>
-        </form>
+          <form action={setEmailNotificationsAction} className="md:max-w-60">
+            <input type="hidden" name="enabled" value={String(!on)} />
+            <Button type="submit">{on ? "Turn off email" : "Turn on email"}</Button>
+          </form>
+        </Panel>
+        <Panel title="When email is sent">
+          <ul className="list-disc pl-4 text-[13px] text-muted flex flex-col gap-1.5">
+            <li>A result you submitted is reviewed or rejected.</li>
+            <li>A new test request arrives, if you handle requests.</li>
+            <li>Daily reminders for calibration, expiry and overdue work.</li>
+            <li>Password resets are always sent.</li>
+          </ul>
+        </Panel>
       </div>
-    </div>
+    </Page>
   );
 }

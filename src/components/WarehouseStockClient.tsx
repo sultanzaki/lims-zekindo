@@ -325,7 +325,7 @@ export default function WarehouseStockClient({
   const areaOptions = useMemo(() => [...locations].sort(), [locations]);
 
   return (
-    <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-7 pb-7 md:pb-9 flex flex-col gap-3.5 md:gap-5 md:max-w-[1400px] md:w-full">
+    <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-7 pb-7 md:pb-9 flex flex-col gap-3.5 md:gap-5 md:max-w-[1680px] md:w-full md:mx-auto">
       {/* Desktop header + toolbar */}
       <div className="hidden md:flex md:flex-wrap md:items-start md:justify-between md:gap-x-6 md:gap-y-2.5 md:pr-10">
         <div className="shrink-0">

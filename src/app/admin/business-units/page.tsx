@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { BusinessUnitInsights } from "@/components/insights/lists";
 import { headers } from "next/headers";
 import { requirePageRole } from "@/lib/auth";
 import { canManageInventoryAndCatalog } from "@/lib/roles";
@@ -29,7 +31,12 @@ export default async function AdminBusinessUnitsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <BackHeader title="Business Units" backHref="/profile" hideDesktop />
-      <BusinessUnitsListClient units={rows} />
+      <BusinessUnitsListClient
+        insights={
+          <Suspense fallback={null}>
+            <BusinessUnitInsights />
+          </Suspense>
+        } units={rows} />
     </div>
   );
 }

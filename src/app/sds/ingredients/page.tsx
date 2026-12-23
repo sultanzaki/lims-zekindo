@@ -1,3 +1,6 @@
+import StatChip from "@/components/ui/StatChip";
+import { Stats } from "@/components/ui/Page";
+import { Bars, InsightRow, Widget } from "@/components/insights/widgets";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requirePageUser } from "@/lib/auth";
@@ -48,6 +51,7 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
   }
 
   const all = await prisma.sdsIngredient.findMany({ where: current, select: { name: true, cas: true, document: { select: { product: true } } } });
+  const families = await prisma.sdsIngredient.groupBy({ by: ["family"], where: current, _count: { _all: true }, orderBy: { _count: { family: "desc" } }, take: 6 });
   const groups = new Map<string, { name: string; cas: string | null; products: Set<string> }>();
   for (const i of all) {
     const key = i.cas ?? `name:${i.name}`;
@@ -66,6 +70,19 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
         <input name="q" defaultValue={q} placeholder="Search by ingredient name or CAS number" aria-label="Search ingredients" className={`${inputClassSm} flex-1`} />
         <button type="submit" className="text-xs font-semibold text-primary px-3 cursor-pointer">Search</button>
       </form>
+      <Stats>
+        <StatChip label="Ingredients" value={groups.size} />
+        <StatChip label="With a CAS number" value={[...groups.values()].filter((g) => g.cas).length} dotColor="#28A745" />
+        <StatChip label="Used by one product only" value={[...groups.values()].filter((g) => g.products.size === 1).length} dotColor="#F5A623" />
+      </Stats>
+      <InsightRow>
+        <Widget title="Most used ingredients">
+          <Bars rows={[...groups.values()].sort((a, b) => b.products.size - a.products.size).slice(0, 6).map((g) => ({ label: g.name, value: g.products.size }))} />
+        </Widget>
+        <Widget title="Ingredient entries by family">
+          <Bars rows={families.map((f) => ({ label: f.family, value: f._count._all }))} />
+        </Widget>
+      </InsightRow>
       <div className={card}>
         <p className="text-xs text-muted pb-2">{found.length} ingredient{found.length === 1 ? "" : "s"}</p>
         {found.slice(0, 100).map((g) => (

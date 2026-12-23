@@ -34,9 +34,11 @@ export type TestPanelRow = {
 };
 
 export default function SampleTestCatalogClient({
+  insights,
   sampleTypes,
   testPanels,
 }: {
+  insights?: React.ReactNode;
   sampleTypes: SampleTypeRow[];
   testPanels: TestPanelRow[];
 }) {
@@ -69,7 +71,7 @@ export default function SampleTestCatalogClient({
   }, [sampleTypes, search]);
 
   return (
-    <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-7 pb-7 md:pb-9 flex flex-col gap-4 md:gap-5 md:max-w-[1300px] md:w-full">
+    <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-7 pb-7 md:pb-9 flex flex-col gap-4 md:gap-5 md:max-w-[1680px] md:w-full md:mx-auto">
       {/* Desktop header + toolbar */}
       <div className="hidden md:flex md:items-start md:justify-between md:gap-6 md:pr-10">
         <div>
@@ -152,6 +154,8 @@ export default function SampleTestCatalogClient({
         <StatChip label="Inactive types" value={stats.inactiveTypes} dotColor="#D0021B" />
         <StatChip label="Test panels" value={testPanels.length} />
       </div>
+
+      {insights}
 
       {/* Test Panels */}
       {testPanels.length > 0 && (

@@ -16,7 +16,9 @@ export type UserRow = {
   active: boolean;
 };
 
-export default function UsersListClient({ users }: { users: UserRow[] }) {
+export default function UsersListClient({
+  insights, users }: {
+  insights?: React.ReactNode; users: UserRow[] }) {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("All");
   const [formOpen, setFormOpen] = useState(false);
@@ -40,7 +42,7 @@ export default function UsersListClient({ users }: { users: UserRow[] }) {
   }, [users, search, roleFilter]);
 
   return (
-    <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-7 pb-7 md:pb-9 flex flex-col gap-3.5 md:gap-5 md:max-w-[1200px] md:w-full">
+    <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-7 pb-7 md:pb-9 flex flex-col gap-3.5 md:gap-5 md:max-w-[1680px] md:w-full md:mx-auto">
       {/* Desktop header + toolbar */}
       <div className="hidden md:flex md:items-start md:justify-between md:gap-6 md:pr-10">
         <div>
@@ -103,6 +105,8 @@ export default function UsersListClient({ users }: { users: UserRow[] }) {
         <StatChip label="Inactive" value={stats.inactive} dotColor="#D0021B" />
         <StatChip label="Admins" value={stats.admins} />
       </div>
+
+      {insights}
 
       {/* Mobile card feed (unchanged) */}
       <div className="flex flex-col gap-2 md:hidden">

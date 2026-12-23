@@ -1,6 +1,6 @@
+import Page, { Panel } from "@/components/ui/Page";
 import { requirePageUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import BackHeader from "@/components/BackHeader";
 import { ProjectDetailsForm } from "@/components/ProjectForms";
 import type { Metadata } from "next";
 
@@ -13,13 +13,20 @@ export default async function NewProjectPage() {
   ]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <BackHeader title="New Project" backHref="/projects" />
-      <div className="px-5 md:px-8 py-4 pb-28 md:pb-10 md:max-w-[640px] md:w-full">
-        <div className="bg-white border border-border rounded-2xl shadow-card p-4">
+    <Page title="New Project" subtitle="Describe the study, then add its samples" backHref="/projects">
+      <div className="grid gap-3.5 md:gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <Panel>
           <ProjectDetailsForm people={people} />
-        </div>
+        </Panel>
+        <Panel title="How projects work">
+          <ul className="list-disc pl-4 text-[13px] text-muted flex flex-col gap-1.5">
+            <li>A project groups the samples of one study.</li>
+            <li>Add existing samples, or log new ones from the project page.</li>
+            <li>You and the members can edit it, as can Supervisors.</li>
+            <li>Closing it records the final conclusion.</li>
+          </ul>
+        </Panel>
       </div>
-    </div>
+    </Page>
   );
 }

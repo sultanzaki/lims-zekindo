@@ -1,6 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { canReviewAsSupervisor, canManageInventoryAndCatalog, isAdmin } from "@/lib/roles";
-import BackHeader from "@/components/BackHeader";
+import Page from "@/components/ui/Page";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Help & Support" };
@@ -10,9 +10,8 @@ export default async function HelpPage() {
   const role = user?.accessRole ?? "TECHNICIAN";
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <BackHeader title="Help & Support" backHref="/profile" />
-      <div className="flex-1 px-5 md:px-8 pt-4.5 pb-28 md:pb-10 flex flex-col gap-3 text-sm text-text md:max-w-[640px] md:w-full">
+    <Page title="Help & Support" subtitle="How the main tasks are done" backHref="/profile">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 md:items-stretch text-sm text-text">
         <Section title="Logging in a sample">
           Dashboard or Samples tab → <strong>New Sample</strong>. Pick a sample type from the
           catalog, fill in source and collection details, then <strong>Log Sample In</strong>. A
@@ -74,11 +73,9 @@ export default async function HelpPage() {
           <strong>Share / Export PDF</strong> to print or save it.
         </Section>
 
-        <div className="text-xs text-muted text-center pt-2">
-          Need something this page doesn&apos;t cover? Contact your Lab Manager.
-        </div>
       </div>
-    </div>
+      <p className="text-xs text-muted">Need something this page doesn&apos;t cover? Contact your Lab Manager.</p>
+    </Page>
   );
 }
 

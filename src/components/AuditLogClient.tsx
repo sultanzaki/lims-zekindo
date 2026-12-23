@@ -76,9 +76,9 @@ function downloadCsv(rows: Entry[]) {
   URL.revokeObjectURL(url);
 }
 
-export default function AuditLogClient({
+export default function AuditLogClient({ insights,
   entries: initialEntries,
-}: {
+}: { insights?: React.ReactNode;
   entries: Entry[];
 }) {
   const [query, setQuery] = useState("");
@@ -125,7 +125,7 @@ export default function AuditLogClient({
   );
 
   return (
-    <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-7 pb-7 md:pb-9 flex flex-col gap-3.5 md:gap-5 md:max-w-[1300px] md:w-full">
+    <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-7 pb-7 md:pb-9 flex flex-col gap-3.5 md:gap-5 md:max-w-[1680px] md:w-full md:mx-auto">
       {/* Desktop header + toolbar */}
       <div className="hidden md:flex md:items-start md:justify-between md:gap-6 md:pr-10">
         <div>
@@ -181,6 +181,8 @@ export default function AuditLogClient({
           className="border-none bg-transparent text-[15px] text-text flex-1 outline-none placeholder:text-faint min-w-0"
         />
       </div>
+
+      {insights}
 
       <div className="relative -mx-5 md:mx-0">
         <div className="flex gap-1.5 overflow-x-auto md:overflow-visible md:flex-wrap pb-0.5 px-5 md:px-0">

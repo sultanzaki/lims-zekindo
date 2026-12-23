@@ -60,6 +60,7 @@ function downloadCsv(rows: SampleRow[]) {
 }
 
 export default function SamplesClient({
+  insights,
   samples,
   unreadCount,
   role,
@@ -70,6 +71,7 @@ export default function SamplesClient({
   statusCounts,
   pageInfo,
 }: {
+  insights?: React.ReactNode;
   samples: SampleRow[];
   unreadCount: number;
   role: string;
@@ -216,7 +218,7 @@ export default function SamplesClient({
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <div className="sticky top-0 bg-white border-b border-border-soft px-5 md:px-9 pt-6 md:pt-7 pb-2.5 md:pb-4 z-10">
       {/* ============ Desktop header + toolbar ============ */}
-      <div className="hidden md:flex md:flex-col md:gap-3 md:max-w-[1400px] md:w-full md:pr-10">
+      <div className="hidden md:flex md:flex-col md:gap-3 md:max-w-[1680px] md:w-full md:mx-auto md:pr-10">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 shrink-0">
             <div className="text-[20px] font-bold text-text tracking-tight">Samples</div>
@@ -458,7 +460,8 @@ export default function SamplesClient({
       </div>
 
       <div className="flex-1 pb-5 pb-bottom-nav flex flex-col md:px-9">
-      <div className="md:max-w-[1400px] md:w-full">
+      <div className="md:max-w-[1680px] md:w-full md:mx-auto">
+        {insights && <div className="hidden md:block pt-4 md:pb-4">{insights}</div>}
         <div className="md:hidden">
         {groups.map((group) => (
           <div key={group.label}>

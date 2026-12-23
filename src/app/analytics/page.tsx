@@ -59,8 +59,12 @@ export default async function AnalyticsPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <BackHeader title="Analytics" backHref="/profile" />
-      <div className="flex-1 px-5 md:px-8 pt-4.5 pb-7 flex flex-col gap-3.5 md:max-w-[1100px] md:w-full">
+      <BackHeader title="Analytics" backHref="/profile" hideDesktop />
+      <div className="flex-1 w-full max-w-[1680px] mx-auto px-5 md:px-9 pt-4.5 md:pt-7 pb-7 flex flex-col gap-3.5 md:gap-4">
+        <div className="hidden md:block">
+          <h1 className="text-[20px] font-bold text-text tracking-tight">Analytics</h1>
+          <div className="text-[13px] text-muted mt-0.5">Volume, turnaround and quality at a glance</div>
+        </div>
         <AnalyticsExportBar
           kpi={kpi}
           volumeTrend={volumeTrend}

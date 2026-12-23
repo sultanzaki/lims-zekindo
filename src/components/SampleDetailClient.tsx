@@ -451,7 +451,7 @@ export default function SampleDetailClient({
       </div>
 
       {/* Desktop: everything visible at once, split into a metadata rail + a results column */}
-      <div className="hidden md:grid md:grid-cols-[380px_1fr] md:items-start md:gap-6 md:px-9 md:pb-9 md:max-w-[1400px] md:w-full flex-1">
+      <div className="hidden md:grid md:grid-cols-[380px_1fr] md:items-start md:gap-6 md:px-9 md:pb-9 md:max-w-[1680px] md:w-full md:mx-auto flex-1">
         <div className="flex flex-col gap-3.5">
           {detailsContent}
           <SectionLabel className="mt-1">Custody</SectionLabel>

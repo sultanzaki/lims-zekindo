@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { CatalogInsights } from "@/components/insights/lists";
 import { requirePageRole } from "@/lib/auth";
 import { canManageInventoryAndCatalog } from "@/lib/roles";
 import { prisma } from "@/lib/db";
@@ -28,7 +30,7 @@ export default async function AdminCatalogPage() {
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <BackHeader title="Sample & Test Catalog" backHref="/profile" hideDesktop />
-      <SampleTestCatalogClient sampleTypes={sampleTypes} testPanels={testPanels} />
+      <SampleTestCatalogClient insights={<Suspense fallback={null}><CatalogInsights /></Suspense>} sampleTypes={sampleTypes} testPanels={testPanels} />
     </div>
   );
 }

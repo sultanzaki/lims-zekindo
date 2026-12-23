@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { WaitingForYou } from "@/components/insights/lists";
+import Page, { Panel } from "@/components/ui/Page";
 import Link from "next/link";
 import { requirePageUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -23,19 +26,19 @@ export default async function NotificationsPage() {
   const unreadCount = await prisma.notification.count({ where: { userId: user.id, unread: true } });
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <div className="sticky top-0 bg-white border-b border-border-soft px-5 md:px-8 pt-6 md:pt-10 pb-3.5 z-10">
-        <div className="md:max-w-[720px] md:w-full flex items-center justify-between">
-          <h1 className="text-[19px] font-bold text-text tracking-tight">Alerts</h1>
+    <>
+      <Page
+        title="Alerts"
+        subtitle={unreadCount ? `${unreadCount} unread` : "Everything has been read"}
+        backHref="/dashboard"
+        actions={
           <form action={markAllReadAction}>
-            <button type="submit" className="text-[13px] font-semibold text-primary cursor-pointer">
-              Mark all read
-            </button>
+            <button type="submit" className="text-[13px] font-semibold text-primary cursor-pointer">Mark all read</button>
           </form>
-        </div>
-      </div>
-
-      <div className="flex-1 px-5 md:px-8 pt-3.5 pb-5 pb-bottom-nav flex flex-col gap-2.5 md:max-w-[720px] md:w-full">
+        }
+      >
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <div className="flex flex-col gap-2.5 min-w-0">
         {notifications.map((n, i) => {
           const accent = notifAccent(n.title);
           return (
@@ -67,14 +70,20 @@ export default async function NotificationsPage() {
             </Link>
           );
         })}
-        {notifications.length === 0 && (
-          <EmptyState mascot mood="sleep">
-            No notifications yet.
-          </EmptyState>
-        )}
-      </div>
-
+          {notifications.length === 0 && (
+            <Panel>
+              <EmptyState mascot mood="sleep">No notifications yet.</EmptyState>
+            </Panel>
+          )}
+        </div>
+        <div className="hidden md:flex md:flex-col md:gap-4">
+          <Suspense fallback={null}>
+            <WaitingForYou role={user.accessRole} />
+          </Suspense>
+        </div>
+        </div>
+      </Page>
       <BottomNav active="notif" unreadCount={unreadCount} />
-    </div>
+    </>
   );
 }
