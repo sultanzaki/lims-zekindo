@@ -1,16 +1,11 @@
 import { Suspense } from "react";
-import { ProfileInsights } from "@/components/insights/lists";
 import Link from "next/link";
 import { requirePageUser } from "@/lib/auth";
 import { getUnreadCount } from "@/lib/data";
 import { ROLE_LABELS, AccessRole, canReviewAsSupervisor, canManageInventoryAndCatalog, canTriageRequests } from "@/lib/roles";
 import BottomNav from "@/components/BottomNav";
 import { signOutAction } from "@/lib/actions/auth";
-import { prisma } from "@/lib/db";
-import { formatDate } from "@/lib/format";
-import StatChip from "@/components/ui/StatChip";
-import Button from "@/components/ui/Button";
-import LinkButton from "@/components/ui/LinkButton";
+import DesktopProfile from "@/components/profile/DesktopProfile";
 import SectionLabel from "@/components/ui/SectionLabel";
 import Chevron from "@/components/ui/Chevron";
 import InstallPwaButton from "@/components/InstallPwaButton";
@@ -23,22 +18,7 @@ export default async function ProfilePage() {
   const unread = await getUnreadCount(user.id);
   const role = user.accessRole;
 
-  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-  const [submitted, assigned, actions] = await Promise.all([
-    prisma.test.count({ where: { submittedById: user.id } }),
-    prisma.deviation.count({ where: { assigneeId: user.id, status: { not: "Closed" } } }),
-    prisma.auditLog.count({ where: { userId: user.id, createdAt: { gte: since } } }),
-  ]);
   const roleLabel = ROLE_LABELS[role as AccessRole] ?? role;
-  const details: [string, string][] = [
-    ["Email", user.email],
-    ["Employee ID", user.employeeId],
-    ["Job title", user.role],
-    ["Section", user.section],
-    ["Access role", roleLabel],
-    ["Member since", formatDate(user.createdAt)],
-  ];
-
   const identity = (
     <div className="w-[54px] h-[54px] rounded-full bg-primary-soft flex items-center justify-center text-lg font-bold text-primary-dark shrink-0">
       {user.initials}
@@ -101,56 +81,9 @@ export default async function ProfilePage() {
       </div>
 
       {/* Desktop: the sidebar already holds the menu, so this is about the person. */}
-      <div className="hidden md:flex w-full max-w-[1680px] mx-auto px-9 pt-7 pb-10 flex-col gap-4">
-        <div>
-          <h1 className="text-[20px] font-bold text-text tracking-tight">Profile</h1>
-          <p className="text-[13px] text-muted mt-0.5">Your account and your work</p>
-        </div>
-
-        <div className="bg-white border border-border rounded-2xl shadow-card overflow-hidden">
-          <div aria-hidden className="h-20 bg-[linear-gradient(135deg,#2b8db8,#1a5f7a)]" />
-          <div className="px-6 pb-5 flex flex-wrap items-end justify-between gap-4">
-            <div className="flex items-end gap-4 min-w-0">
-              <div className="-mt-8 rounded-full ring-4 ring-white">{identity}</div>
-              <div className="min-w-0 pt-3">
-                <div className="text-lg font-bold text-text truncate">{user.name}</div>
-                <div className="text-[13px] text-muted">{user.role} · {user.section}</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <LinkButton href="/profile/change-password" size="sm" variant="secondary" fullWidth={false}>Change password</LinkButton>
-              <LinkButton href="/profile/notifications" size="sm" variant="secondary" fullWidth={false}>Email settings</LinkButton>
-              <form action={signOutAction}>
-                <Button type="submit" size="sm" variant="outlineDanger" fullWidth={false}>Sign out</Button>
-              </form>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex gap-2.5">
-          <StatChip label="Results you submitted" value={submitted} />
-          <StatChip label="Your actions, last 30 days" value={actions} dotColor="#28A745" />
-          <StatChip label="Deviations assigned to you" value={assigned} dotColor={assigned ? "#D0021B" : "#93A6B0"} />
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
-          <section className="bg-white border border-border rounded-2xl shadow-card p-5">
-            <h2 className="text-[13px] font-semibold text-text mb-2">Account details</h2>
-            <dl>
-              {details.map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 py-2 border-t border-border-soft text-xs">
-                  <dt className="text-muted">{label}</dt>
-                  <dd className="font-semibold text-text text-right break-all">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="text-[11px] text-faint mt-3">To change these details, ask your Lab Manager. LIMS v1.4.2</p>
-          </section>
-          <Suspense fallback={null}>
-            <ProfileInsights userId={user.id} />
-          </Suspense>
-        </div>
-      </div>
+      <Suspense fallback={null}>
+        <DesktopProfile user={user} roleLabel={roleLabel} />
+      </Suspense>
 
       <BottomNav active="profile" unreadCount={unread} />
     </div>

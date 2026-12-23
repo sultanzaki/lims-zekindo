@@ -286,27 +286,6 @@ export async function DeviationInsights() {
   );
 }
 
-export async function ProfileInsights({ userId }: { userId: string }) {
-  const [activity, tests, deviations] = await Promise.all([
-    prisma.auditLog.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 6 }),
-    prisma.test.findMany({ where: { submittedById: userId }, take: 6, orderBy: { sample: { receivedDate: "desc" } }, include: { sample: { select: { id: true, status: true } } } }),
-    prisma.deviation.findMany({ where: { assigneeId: userId, status: { not: "Closed" } }, take: 6, include: { sample: { select: { id: true, type: true } } } }),
-  ]);
-  return (
-    <InsightRow>
-      <Widget title="Your recent activity">
-        <Items rows={activity.map((a) => ({ key: a.id, title: a.action.replaceAll(".", " · ").replaceAll("_", " "), meta: relativeTime(a.createdAt) }))} empty="Nothing recorded yet." />
-      </Widget>
-      <Widget title="Results you submitted">
-        <Items rows={tests.map((t) => ({ key: t.id, title: t.name, subtitle: t.sample.id, meta: t.sample.status, href: `/samples/${t.sample.id}` }))} empty="No results submitted yet." />
-      </Widget>
-      <Widget title="Deviations assigned to you">
-        <Items rows={deviations.map((d) => ({ key: d.id, title: d.sample.id, subtitle: d.sample.type, meta: d.dueDate ? formatDate(d.dueDate) : d.status, href: "/deviations" }))} empty="None assigned." />
-      </Widget>
-    </InsightRow>
-  );
-}
-
 /** Beside the new-sample form. */
 export async function IntakeAside() {
   const [recent, types] = await Promise.all([
