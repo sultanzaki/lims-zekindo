@@ -60,5 +60,6 @@ export const config = {
     "/requests/:path*",
     "/projects/:path*",
     "/sds/:path*",
+    "/design",
   ],
 };

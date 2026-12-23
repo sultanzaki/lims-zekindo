@@ -37,7 +37,7 @@ import { GlobalSearchDesktop } from "@/components/GlobalSearch";
 import NotificationsBell from "@/components/NotificationsBell";
 
 // Signed-in screens. Public pages and print layouts get no sidebar.
-const APP_PATHS = /^\/(dashboard|samples|scan|calendar|projects|sds|requests|inventory|analytics|deviations|admin|notifications|profile|help)(\/|$)/;
+const APP_PATHS = /^\/(dashboard|samples|scan|calendar|projects|sds|requests|inventory|analytics|deviations|admin|notifications|profile|help|design)(\/|$)/;
 const PRINT_PATHS = /\/(label|label-batch|certificate)$/;
 
 const EXPANDED_W = "16rem";
