@@ -666,3 +666,63 @@ model ProjectMember {
   @@id([projectId, userId])
   @@index([userId])
 }
+
+// One safety data sheet file of a product. Revisions are new rows; the row it
+// replaces is kept with archived = true. language: "EN" | "ID".
+// kind: "Component" | "Non Component" | "Customer specific".
+model SdsDocument {
+  id           String    @id @default(cuid())
+  product      String
+  series       String?
+  language     String
+  kind         String
+  revisionDate DateTime?
+  supplier     String?
+  fileName     String?
+  driveUrl     String?
+  storageKey   String?
+  md5          String?
+  fileSize     Int?
+  archived     Boolean   @default(false)
+
+  signalWord     String?
+  pictograms     String[]
+  hCodes         String[]
+  pCodes         String[]
+  hStatements    String?
+  unNumber       String?
+  shippingName   String?
+  transportClass String?
+  packingGroup   String?
+  flashPoint     String?
+  physicalState  String?
+  properties     Json?
+
+  updatedBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ingredients SdsIngredient[]
+
+  @@index([product])
+  @@index([md5])
+}
+
+// `name` is the standard name used for grouping; `asWritten` is the SDS wording.
+model SdsIngredient {
+  id         String      @id @default(cuid())
+  documentId String
+  document   SdsDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  name       String
+  asWritten  String?
+  cas        String?
+  family     String      @default("Other")
+  text       String?
+  min        Float?
+  max        Float?
+  order      Int         @default(0)
+
+  @@index([documentId])
+  @@index([cas])
+  @@index([name])
+}
