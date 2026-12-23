@@ -200,6 +200,12 @@ export default function SampleDetailClient({
         );
       })}
 
+      {sample.project && (
+        <Link href={`/projects/${sample.project.id}`} className="bg-white border border-border rounded-[18px] md:rounded-2xl shadow-card p-4 text-sm text-muted">
+          Project: <span className="font-semibold text-primary">{sample.project.name}</span>
+        </Link>
+      )}
+
       {sample.conclusion && (
         <div className="bg-white border border-border rounded-[18px] md:rounded-2xl shadow-card p-4">
           <div className="text-[11px] text-faint tracking-wide uppercase font-semibold">Conclusion</div>

@@ -28,6 +28,7 @@ export default function NewSampleForm({
   testCatalog,
   testPanels,
   request = null,
+  project = null,
 }: {
   nextSampleId: string;
   defaultCollectedBy: string;
@@ -49,6 +50,7 @@ export default function NewSampleForm({
     reply: string | null;
     priority: string;
   } | null;
+  project?: { id: string; name: string } | null;
 }) {
   const [state, formAction, pending] = useActionState(createSampleAction, initialState);
   const [sampleTypeId, setSampleTypeId] = useState("");
@@ -136,6 +138,13 @@ export default function NewSampleForm({
           on save
         </span>
       </div>
+
+      {project && (
+        <div className="text-sm text-muted">
+          <input type="hidden" name="projectId" value={project.id} />
+          This sample will be added to project <b className="text-text">{project.name}</b>.
+        </div>
+      )}
 
       {request && (
         <div className="bg-warning-bg border border-warning/30 rounded-[13px] px-4 py-3.5 text-sm text-text flex flex-col gap-1.5">

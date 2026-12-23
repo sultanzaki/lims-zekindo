@@ -20,6 +20,7 @@ import {
   Users,
   Mail,
   Inbox,
+  FolderOpen,
   FileClock,
   KeyRound,
   CircleHelp,
@@ -82,6 +83,8 @@ function buildGroups(role: string): NavGroup[] {
       ],
     },
   ];
+
+  groups[0].items.splice(2, 0, { href: "/projects", label: "Projects", icon: FolderOpen });
 
   if (canTriageRequests(role)) {
     groups[0].items.splice(2, 0, { href: "/requests", label: "Test Requests", icon: Inbox });
