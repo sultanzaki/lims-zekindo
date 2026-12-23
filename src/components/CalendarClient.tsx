@@ -64,7 +64,7 @@ export default function CalendarClient({
           {MONTH_LABEL.format(monthStart)} &middot; {dueThisMonth} sample{dueThisMonth === 1 ? "" : "s"} due this month
         </div>
       </div>
-      <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-5 pb-7 flex flex-col gap-4 md:grid md:grid-cols-[400px_1fr] md:gap-6 md:items-start md:max-w-[1080px] md:w-full">
+      <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-5 pb-7 flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] md:gap-6 md:items-start md:max-w-[1680px] md:w-full md:mx-auto">
         <div className="bg-white border border-border rounded-[18px] md:rounded-2xl shadow-card p-4 md:p-5">
           <div className="flex items-center justify-between mb-3 md:mb-4">
             <button
@@ -111,7 +111,7 @@ export default function CalendarClient({
                   type="button"
                   key={key}
                   onClick={() => setSelectedDay(key)}
-                  className="aspect-square flex flex-col items-center justify-center gap-0.5 rounded-[10px] md:rounded-xl relative cursor-pointer"
+                  className="aspect-square md:aspect-auto md:h-[88px] flex flex-col items-center justify-center md:items-start md:justify-between md:p-2.5 gap-0.5 rounded-[10px] md:rounded-xl relative cursor-pointer md:border md:border-border-soft"
                   style={{
                     background: isSelected ? "#1A5F7A" : isToday ? "#E8F4FA" : "transparent",
                   }}
@@ -123,10 +123,12 @@ export default function CalendarClient({
                     {Number(key.slice(8, 10))}
                   </span>
                   {dotColor && (
-                    <span
-                      className="w-[5px] h-[5px] rounded-full"
-                      style={{ background: isSelected ? "#fff" : dotColor }}
-                    />
+                    <>
+                      <span className="md:hidden w-[5px] h-[5px] rounded-full" style={{ background: isSelected ? "#fff" : dotColor }} />
+                      <span className="hidden md:inline text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ background: isSelected ? "#fff" : hasOverdue ? "#FDECEA" : "#FEF3E0", color: hasOverdue ? "#B00016" : "#9A6100" }}>
+                        {items.length} due
+                      </span>
+                    </>
                   )}
                 </button>
               );
@@ -175,6 +177,23 @@ export default function CalendarClient({
               </Link>
             ))}
             {selectedItems.length === 0 && <EmptyState>Nothing due this day.</EmptyState>}
+          </div>
+          <div className="hidden md:block mt-5 bg-white border border-border rounded-2xl shadow-card p-5">
+            <div className="text-[13px] font-semibold text-text mb-2">Oldest open samples</div>
+            {Object.values(byDay)
+              .flat()
+              .sort((a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime())
+              .slice(0, 8)
+              .map((s) => (
+                <Link key={s.id} href={`/samples/${s.id}`} className="flex items-center justify-between gap-3 py-2 border-t border-border-soft">
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold text-text truncate">{s.name || s.id}</span>
+                    <span className="block text-[11px] text-faint">{s.id} · {s.status}</span>
+                  </span>
+                  <span className={`text-[11px] font-semibold whitespace-nowrap ${s.overdue ? "text-danger" : "text-muted"}`}>{formatDateTime(s.dueAt)}</span>
+                </Link>
+              ))}
+            {Object.keys(byDay).length === 0 && <p className="text-xs text-faint py-2">No open samples.</p>}
           </div>
         </div>
       </div>

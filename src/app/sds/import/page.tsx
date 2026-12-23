@@ -18,6 +18,7 @@ export default async function ImportSdsPage() {
 
   return (
     <SdsShell title="Import SDS" backHref="/sds">
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
       <div className={card}>
         <h2 className="text-sm font-semibold text-text">1. Data</h2>
         <p className="text-xs text-muted">Upload the cleaned data file once. Records that already exist are not duplicated. {total} records are stored.</p>
@@ -29,6 +30,7 @@ export default async function ImportSdsPage() {
           Select the original PDF files downloaded from Drive; many can be selected at once. Each file is matched to its record automatically. {waiting} records are waiting for a file.
         </p>
         {r2Configured() ? <SdsBulkFiles /> : <p className="text-xs text-warning-dark">File storage (R2) is not configured yet.</p>}
+      </div>
       </div>
     </SdsShell>
   );

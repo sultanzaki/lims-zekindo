@@ -1,9 +1,11 @@
+import Page, { HeaderLink, Panel, Stats } from "@/components/ui/Page";
+import StatChip from "@/components/ui/StatChip";
+import EmptyState from "@/components/ui/EmptyState";
+import { Bars, InsightRow, Widget } from "@/components/insights/widgets";
 import { requirePageUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { canManageSds } from "@/lib/roles";
-import { productGaps } from "@/lib/sds";
-import LinkButton from "@/components/ui/LinkButton";
-import SdsShell from "@/components/sds/SdsShell";
+import { GHS, productGaps } from "@/lib/sds";
 import SdsLibrary, { type ProductRow } from "@/components/sds/SdsLibrary";
 import type { Metadata } from "next";
 
@@ -30,16 +32,54 @@ export default async function SdsPage() {
   }));
   const manage = canManageSds(user.accessRole);
 
+  const count = (values: string[]) => {
+    const map = new Map<string, number>();
+    for (const v of values) map.set(v, (map.get(v) ?? 0) + 1);
+    return [...map].sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value }));
+  };
+
   return (
-    <SdsShell title="SDS Library" backHref="/dashboard">
-      {manage && (
-        <div className="grid grid-cols-3 gap-2">
-          <LinkButton href="/sds/edit" size="sm">Add SDS</LinkButton>
-          <LinkButton href="/sds/ingredients" size="sm" variant="secondary">Ingredients</LinkButton>
-          <LinkButton href="/sds/import" size="sm" variant="secondary">Import</LinkButton>
-        </div>
+    <Page
+      title="SDS Library"
+      subtitle={`${products.length} products · ${documents.length} current documents`}
+      backHref="/dashboard"
+      actions={
+        manage && (
+          <>
+            <HeaderLink href="/sds/ingredients" secondary>Ingredients</HeaderLink>
+            <HeaderLink href="/sds/import" secondary>Import</HeaderLink>
+            <HeaderLink href="/sds/edit">Add SDS</HeaderLink>
+          </>
+        )
+      }
+    >
+      {products.length === 0 ? (
+        <Panel>
+          <EmptyState>No safety data sheets have been added.</EmptyState>
+        </Panel>
+      ) : (
+        <>
+          <Stats>
+            <StatChip label="Products" value={products.length} />
+            <StatChip label="Signal word Danger" value={products.filter((p) => p.signalWord === "Danger").length} dotColor="#D0021B" />
+            <StatChip label="Signal word Warning" value={products.filter((p) => p.signalWord === "Warning").length} dotColor="#F5A623" />
+            <StatChip label="Incomplete documents" value={products.filter((p) => p.missing.length > 0).length} dotColor="#9A6100" />
+            <StatChip label="Missing revision date" value={products.filter((p) => p.undated > 0).length} dotColor="#5B6B74" />
+          </Stats>
+          <InsightRow>
+            <Widget title="Products by hazard">
+              <Bars rows={count(products.flatMap((p) => p.pictograms)).slice(0, 6).map((r) => ({ ...r, label: GHS[r.label] ?? r.label }))} />
+            </Widget>
+            <Widget title="Products missing a document">
+              <Bars rows={count(products.flatMap((p) => p.missing)).map((r) => ({ ...r, label: r.label.replace(" EN", ", English").replace(" ID", ", Indonesian") }))} empty="Every product is complete." />
+            </Widget>
+            <Widget title="Products by series">
+              <Bars rows={count(products.map((p) => p.series ?? "No series")).slice(0, 6)} />
+            </Widget>
+          </InsightRow>
+          <SdsLibrary products={products} />
+        </>
       )}
-      {products.length === 0 ? <p className="text-sm text-muted px-1">No safety data sheets have been added.</p> : <SdsLibrary products={products} />}
-    </SdsShell>
+    </Page>
   );
 }

@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { SampleInsights } from "@/components/insights/lists";
 import { requirePageUser } from "@/lib/auth";
 import { getUnreadCount } from "@/lib/data";
 import { prisma } from "@/lib/db";
@@ -77,6 +79,11 @@ export default async function SamplesPage({ searchParams }: PageProps<"/samples"
 
   return (
     <SamplesClient
+        insights={
+          <Suspense fallback={null}>
+            <SampleInsights />
+          </Suspense>
+        }
       samples={samples}
       unreadCount={unread}
       role={user.accessRole}

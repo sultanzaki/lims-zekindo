@@ -14,7 +14,9 @@ export type BusinessUnitRow = {
   portalUrl: string | null;
 };
 
-export default function BusinessUnitsListClient({ units }: { units: BusinessUnitRow[] }) {
+export default function BusinessUnitsListClient({
+  insights, units }: {
+  insights?: React.ReactNode; units: BusinessUnitRow[] }) {
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
 
@@ -31,7 +33,7 @@ export default function BusinessUnitsListClient({ units }: { units: BusinessUnit
   }, [units, search]);
 
   return (
-    <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-7 pb-7 md:pb-9 flex flex-col gap-4 md:gap-5 md:max-w-[1200px] md:w-full">
+    <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-7 pb-7 md:pb-9 flex flex-col gap-4 md:gap-5 md:max-w-[1680px] md:w-full md:mx-auto">
       <p className="text-xs text-muted -mt-1 md:hidden">
         The requesting business units that samples can be logged against — managed separately from the sample &amp; test catalog.
       </p>
@@ -87,6 +89,8 @@ export default function BusinessUnitsListClient({ units }: { units: BusinessUnit
         <StatChip label="Inactive" value={stats.inactive} dotColor="#D0021B" />
         <StatChip label="Portal enabled" value={stats.portalEnabled} dotColor="#2B8DB8" />
       </div>
+
+      {insights}
 
       {/* Mobile card grid: unfiltered, unchanged */}
       <div className="flex flex-col gap-2.5 md:hidden">

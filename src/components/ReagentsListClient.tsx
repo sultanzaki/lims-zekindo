@@ -33,6 +33,7 @@ export type ReagentStockStats = { total: number; inStock: number; expiringSoon: 
 const SEARCH_DEBOUNCE_MS = 400;
 
 export default function ReagentsListClient({
+  insights,
   reagents,
   locations,
   categories,
@@ -42,6 +43,7 @@ export default function ReagentsListClient({
   initialCategory = "All",
   pageInfo,
 }: {
+  insights?: React.ReactNode;
   reagents: ReagentRow[];
   locations: { id: string; label: string }[];
   categories: string[];
@@ -162,7 +164,7 @@ export default function ReagentsListClient({
   }
 
   return (
-    <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-7 pb-7 md:pb-9 flex flex-col gap-3.5 md:gap-5 md:max-w-[1400px] md:w-full">
+    <div className="flex-1 px-5 md:px-9 pt-4.5 md:pt-7 pb-7 md:pb-9 flex flex-col gap-3.5 md:gap-5 md:max-w-[1680px] md:w-full md:mx-auto">
       {/* Desktop header + toolbar */}
       <div className="hidden md:flex md:flex-wrap md:items-start md:justify-between md:gap-x-6 md:gap-y-2.5 md:pr-10">
         <div className="shrink-0">
@@ -270,6 +272,8 @@ export default function ReagentsListClient({
         <StatChip label="Low stock" value={stats.lowStock} tone="danger" />
         <StatChip label="Expired" value={stats.expired} tone="danger" />
       </div>
+
+      {insights}
 
       {/* Mobile card feed */}
       <div className="flex flex-col gap-2.5 md:hidden">

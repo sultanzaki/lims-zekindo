@@ -43,7 +43,8 @@ export function SdsForm({ documentId, values }: { documentId: string | null; val
 
   return (
     // Cancelling the reset keeps what was typed when the server returns an error.
-    <form action={formAction} onReset={(e) => e.preventDefault()} className="flex flex-col gap-3">
+    <form action={formAction} onReset={(e) => e.preventDefault()} className="flex flex-col gap-4">
+      <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
       <div className={card}>
         <h2 className="text-sm font-semibold text-text">Document</h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -94,6 +95,9 @@ export function SdsForm({ documentId, values }: { documentId: string | null; val
         </Field>
       </div>
 
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
       <div className={card}>
         <h2 className="text-sm font-semibold text-text">Transport and Physical Properties</h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -129,6 +133,8 @@ export function SdsForm({ documentId, values }: { documentId: string | null; val
         <button type="button" onClick={() => setRows((r) => [...r, { ...emptyIngredient, key: Math.max(-1, ...r.map((x) => x.key)) + 1 }])} className="self-start text-xs font-semibold text-primary cursor-pointer">
           Add ingredient
         </button>
+      </div>
+
       </div>
 
       {state.error && <div className="text-xs font-medium text-danger">{state.error}</div>}

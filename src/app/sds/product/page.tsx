@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { canManageSds } from "@/lib/roles";
 import { formatDate } from "@/lib/format";
 import { productGaps, revealsComposition, SDS_LANGUAGES } from "@/lib/sds";
-import SdsShell from "@/components/sds/SdsShell";
+import Page from "@/components/ui/Page";
 import RangeRows from "@/components/sds/Composition";
 import { Pictograms, SignalWord } from "@/components/sds/Hazard";
 import type { Metadata } from "next";
@@ -44,12 +44,11 @@ export default async function SdsProductPage({ searchParams }: { searchParams: P
   ];
 
   return (
-    <SdsShell title={name} backHref="/sds">
+    <Page title={name} subtitle={[main.series, main.supplier].filter(Boolean).join(" · ")} backHref="/sds" badge={<SignalWord word={main.signalWord} />}>
+      <div className="grid gap-3.5 md:gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+      <div className="flex flex-col gap-3.5 md:gap-5 min-w-0">
       <div className={`${card} flex flex-col gap-3`}>
-        <div className="flex items-start justify-between gap-3">
-          <div className="text-xs text-muted">{[main.series, main.supplier].filter(Boolean).join(" · ")}</div>
-          <SignalWord word={main.signalWord} />
-        </div>
+        <div className="md:hidden flex justify-end"><SignalWord word={main.signalWord} /></div>
         <Pictograms codes={main.pictograms} withNames />
         {main.hStatements && (
           <ul className="list-disc pl-5 text-sm text-text">
@@ -117,6 +116,8 @@ export default async function SdsProductPage({ searchParams }: { searchParams: P
         </div>
       )}
 
+      </div>
+      <div className="flex flex-col gap-3.5 md:gap-5">
       {[["Transport Information", transport] as const, ["Physical and Chemical Properties", properties.map(([k, v]) => [PROPERTY_LABELS[k], v] as [string, string])] as const].map(
         ([title, rows]) =>
           rows.some(([, v]) => v) && (
@@ -133,6 +134,8 @@ export default async function SdsProductPage({ searchParams }: { searchParams: P
             </div>
           )
       )}
-    </SdsShell>
+      </div>
+      </div>
+    </Page>
   );
 }

@@ -1,9 +1,12 @@
+import { Suspense } from "react";
+import { DeviationInsights } from "@/components/insights/lists";
+import StatChip from "@/components/ui/StatChip";
+import Page, { Panel, Stats } from "@/components/ui/Page";
 import Link from "next/link";
 import { requirePageRole } from "@/lib/auth";
 import { canReviewAsSupervisor } from "@/lib/roles";
 import { prisma } from "@/lib/db";
 import { formatDateTime, formatDate } from "@/lib/format";
-import BackHeader from "@/components/BackHeader";
 import DeviationForm from "@/components/DeviationForm";
 import DeviationsExportBar from "@/components/DeviationsExportBar";
 import EmptyState from "@/components/ui/EmptyState";
@@ -58,11 +61,16 @@ export default async function DeviationsPage({
     openedAt: formatDateTime(d.openedAt),
   }));
 
+  const count = (status: string) => deviations.filter((d) => d.status === status).length;
+  const overdueCount = deviations.filter((d) => d.status !== "Closed" && d.dueDate && d.dueDate.getTime() < nowMs).length;
+
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <BackHeader title="Deviations" backHref="/profile" />
-      <div className="flex-1 px-5 md:px-8 pt-4.5 pb-28 md:pb-10 flex flex-col gap-3.5 md:max-w-[1200px] md:w-full">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
+    <Page
+      title="Deviations"
+      subtitle="Rejected results, root causes and corrective actions"
+      backHref="/profile"
+      actions={
+        <>
           <form className="no-print flex items-center gap-2" method="get">
             <span className="text-xs text-muted">Severity:</span>
             <select name="severity" defaultValue={severityFilter ?? ""} className="text-xs px-2.5 py-1.5 border border-border rounded-full bg-white text-text">
@@ -76,9 +84,21 @@ export default async function DeviationsPage({
             </button>
           </form>
           <DeviationsExportBar rows={exportRows} />
-        </div>
+        </>
+      }
+    >
+        <Stats>
+          <StatChip label="Open" value={count("Open")} dotColor="#D0021B" />
+          <StatChip label="Investigating" value={count("Investigating")} dotColor="#F5A623" />
+          <StatChip label="Closed" value={count("Closed")} dotColor="#28A745" />
+          <StatChip label="Past due" value={overdueCount} tone={overdueCount > 0 ? "danger" : "default"} />
+        </Stats>
 
-        <div className="flex flex-col gap-3 md:grid md:grid-cols-2 md:gap-3.5 md:items-start">
+        <Suspense fallback={null}>
+          <DeviationInsights />
+        </Suspense>
+
+        <div className="flex flex-col gap-3 md:grid md:grid-cols-2 xl:grid-cols-3 md:gap-3.5 md:items-start">
           {deviations.map((d) => {
             const style = STATUS_STYLE[d.status] ?? STATUS_STYLE.Open;
             const overdue = d.status !== "Closed" && d.dueDate && d.dueDate.getTime() < nowMs;
@@ -134,9 +154,12 @@ export default async function DeviationsPage({
               </div>
             );
           })}
-          {deviations.length === 0 && <EmptyState>No deviations logged.</EmptyState>}
+          {deviations.length === 0 && (
+            <Panel className="md:col-span-2 xl:col-span-3">
+              <EmptyState>No deviations logged.</EmptyState>
+            </Panel>
+          )}
         </div>
-      </div>
-    </div>
+    </Page>
   );
 }

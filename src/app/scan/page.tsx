@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { WaitingForYou } from "@/components/insights/lists";
 import { requirePageUser } from "@/lib/auth";
 import { getUnreadCount } from "@/lib/data";
 import BottomNav from "@/components/BottomNav";
@@ -16,7 +18,16 @@ export default async function ScanPage() {
         <div className="text-[19px] font-bold text-text tracking-tight">Scan Barcode</div>
         <div className="text-xs text-muted mt-0.5">Samples, equipment, reagents, and warehouse locations</div>
       </div>
-      <ScanModeSwitch />
+      <div className="flex-1 flex flex-col md:w-full md:max-w-[1680px] md:mx-auto md:grid md:grid-cols-[minmax(0,1fr)_360px] md:items-start md:gap-5 md:px-7 md:py-4">
+        <div className="flex-1 flex flex-col md:h-[640px] md:min-w-0">
+          <ScanModeSwitch />
+        </div>
+        <div className="hidden md:flex md:flex-col md:gap-4 md:pt-3.5">
+          <Suspense fallback={null}>
+            <WaitingForYou role={user.accessRole} />
+          </Suspense>
+        </div>
+      </div>
       <BottomNav active="scan" unreadCount={unread} />
     </div>
   );
