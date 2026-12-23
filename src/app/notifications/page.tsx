@@ -42,12 +42,11 @@ export default async function NotificationsPage() {
             <Link
               key={n.id}
               href={n.sampleId ? `/samples/${n.sampleId}` : "/notifications"}
-              className="stagger-item flex gap-3 items-start rounded-2xl shadow-card-sm p-3.5 border"
+              className="flex gap-3 items-start rounded-2xl shadow-card-sm p-3.5 border"
               style={{
                 background: n.unread ? "#FFFFFF" : "#FAFCFD",
                 borderColor: n.unread ? "#D6E4EC" : "#EEF2F5",
-                "--stagger": i,
-              } as React.CSSProperties}
+                } as React.CSSProperties}
             >
               <div
                 className="w-[30px] h-[30px] rounded-[9px] flex items-center justify-center shrink-0 mt-px"

@@ -118,10 +118,9 @@ export default function WarehouseHierarchyGraph({ nodes }: { nodes: WarehouseGra
                 top: node.y + PADDING,
                 width: NODE_W,
                 height: NODE_H,
-                "--stagger": i,
               } as React.CSSProperties
             }
-            className="stagger-item text-left rounded-[14px] border border-border bg-white shadow-card-sm px-3.5 flex items-center gap-2.5 cursor-pointer transition-shadow hover:shadow-card active:scale-95"
+            className="text-left rounded-[14px] border border-border bg-white shadow-card-sm px-3.5 flex items-center gap-2.5 cursor-pointer transition-shadow hover:shadow-card active:scale-95"
           >
             <div className="w-8 h-8 rounded-[10px] bg-primary-soft flex items-center justify-center shrink-0">
               <LocationIcon depth={node.depth} />

@@ -1,5 +1,5 @@
-import { DetailScreenSkeleton } from "@/components/Skeleton";
+import { PageSkeleton } from "@/components/Skeleton";
 
 export default function Loading() {
-  return <DetailScreenSkeleton />;
+  return <PageSkeleton />;
 }

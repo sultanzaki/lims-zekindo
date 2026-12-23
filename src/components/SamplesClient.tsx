@@ -494,8 +494,8 @@ export default function SamplesClient({
                       e.preventDefault();
                       toggleSelect(s.id);
                     }}
-                    className="stagger-item bg-white border rounded-[18px] shadow-card px-4 pt-3.5 pb-3"
-                    style={{ "--stagger": i, borderColor: selected ? "var(--color-primary)" : undefined } as React.CSSProperties}
+                    className="bg-white border rounded-[18px] shadow-card px-4 pt-3.5 pb-3"
+                    style={{ borderColor: selected ? "var(--color-primary)" : undefined } as React.CSSProperties}
                   >
                     <div className="flex items-center justify-between gap-2.5">
                       <div className="flex items-center gap-1.5 min-w-0">
