@@ -1,10 +1,8 @@
 import { requirePageRole } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
 import { canManageInventoryAndCatalog } from "@/lib/roles";
 import { prisma } from "@/lib/db";
 import { fetchCursorPage } from "@/lib/pagination";
 import { resolveMaterialName, WAREHOUSE_MATERIAL_NAMES } from "@/lib/warehouse-material-map";
-import Sidebar from "@/components/Sidebar";
 import BackHeader from "@/components/BackHeader";
 import WarehouseStockClient from "@/components/WarehouseStockClient";
 import type { Metadata } from "next";
@@ -59,7 +57,7 @@ async function getSnapshotStats(uploadId: string) {
 }
 
 export default async function WarehouseStockPage({ searchParams }: PageProps<"/inventory/warehouse-stock">) {
-  const user = await requirePageRole(canManageInventoryAndCatalog);
+  await requirePageRole(canManageInventoryAndCatalog);
   const sp = await searchParams;
   const get = (key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
   const q = get("q").trim();
@@ -68,13 +66,12 @@ export default async function WarehouseStockPage({ searchParams }: PageProps<"/i
   const after = get("after") || undefined;
   const before = get("before") || undefined;
 
-  const [uploads, unread] = await Promise.all([
+  const [uploads] = await Promise.all([
     prisma.warehouseStockUpload.findMany({
       orderBy: { importedAt: "desc" },
       select: { id: true, label: true, fileName: true, rowCount: true, importedBy: true, importedAt: true },
       take: 50,
     }),
-    getUnreadCount(user.id),
   ]);
 
   // Default to the most recent upload when none is selected.
@@ -136,7 +133,6 @@ export default async function WarehouseStockPage({ searchParams }: PageProps<"/i
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <BackHeader title="Plant Stock" backHref="/profile" hideDesktop />
       <WarehouseStockClient
         uploads={uploads.map((u) => ({

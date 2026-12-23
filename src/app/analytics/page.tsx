@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { requirePageRole } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
 import { canViewAnalytics } from "@/lib/roles";
 import {
   getKpiSummary,
@@ -16,7 +15,6 @@ import {
 } from "@/lib/analytics";
 import type { Metadata } from "next";
 import BackHeader from "@/components/BackHeader";
-import Sidebar from "@/components/Sidebar";
 import KpiTiles from "@/components/analytics/KpiTiles";
 import AnalyticsExportBar from "@/components/AnalyticsExportBar";
 import {
@@ -33,7 +31,7 @@ import {
 export const metadata: Metadata = { title: "Analytics" };
 
 export default async function AnalyticsPage() {
-  const user = await requirePageRole(canViewAnalytics);
+  await requirePageRole(canViewAnalytics);
 
   const [
     kpi,
@@ -46,7 +44,6 @@ export default async function AnalyticsPage() {
     deviationTrend,
     equipmentHealth,
     reagentHealth,
-    unread,
   ] = await Promise.all([
     getKpiSummary(),
     getVolumeTrend(30),
@@ -58,12 +55,10 @@ export default async function AnalyticsPage() {
     getDeviationTrend(12),
     getEquipmentHealth(),
     getReagentHealth(),
-    getUnreadCount(user.id),
   ]);
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <BackHeader title="Analytics" backHref="/profile" />
       <div className="flex-1 px-5 md:px-8 pt-4.5 pb-7 flex flex-col gap-3.5 md:max-w-[1100px] md:w-full">
         <AnalyticsExportBar

@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { requirePageRole } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
 import { canReviewAsSupervisor } from "@/lib/roles";
 import { prisma } from "@/lib/db";
 import { formatDateTime, formatDate } from "@/lib/format";
 import BackHeader from "@/components/BackHeader";
-import Sidebar from "@/components/Sidebar";
 import DeviationForm from "@/components/DeviationForm";
 import DeviationsExportBar from "@/components/DeviationsExportBar";
 import EmptyState from "@/components/ui/EmptyState";
@@ -32,18 +30,17 @@ export default async function DeviationsPage({
 }: {
   searchParams: Promise<{ severity?: string }>;
 }) {
-  const user = await requirePageRole(canReviewAsSupervisor);
+  await requirePageRole(canReviewAsSupervisor);
   const { severity } = await searchParams;
   const severityFilter = severity && SEVERITIES.includes(severity) ? severity : null;
 
-  const [deviations, unread, assignableUsers] = await Promise.all([
+  const [deviations, assignableUsers] = await Promise.all([
     prisma.deviation.findMany({
       where: severityFilter ? { severity: severityFilter } : {},
       orderBy: { openedAt: "desc" },
       take: 50,
       include: { sample: { select: { id: true, type: true } }, assignee: { select: { name: true } } },
     }),
-    getUnreadCount(user.id),
     prisma.user.findMany({
       where: { active: true, OR: [{ accessRole: "SUPERVISOR" }, { accessRole: "QA_MANAGER" }, { accessRole: "ADMIN" }] },
       select: { id: true, name: true },
@@ -63,7 +60,6 @@ export default async function DeviationsPage({
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <BackHeader title="Deviations" backHref="/profile" />
       <div className="flex-1 px-5 md:px-8 pt-4.5 pb-28 md:pb-10 flex flex-col gap-3.5 md:max-w-[1200px] md:w-full">
         <div className="flex items-center justify-between gap-2 flex-wrap">

@@ -1,12 +1,14 @@
+import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { relativeTime, dueLabelFor } from "@/lib/format";
 import { SAMPLE_STATUS_SHORT, CUSTODY_DOT_COLOR, type SampleStatus } from "@/lib/status";
 
 const OPEN_STATUSES = ["Pending Login", "In Testing", "Awaiting Supervisor Review", "Awaiting QA Approval"];
 
-export async function getUnreadCount(userId: string) {
+// cache(): the layout and a page asking in the same request share one query.
+export const getUnreadCount = cache(async (userId: string) => {
   return prisma.notification.count({ where: { userId, unread: true } });
-}
+});
 
 export type NotificationRow = {
   id: string;
@@ -48,32 +50,22 @@ export async function getDashboardData() {
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
   const [
-    pendingLogin,
-    inTesting,
-    awaitingReview,
+    statusCounts,
     overdueRows,
-    overdueCountRows,
     rejectedEvents,
     queueRows,
     approvedLast7,
     rejectedLast7,
   ] = await Promise.all([
-    prisma.sample.count({ where: { status: "Pending Login" } }),
-    prisma.sample.count({ where: { status: "In Testing" } }),
-    prisma.sample.count({ where: { status: { in: ["Awaiting Supervisor Review", "Awaiting QA Approval"] } } }),
-    prisma.$queryRaw<{ id: string }[]>`
-      SELECT s.id FROM "Sample" s
+    prisma.sample.groupBy({ by: ["status"], where: { status: { in: OPEN_STATUSES } }, _count: { _all: true } }),
+    // The window count gives the total overdue alongside the three oldest rows.
+    prisma.$queryRaw<{ total: bigint; name: string | null; id: string; type: string; receivedDate: Date }[]>`
+      SELECT s.id, s.name, s.type, s."receivedDate", COUNT(*) OVER() AS total FROM "Sample" s
       LEFT JOIN "SampleTypeCatalog" c ON s."sampleTypeId" = c.id
       WHERE s.status = ANY(${OPEN_STATUSES})
       AND s."receivedDate" + (COALESCE(c."targetTatHours", 48) || ' hours')::interval < now()
       ORDER BY s."receivedDate" ASC
       LIMIT 3
-    `,
-    prisma.$queryRaw<{ count: bigint }[]>`
-      SELECT COUNT(*) as count FROM "Sample" s
-      LEFT JOIN "SampleTypeCatalog" c ON s."sampleTypeId" = c.id
-      WHERE s.status = ANY(${OPEN_STATUSES})
-      AND s."receivedDate" + (COALESCE(c."targetTatHours", 48) || ' hours')::interval < now()
     `,
     prisma.custodyEvent.findMany({
       where: { label: { contains: "Rejected" }, sample: { status: "Rejected" } },
@@ -91,11 +83,13 @@ export async function getDashboardData() {
     prisma.custodyEvent.count({ where: { label: { contains: "Rejected" }, time: { gte: sevenDaysAgo } } }),
   ]);
 
-  const overdueCount = Number(overdueCountRows[0]?.count ?? 0);
-  const overdueIds = overdueRows.map((r) => r.id);
-  const overdueSamples = overdueIds.length
-    ? await prisma.sample.findMany({ where: { id: { in: overdueIds } } })
-    : [];
+  const countFor = (...statuses: string[]) =>
+    statusCounts.filter((c) => statuses.includes(c.status)).reduce((sum, c) => sum + c._count._all, 0);
+  const pendingLogin = countFor("Pending Login");
+  const inTesting = countFor("In Testing");
+  const awaitingReview = countFor("Awaiting Supervisor Review", "Awaiting QA Approval");
+  const overdueCount = Number(overdueRows[0]?.total ?? 0);
+  const overdueSamples = overdueRows;
 
   type AttentionItem = {
     id: string;

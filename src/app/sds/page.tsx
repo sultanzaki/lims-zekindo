@@ -31,7 +31,7 @@ export default async function SdsPage() {
   const manage = canManageSds(user.accessRole);
 
   return (
-    <SdsShell user={user} title="SDS Library" backHref="/dashboard">
+    <SdsShell title="SDS Library" backHref="/dashboard">
       {manage && (
         <div className="grid grid-cols-3 gap-2">
           <LinkButton href="/sds/edit" size="sm">Add SDS</LinkButton>

@@ -350,8 +350,9 @@ input.field-plain:focus {
   }
 }
 .stagger-item {
-  animation: fade-slide-up 320ms cubic-bezier(0.25, 0.8, 0.4, 1) both;
-  animation-delay: calc(var(--stagger, 0) * 35ms);
+  animation: fade-slide-up 160ms cubic-bezier(0.25, 0.8, 0.4, 1) both;
+  /* Capped, so a long list never keeps its last rows hidden. */
+  animation-delay: calc(min(var(--stagger, 0), 5) * 15ms);
 }
 
 /* Crossfade for same-route content swaps (e.g. sample detail tabs) driven by

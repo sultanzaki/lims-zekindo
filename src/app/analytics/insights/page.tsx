@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { requirePageRole } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
 import { canViewAnalytics } from "@/lib/roles";
 import { getTatPredictions, getResultAnomalies, getTechnicianPerformance } from "@/lib/bi";
 import { formatDateTime } from "@/lib/format";
 import BackHeader from "@/components/BackHeader";
-import Sidebar from "@/components/Sidebar";
 import SectionLabel from "@/components/ui/SectionLabel";
 import EmptyState from "@/components/ui/EmptyState";
 import type { Metadata } from "next";
@@ -17,18 +15,16 @@ function Note({ children }: { children: React.ReactNode }) {
 export const metadata: Metadata = { title: "Advanced Insights" };
 
 export default async function InsightsPage() {
-  const user = await requirePageRole(canViewAnalytics);
+  await requirePageRole(canViewAnalytics);
 
-  const [predictions, anomalies, technicians, unread] = await Promise.all([
+  const [predictions, anomalies, technicians] = await Promise.all([
     getTatPredictions(),
     getResultAnomalies(),
     getTechnicianPerformance(),
-    getUnreadCount(user.id),
   ]);
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <BackHeader title="Advanced Insights" backHref="/analytics" />
       <div className="flex-1 px-5 md:px-8 pt-4.5 pb-7 flex flex-col gap-6 md:max-w-[720px] md:w-full">
         <section>

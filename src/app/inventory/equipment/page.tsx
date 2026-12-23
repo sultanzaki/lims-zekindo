@@ -1,11 +1,9 @@
 import { requirePageRole } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
 import { canManageInventoryAndCatalog } from "@/lib/roles";
 import { prisma } from "@/lib/db";
 import { fetchCursorPage } from "@/lib/pagination";
 import { loadLocations, matchingLocationIds, shapeEquipmentRow, getEquipmentStatusStats, getEquipmentLocationCount } from "@/lib/inventory";
 import BackHeader from "@/components/BackHeader";
-import Sidebar from "@/components/Sidebar";
 import EquipmentListClient from "@/components/EquipmentListClient";
 import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
@@ -27,7 +25,7 @@ const SELECT = {
 const ORDER_BY: Prisma.EquipmentOrderByWithRelationInput[] = [{ name: "asc" }, { id: "asc" }];
 
 export default async function EquipmentPage({ searchParams }: PageProps<"/inventory/equipment">) {
-  const user = await requirePageRole(canManageInventoryAndCatalog);
+  await requirePageRole(canManageInventoryAndCatalog);
   const sp = await searchParams;
   const get = (key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
 
@@ -49,14 +47,13 @@ export default async function EquipmentPage({ searchParams }: PageProps<"/invent
     ];
   }
 
-  const [{ rows, pageInfo }, stats, locationCount, unread] = await Promise.all([
+  const [{ rows, pageInfo }, stats, locationCount] = await Promise.all([
     fetchCursorPage(
       (args) => prisma.equipment.findMany({ where, select: SELECT, orderBy: ORDER_BY, ...args }),
       { after, before, pageSize: PAGE_SIZE }
     ),
     getEquipmentStatusStats(),
     getEquipmentLocationCount(),
-    getUnreadCount(user.id),
   ]);
 
   const now = new Date().getTime();
@@ -64,7 +61,6 @@ export default async function EquipmentPage({ searchParams }: PageProps<"/invent
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <BackHeader title="Equipment" backHref="/profile" hideDesktop />
       <EquipmentListClient
         equipment={equipmentRows}

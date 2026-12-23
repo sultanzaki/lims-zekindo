@@ -3,7 +3,6 @@ import { requirePageUser } from "@/lib/auth";
 import { getUnreadCount } from "@/lib/data";
 import { ROLE_LABELS, AccessRole, canReviewAsSupervisor, canManageInventoryAndCatalog, canTriageRequests } from "@/lib/roles";
 import BottomNav from "@/components/BottomNav";
-import Sidebar from "@/components/Sidebar";
 import { signOutAction } from "@/lib/actions/auth";
 import SectionLabel from "@/components/ui/SectionLabel";
 import Chevron from "@/components/ui/Chevron";
@@ -19,7 +18,6 @@ export default async function ProfilePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <div className="sticky top-0 bg-white border-b border-border-soft px-5 md:px-8 pt-6 md:pt-10 pb-3.5 z-10">
         <div className="md:max-w-[640px] md:w-full">
           <h1 className="text-[19px] font-bold text-text tracking-tight">Profile</h1>

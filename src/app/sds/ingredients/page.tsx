@@ -35,7 +35,7 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
     const title = uses[0]?.name ?? name ?? cas!;
 
     return (
-      <SdsShell user={user} title={title} backHref="/sds/ingredients">
+      <SdsShell title={title} backHref="/sds/ingredients">
         <div className={card}>
           <h2 className="text-sm font-semibold text-text">Products Containing {title}</h2>
           <p className="text-xs text-muted mb-3">
@@ -61,7 +61,7 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
     .sort((a, b) => b.products.size - a.products.size || a.name.localeCompare(b.name));
 
   return (
-    <SdsShell user={user} title="Ingredients" backHref="/sds">
+    <SdsShell title="Ingredients" backHref="/sds">
       <form className="flex gap-2">
         <input name="q" defaultValue={q} placeholder="Search by ingredient name or CAS number" aria-label="Search ingredients" className={`${inputClassSm} flex-1`} />
         <button type="submit" className="text-xs font-semibold text-primary px-3 cursor-pointer">Search</button>

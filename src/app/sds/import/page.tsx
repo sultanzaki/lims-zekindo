@@ -17,7 +17,7 @@ export default async function ImportSdsPage() {
   const [total, waiting] = await Promise.all([prisma.sdsDocument.count(), prisma.sdsDocument.count({ where: { storageKey: null, md5: { not: null } } })]);
 
   return (
-    <SdsShell user={user} title="Import SDS" backHref="/sds">
+    <SdsShell title="Import SDS" backHref="/sds">
       <div className={card}>
         <h2 className="text-sm font-semibold text-text">1. Data</h2>
         <p className="text-xs text-muted">Upload the cleaned data file once. Records that already exist are not duplicated. {total} records are stored.</p>

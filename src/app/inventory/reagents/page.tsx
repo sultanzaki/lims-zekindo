@@ -1,5 +1,4 @@
 import { requirePageRole } from "@/lib/auth";
-import { getUnreadCount } from "@/lib/data";
 import { canManageInventoryAndCatalog } from "@/lib/roles";
 import { prisma } from "@/lib/db";
 import { fetchCursorPage } from "@/lib/pagination";
@@ -13,7 +12,6 @@ import {
   getReagentLocationCount,
 } from "@/lib/inventory";
 import BackHeader from "@/components/BackHeader";
-import Sidebar from "@/components/Sidebar";
 import ReagentsListClient from "@/components/ReagentsListClient";
 import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
@@ -38,7 +36,7 @@ const SELECT = {
 const ORDER_BY: Prisma.ReagentOrderByWithRelationInput[] = [{ name: "asc" }, { id: "asc" }];
 
 export default async function ReagentsPage({ searchParams }: PageProps<"/inventory/reagents">) {
-  const user = await requirePageRole(canManageInventoryAndCatalog);
+  await requirePageRole(canManageInventoryAndCatalog);
   const sp = await searchParams;
   const get = (key: string) => (typeof sp[key] === "string" ? (sp[key] as string) : "");
 
@@ -60,7 +58,7 @@ export default async function ReagentsPage({ searchParams }: PageProps<"/invento
     ];
   }
 
-  const [{ rows, pageInfo }, stats, categories, locationCount, unread] = await Promise.all([
+  const [{ rows, pageInfo }, stats, categories, locationCount] = await Promise.all([
     fetchCursorPage(
       (args) => prisma.reagent.findMany({ where, select: SELECT, orderBy: ORDER_BY, ...args }),
       { after, before, pageSize: PAGE_SIZE }
@@ -68,7 +66,6 @@ export default async function ReagentsPage({ searchParams }: PageProps<"/invento
     getReagentStockStats(),
     getReagentCategories(),
     getReagentLocationCount(),
-    getUnreadCount(user.id),
   ]);
 
   const now = new Date().getTime();
@@ -76,7 +73,6 @@ export default async function ReagentsPage({ searchParams }: PageProps<"/invento
 
   return (
     <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
-      <Sidebar role={user.accessRole} userName={user.name} unreadCount={unread} />
       <BackHeader title="Lab Inventory" backHref="/profile" hideDesktop />
       <ReagentsListClient
         reagents={reagentRows}

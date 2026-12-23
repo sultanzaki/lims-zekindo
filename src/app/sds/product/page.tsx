@@ -44,7 +44,7 @@ export default async function SdsProductPage({ searchParams }: { searchParams: P
   ];
 
   return (
-    <SdsShell user={user} title={name} backHref="/sds">
+    <SdsShell title={name} backHref="/sds">
       <div className={`${card} flex flex-col gap-3`}>
         <div className="flex items-start justify-between gap-3">
           <div className="text-xs text-muted">{[main.series, main.supplier].filter(Boolean).join(" · ")}</div>
