@@ -5,18 +5,18 @@ export function Table({ head, children }: { head: (string | { label: string; ali
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-body">
         <thead>
-          <tr className="border-y border-ink-100 bg-ink-50">
+          <tr className="border-y border-line-soft bg-page">
             {head.map((h) => {
               const column = typeof h === "string" ? { label: h } : h;
               return (
-                <th key={column.label} className={cx("px-5 py-2.5 text-caption font-semibold text-ink-500 uppercase tracking-wider whitespace-nowrap", column.align === "right" && "text-right")}>
+                <th key={column.label} className={cx("px-5 py-2.5 text-caption font-semibold text-fg-muted uppercase tracking-wider whitespace-nowrap", column.align === "right" && "text-right")}>
                   {column.label}
                 </th>
               );
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-ink-100">{children}</tbody>
+        <tbody className="divide-y divide-line-soft">{children}</tbody>
       </table>
     </div>
   );
@@ -28,7 +28,7 @@ export function Row({ children }: { children: React.ReactNode }) {
 
 export function Cell({ children, align, muted, strong, nowrap }: { children: React.ReactNode; align?: "right"; muted?: boolean; strong?: boolean; nowrap?: boolean }) {
   return (
-    <td className={cx("px-5 py-3 align-middle", align === "right" && "text-right tabular-nums whitespace-nowrap", nowrap && "whitespace-nowrap", muted && "text-ink-500", strong && "font-semibold text-ink-900")}>
+    <td className={cx("px-5 py-3 align-middle", align === "right" && "text-right tabular-nums whitespace-nowrap", nowrap && "whitespace-nowrap", muted && "text-fg-muted", strong && "font-semibold text-fg")}>
       {children}
     </td>
   );

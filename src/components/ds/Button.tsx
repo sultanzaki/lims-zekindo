@@ -1,11 +1,11 @@
 import { cx } from "./cx";
 
 const VARIANTS = {
-  primary: "bg-brand-600 text-ink-0 hover:bg-brand-700",
-  secondary: "bg-ink-0 text-ink-700 border border-ink-200 hover:border-ink-300 hover:bg-ink-50",
-  ghost: "text-brand-700 hover:bg-brand-50",
-  success: "bg-ok-solid text-ink-0 hover:brightness-110",
-  danger: "bg-bad-solid text-ink-0 hover:brightness-110",
+  primary: "bg-action text-action-fg hover:bg-action-hover",
+  secondary: "bg-card text-fg-secondary border border-line hover:border-line-strong hover:bg-page",
+  ghost: "text-link hover:bg-brand-50",
+  success: "bg-ok-solid text-action-fg hover:brightness-110",
+  danger: "bg-bad-solid text-action-fg hover:brightness-110",
 };
 
 const SIZES = { sm: "h-8 px-3 text-label", md: "h-10 px-4 text-body", lg: "h-12 px-5 text-heading" };
@@ -26,7 +26,7 @@ export default function Button({ variant = "primary", size = "md", icon, busy, c
       aria-busy={busy || undefined}
       className={cx(
         "inline-flex items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap cursor-pointer transition",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         "active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed",
         VARIANTS[variant],
         SIZES[size],

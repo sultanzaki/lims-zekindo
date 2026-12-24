@@ -1,15 +1,15 @@
 import { cx } from "./cx";
 
 const control =
-  "w-full rounded-control border border-ink-200 bg-ink-0 text-body text-ink-900 placeholder:text-ink-400 transition outline-none " +
-  "focus:border-brand-500 focus:ring-4 focus:ring-brand-100 disabled:bg-ink-100 disabled:text-ink-600 aria-invalid:border-bad-solid";
+  "w-full rounded-control border border-line bg-card text-body text-fg placeholder:text-ink-400 transition outline-none " +
+  "focus:border-focus focus:ring-4 focus:ring-brand-100 disabled:bg-sunken disabled:text-fg-secondary aria-invalid:border-bad-solid";
 
 export function Field({ label, htmlFor, hint, error, children }: { label: string; htmlFor: string; hint?: string; error?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-label font-semibold text-ink-700">{label}</label>
+      <label htmlFor={htmlFor} className="text-label font-semibold text-fg-secondary">{label}</label>
       {children}
-      {error ? <p className="text-caption text-bad-fg">{error}</p> : hint && <p className="text-caption text-ink-500">{hint}</p>}
+      {error ? <p className="text-caption text-bad-fg">{error}</p> : hint && <p className="text-caption text-fg-muted">{hint}</p>}
     </div>
   );
 }

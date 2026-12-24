@@ -1,8 +1,8 @@
 import { cx } from "./cx";
 
 const TONES = {
-  neutral: "bg-ink-100 text-ink-600",
-  brand: "bg-brand-100 text-brand-700",
+  neutral: "bg-sunken text-fg-secondary",
+  brand: "bg-brand-100 text-link",
   ok: "bg-ok-bg text-ok-fg",
   warn: "bg-warn-bg text-warn-fg",
   bad: "bg-bad-bg text-bad-fg",

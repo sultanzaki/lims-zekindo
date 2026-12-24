@@ -36,6 +36,22 @@
   --color-bad-fg: #a80017;
   --color-bad-solid: #c4001a;
 
+  /* Semantic colours. Components use these; the palettes above feed them. */
+  --color-page: var(--color-ink-50);
+  --color-card: var(--color-ink-0);
+  --color-sunken: var(--color-ink-100);
+  --color-line: var(--color-ink-200);
+  --color-line-soft: var(--color-ink-100);
+  --color-line-strong: var(--color-ink-300);
+  --color-fg: var(--color-ink-900);
+  --color-fg-secondary: var(--color-ink-600);
+  --color-fg-muted: var(--color-ink-500);
+  --color-action: var(--color-brand-600);
+  --color-action-hover: var(--color-brand-700);
+  --color-action-fg: var(--color-ink-0);
+  --color-link: var(--color-brand-700);
+  --color-focus: var(--color-brand-500);
+
   /* Type: six sizes only */
   --text-display: 1.75rem;
   --text-display--line-height: 2.25rem;
