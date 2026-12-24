@@ -25,18 +25,18 @@ export default function CursorPager({ hasNext, hasPrev, nextCursor, prevCursor }
   return (
     <div className="flex items-center justify-center gap-3 py-4">
       {prevHref ? (
-        <Link href={prevHref} className="text-xs font-semibold px-3.5 py-2 rounded-full border border-border bg-white text-text cursor-pointer">
+        <Link href={prevHref} className="text-label font-semibold px-3.5 py-2 rounded-full border border-line bg-card text-fg cursor-pointer">
           ← Previous
         </Link>
       ) : (
-        <span className="text-xs font-semibold px-3.5 py-2 rounded-full border border-border-soft text-faint">← Previous</span>
+        <span className="text-label font-semibold px-3.5 py-2 rounded-full border border-line-soft text-fg-muted">← Previous</span>
       )}
       {nextHref ? (
-        <Link href={nextHref} className="text-xs font-semibold px-3.5 py-2 rounded-full border border-border bg-white text-text cursor-pointer">
+        <Link href={nextHref} className="text-label font-semibold px-3.5 py-2 rounded-full border border-line bg-card text-fg cursor-pointer">
           Next →
         </Link>
       ) : (
-        <span className="text-xs font-semibold px-3.5 py-2 rounded-full border border-border-soft text-faint">Next →</span>
+        <span className="text-label font-semibold px-3.5 py-2 rounded-full border border-line-soft text-fg-muted">Next →</span>
       )}
     </div>
   );

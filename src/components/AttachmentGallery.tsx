@@ -22,7 +22,7 @@ function formatBytes(bytes: number) {
 
 function FileIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B8DB8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-500)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
       <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
       <path d="M14 2v6h6" />
     </svg>
@@ -31,7 +31,7 @@ function FileIcon() {
 
 function LockIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#93A6B0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-ink-400)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
       <rect x="4" y="10" width="16" height="10" rx="2" />
       <path d="M8 10V7a4 4 0 018 0v3" />
     </svg>
@@ -58,7 +58,7 @@ export default function AttachmentGallery({
       {images.length > 0 && (
         <div className="relative">
           <div
-            className="flex gap-2 overflow-x-auto snap-x snap-mandatory rounded-[12px]"
+            className="flex gap-2 overflow-x-auto snap-x snap-mandatory rounded-control"
             onScroll={(e) => {
               const el = e.currentTarget;
               const idx = Math.round(el.scrollLeft / el.clientWidth);
@@ -69,7 +69,7 @@ export default function AttachmentGallery({
               <div
                 key={img.id}
                 onClick={() => setLightboxIndex(i)}
-                className="w-full aspect-[4/3] shrink-0 snap-center cursor-zoom-in rounded-[12px] border border-border-soft bg-page-bg flex items-center justify-center overflow-hidden"
+                className="w-full aspect-[4/3] shrink-0 snap-center cursor-zoom-in rounded-control border border-line-soft bg-page flex items-center justify-center overflow-hidden"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img.url!} alt={img.fileName} className="max-w-full max-h-full object-contain" />
@@ -85,7 +85,7 @@ export default function AttachmentGallery({
                   style={{
                     width: i === carouselIndex ? 14 : 5,
                     height: 5,
-                    background: i === carouselIndex ? "#2B8DB8" : "#D6E4EC",
+                    background: i === carouselIndex ? "var(--color-brand-500)" : "var(--color-line)",
                   }}
                 />
               ))}
@@ -104,21 +104,21 @@ export default function AttachmentGallery({
                 href={a.url!}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 bg-page-bg border border-border-soft rounded-[10px] px-2.5 py-1.5 max-w-[220px]"
+                className="flex items-center gap-2 bg-page border border-line-soft rounded-control px-2.5 py-1.5 max-w-[220px]"
               >
                 <FileIcon />
-                <span className="text-[11px] font-medium text-primary truncate">{a.fileName}</span>
-                <span className="text-[10px] text-faint shrink-0">{formatBytes(a.fileSize)}</span>
+                <span className="text-caption font-medium text-link truncate">{a.fileName}</span>
+                <span className="text-caption text-fg-muted shrink-0">{formatBytes(a.fileSize)}</span>
               </a>
             ) : (
               <div
                 key={a.id}
                 title={canDownloadDocs ? undefined : "Only Supervisor/QA can download this file"}
-                className="flex items-center gap-2 bg-page-bg border border-border-soft rounded-[10px] px-2.5 py-1.5 max-w-[220px] opacity-70"
+                className="flex items-center gap-2 bg-page border border-line-soft rounded-control px-2.5 py-1.5 max-w-[220px] opacity-70"
               >
                 {canDownloadDocs ? <FileIcon /> : <LockIcon />}
-                <span className="text-[11px] font-medium text-faint truncate">{a.fileName}</span>
-                {!canDownloadDocs && <span className="text-[10px] text-faint shrink-0">Supervisor/QA only</span>}
+                <span className="text-caption font-medium text-fg-muted truncate">{a.fileName}</span>
+                {!canDownloadDocs && <span className="text-caption text-fg-muted shrink-0">Supervisor/QA only</span>}
               </div>
             );
           })}
@@ -134,7 +134,7 @@ export default function AttachmentGallery({
             type="button"
             aria-label="Close"
             onClick={() => setLightboxIndex(null)}
-            className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white cursor-pointer"
+            className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-action-fg cursor-pointer"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M6 6l12 12M18 6L6 18" />
@@ -149,7 +149,7 @@ export default function AttachmentGallery({
                   e.stopPropagation();
                   setLightboxIndex((i) => (i! - 1 + images.length) % images.length);
                 }}
-                className="absolute left-3 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white cursor-pointer"
+                className="absolute left-3 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-action-fg cursor-pointer"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M15 18l-6-6 6-6" />
@@ -162,7 +162,7 @@ export default function AttachmentGallery({
                   e.stopPropagation();
                   setLightboxIndex((i) => (i! + 1) % images.length);
                 }}
-                className="absolute right-3 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white cursor-pointer"
+                className="absolute right-3 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-action-fg cursor-pointer"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M9 18l6-6-6-6" />
@@ -178,7 +178,7 @@ export default function AttachmentGallery({
             <img
               src={images[lightboxIndex].url!}
               alt={images[lightboxIndex].fileName}
-              className="max-w-full max-h-full object-contain rounded-[8px]"
+              className="max-w-full max-h-full object-contain rounded-control"
             />
           </div>
         </div>

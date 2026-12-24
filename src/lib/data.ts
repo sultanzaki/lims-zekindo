@@ -121,7 +121,7 @@ export async function getDashboardData() {
       type: s.type,
       source: s.source,
       status: s.status,
-      dotColor: CUSTODY_DOT_COLOR[s.status as SampleStatus] ?? "#93A6B0",
+      dotColor: CUSTODY_DOT_COLOR[s.status as SampleStatus] ?? "var(--color-ink-400)",
       statusShort: SAMPLE_STATUS_SHORT[s.status as SampleStatus] ?? s.status,
       dueLabel: due.label,
       dueColor: due.color,

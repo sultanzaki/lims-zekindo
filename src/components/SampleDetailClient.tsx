@@ -73,7 +73,7 @@ export default function SampleDetailClient({
   const status = sample.status as SampleStatus;
   const statusStyle = STATUS_STYLES[status];
   const openDeviation = sample.deviations.find((d) => d.status !== "Closed");
-  const lastDotColor = CUSTODY_DOT_COLOR[status] ?? "#2B8DB8";
+  const lastDotColor = CUSTODY_DOT_COLOR[status] ?? "var(--color-brand-500)";
 
   const resultsContent = (
     <>
@@ -89,8 +89,8 @@ export default function SampleDetailClient({
         const st = TEST_STATUS_STYLES[test.status as TestStatus];
         const hasResult = test.result != null;
         const verdict = hasResult ? verdictOf(test) : null;
-        const verdictBg = verdict === "Pass" ? "#E6F4EA" : verdict === "Fail" ? "#FDECEA" : "#EEF2F5";
-        const verdictColor = verdict === "Pass" ? "#1E7A34" : verdict === "Fail" ? "#B00016" : "#5B6B74";
+        const verdictBg = verdict === "Pass" ? "var(--color-ok-bg)" : verdict === "Fail" ? "var(--color-bad-bg)" : "var(--color-sunken)";
+        const verdictColor = verdict === "Pass" ? "var(--color-ok-fg)" : verdict === "Fail" ? "var(--color-bad-fg)" : "var(--color-fg-secondary)";
         const manual = test.judgement === "MANUAL";
         const verdictNote = manual
           ? verdict ? "Judged by Supervisor" : "Awaiting judgement"
@@ -101,14 +101,14 @@ export default function SampleDetailClient({
         const barPct = showBar ? Math.min(100, Math.max(0, ((resultN as number) / (limit as number)) * 100)) : 0;
 
         return (
-          <div key={test.id} className="bg-white border border-border rounded-[18px] md:rounded-2xl shadow-card overflow-hidden">
+          <div key={test.id} className="bg-card border border-line rounded-card md:rounded-card shadow-raise overflow-hidden">
             <div className="flex items-start justify-between gap-2.5 px-[15px] pt-3.5 pb-3">
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold text-text leading-snug">{test.name}</div>
-                {test.notes && <div className="text-xs text-muted mt-0.5">{test.notes}</div>}
+                <div className="text-body font-semibold text-fg leading-snug">{test.name}</div>
+                {test.notes && <div className="text-label text-fg-muted mt-0.5">{test.notes}</div>}
               </div>
               <span
-                className="text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap shrink-0"
+                className="text-caption font-semibold px-2.5 py-1 rounded-full whitespace-nowrap shrink-0"
                 style={{ background: st.bg, color: st.color }}
               >
                 {st.label}
@@ -117,34 +117,34 @@ export default function SampleDetailClient({
 
             {hasResult ? (
               <>
-                <div className="flex items-stretch border-t border-border-soft">
-                  <div className="flex-1 px-[15px] py-3 border-r border-border-soft">
-                    <div className="text-[11px] text-faint tracking-wide uppercase font-semibold">Result</div>
-                    <div className="text-lg font-bold text-text font-mono-data mt-1 leading-tight">{test.result}</div>
-                    <div className="text-[11px] text-muted mt-0.5">{test.unit}</div>
+                <div className="flex items-stretch border-t border-line-soft">
+                  <div className="flex-1 px-[15px] py-3 border-r border-line-soft">
+                    <div className="text-caption text-fg-muted tracking-wide uppercase font-semibold">Result</div>
+                    <div className="text-title font-bold text-fg font-mono-data mt-1 leading-tight">{test.result}</div>
+                    <div className="text-caption text-fg-muted mt-0.5">{test.unit}</div>
                   </div>
-                  <div className="flex-1 px-[15px] py-3 border-r border-border-soft">
-                    <div className="text-[11px] text-faint tracking-wide uppercase font-semibold">Spec</div>
-                    <div className="text-sm font-semibold text-[#444] font-mono-data mt-1.5 leading-snug">{test.spec}</div>
+                  <div className="flex-1 px-[15px] py-3 border-r border-line-soft">
+                    <div className="text-caption text-fg-muted tracking-wide uppercase font-semibold">Spec</div>
+                    <div className="text-body font-semibold text-fg-secondary font-mono-data mt-1.5 leading-snug">{test.spec}</div>
                   </div>
                   <div className="w-[92px] px-3 py-3 flex flex-col justify-center" style={{ background: verdictBg }}>
-                    <div className="text-[13px] font-bold leading-tight" style={{ color: verdictColor }}>
+                    <div className="text-body font-bold leading-tight" style={{ color: verdictColor }}>
                       {verdict === "Info" ? "Informative" : (verdict ?? "—")}
                     </div>
-                    <div className="text-[11px] mt-0.5 opacity-80" style={{ color: verdictColor }}>
+                    <div className="text-caption mt-0.5 opacity-80" style={{ color: verdictColor }}>
                       {verdictNote}
                     </div>
                   </div>
                 </div>
                 {showBar && (
-                  <div className="px-[15px] pt-3 pb-3.5 border-t border-border-soft">
-                    <div className="relative h-2 rounded-full bg-[#EEF2F5] overflow-hidden">
+                  <div className="px-[15px] pt-3 pb-3.5 border-t border-line-soft">
+                    <div className="relative h-2 rounded-full bg-sunken overflow-hidden">
                       <div
                         className="absolute left-0 top-0 bottom-0 rounded-full"
                         style={{ width: `${barPct}%`, background: verdictColor }}
                       />
                     </div>
-                    <div className="flex justify-between mt-1.5 text-[11px] text-faint font-mono-data">
+                    <div className="flex justify-between mt-1.5 text-caption text-fg-muted font-mono-data">
                       <span>0</span>
                       <span>limit {test.spec}</span>
                     </div>
@@ -162,10 +162,10 @@ export default function SampleDetailClient({
                 )}
               </>
             ) : (
-              <div className="px-[15px] pb-3.5 flex flex-col gap-2.5 border-t border-border-soft pt-3">
-                <div className="flex justify-between text-xs text-muted">
+              <div className="px-[15px] pb-3.5 flex flex-col gap-2.5 border-t border-line-soft pt-3">
+                <div className="flex justify-between text-label text-fg-muted">
                   <span>Spec limit</span>
-                  <span className="font-semibold text-[#444] font-mono-data">{test.spec}</span>
+                  <span className="font-semibold text-fg-secondary font-mono-data">{test.spec}</span>
                 </div>
                 <LinkButton href={`/samples/${sample.id}/tests/${test.id}`} size="sm">
                   Enter result
@@ -174,16 +174,16 @@ export default function SampleDetailClient({
             )}
 
             {(test.status === "pending" || test.worksheet) && (
-              <div className={`${test.worksheet ? "flex" : "hidden md:flex"} px-[15px] py-2.5 border-t border-border-soft`}>
-                <Link href={`/samples/${sample.id}/tests/${test.id}/worksheet`} className="text-xs font-semibold text-primary">
+              <div className={`${test.worksheet ? "flex" : "hidden md:flex"} px-[15px] py-2.5 border-t border-line-soft`}>
+                <Link href={`/samples/${sample.id}/tests/${test.id}/worksheet`} className="text-label font-semibold text-link">
                   {test.worksheet ? "Open worksheet" : "Create worksheet"}
                 </Link>
               </div>
             )}
 
             {test.attachments.length > 0 && (
-              <div className="px-[15px] py-3 border-t border-border-soft flex flex-col gap-1.5">
-                <div className="text-[11px] text-faint tracking-wide uppercase font-semibold">
+              <div className="px-[15px] py-3 border-t border-line-soft flex flex-col gap-1.5">
+                <div className="text-caption text-fg-muted tracking-wide uppercase font-semibold">
                   Attachments ({test.attachments.length})
                 </div>
                 <AttachmentGallery attachments={test.attachments} canDownloadDocs={canDownloadDocs} />
@@ -194,15 +194,15 @@ export default function SampleDetailClient({
       })}
 
       {sample.project && (
-        <Link href={`/projects/${sample.project.id}`} className="bg-white border border-border rounded-[18px] md:rounded-2xl shadow-card p-4 text-sm text-muted">
-          Project: <span className="font-semibold text-primary">{sample.project.name}</span>
+        <Link href={`/projects/${sample.project.id}`} className="bg-card border border-line rounded-card md:rounded-card shadow-raise p-4 text-body text-fg-muted">
+          Project: <span className="font-semibold text-link">{sample.project.name}</span>
         </Link>
       )}
 
       {sample.conclusion && (
-        <div className="bg-white border border-border rounded-[18px] md:rounded-2xl shadow-card p-4">
-          <div className="text-[11px] text-faint tracking-wide uppercase font-semibold">Conclusion</div>
-          <p className="text-sm text-text mt-1 whitespace-pre-wrap">{sample.conclusion}</p>
+        <div className="bg-card border border-line rounded-card md:rounded-card shadow-raise p-4">
+          <div className="text-caption text-fg-muted tracking-wide uppercase font-semibold">Conclusion</div>
+          <p className="text-body text-fg mt-1 whitespace-pre-wrap">{sample.conclusion}</p>
         </div>
       )}
 
@@ -230,10 +230,10 @@ export default function SampleDetailClient({
       )}
 
       {openDeviation && (
-        <div className="flex flex-col gap-1.5 bg-danger-bg border border-danger/30 rounded-[18px] md:rounded-2xl p-4">
-          <div className="text-[13px] font-semibold text-danger">Open Deviation</div>
-          <div className="text-xs text-danger">{openDeviation.description}</div>
-          <Link href="/deviations" className="text-xs font-semibold text-danger underline mt-1">
+        <div className="flex flex-col gap-1.5 bg-bad-bg border border-bad-solid/30 rounded-card md:rounded-card p-4">
+          <div className="text-body font-semibold text-bad-fg">Open Deviation</div>
+          <div className="text-label text-bad-fg">{openDeviation.description}</div>
+          <Link href="/deviations" className="text-label font-semibold text-bad-fg underline mt-1">
             Manage in Deviations →
           </Link>
         </div>
@@ -252,9 +252,9 @@ export default function SampleDetailClient({
             <Link
               key={r.id}
               href={`/samples/${r.id}`}
-              className="flex items-center justify-between bg-white border border-border rounded-[18px] md:rounded-2xl shadow-card p-3.5"
+              className="flex items-center justify-between bg-card border border-line rounded-card md:rounded-card shadow-raise p-3.5"
             >
-              <span className="text-[13px] font-semibold text-text font-mono-data">{r.id}</span>
+              <span className="text-body font-semibold text-fg font-mono-data">{r.id}</span>
               <StatusBadge status={r.status} />
             </Link>
           ))}
@@ -277,7 +277,7 @@ export default function SampleDetailClient({
         </LinkButton>
       )}
 
-      <div className="bg-white border border-border rounded-[18px] md:rounded-2xl shadow-card overflow-hidden">
+      <div className="bg-card border border-line rounded-card md:rounded-card shadow-raise overflow-hidden">
         <InfoRow label="Sample type" value={sample.type} />
         <InfoRow label="Source" value={sample.source} />
         <InfoRow label="Requestor" value={sample.requestorName || "Not set"} />
@@ -293,7 +293,7 @@ export default function SampleDetailClient({
         <InfoRow label="Storage location" value={sample.storageLocation || "Not set"} last />
       </div>
 
-      <div className="bg-white border border-border rounded-[18px] md:rounded-2xl shadow-card p-[15px] flex flex-col gap-3">
+      <div className="bg-card border border-line rounded-card md:rounded-card shadow-raise p-[15px] flex flex-col gap-3">
         <SectionLabel>Storage & handling</SectionLabel>
         <StorageLocationForm sampleId={sample.id} currentLocation={sample.storageLocation} />
         <div className="flex gap-2.5">
@@ -308,7 +308,7 @@ export default function SampleDetailClient({
             </form>
           )}
         </div>
-        {sample.disposedAt && <div className="text-xs text-muted">Disposed {formatDateTime(sample.disposedAt)}</div>}
+        {sample.disposedAt && <div className="text-label text-fg-muted">Disposed {formatDateTime(sample.disposedAt)}</div>}
       </div>
 
       <NfcTagPanel entityType="SAMPLE" entityId={sample.id} activeTag={activeNfcTag} />
@@ -325,7 +325,7 @@ export default function SampleDetailClient({
   );
 
   const custodyContent = (
-    <div className="bg-white border border-border rounded-[18px] md:rounded-2xl shadow-card px-4 pt-4 pb-1">
+    <div className="bg-card border border-line rounded-card md:rounded-card shadow-raise px-4 pt-4 pb-1">
       {sample.custodyEvents.map((step, i) => {
         const isLast = i === sample.custodyEvents.length - 1;
         return (
@@ -333,14 +333,14 @@ export default function SampleDetailClient({
             <div className="flex flex-col items-center w-3 shrink-0">
               <div
                 className="w-3 h-3 rounded-full shrink-0 mt-0.5 box-content"
-                style={{ background: isLast ? lastDotColor : "#2B8DB8", border: "2.5px solid #E8F4FA" }}
+                style={{ background: isLast ? lastDotColor : "var(--color-brand-500)", border: "2.5px solid var(--color-brand-100)" }}
               />
-              {!isLast && <div className="w-[2px] flex-1 bg-border-soft" />}
+              {!isLast && <div className="w-[2px] flex-1 bg-line-soft" />}
             </div>
             <div className="pb-5 flex-1 min-w-0">
-              <div className="text-sm font-semibold text-text leading-snug">{step.label}</div>
-              <div className="text-xs text-muted mt-0.5">{formatDateTime(step.time)}</div>
-              {step.detail && <div className="text-xs text-faint mt-0.5">{step.detail}</div>}
+              <div className="text-body font-semibold text-fg leading-snug">{step.label}</div>
+              <div className="text-label text-fg-muted mt-0.5">{formatDateTime(step.time)}</div>
+              {step.detail && <div className="text-label text-fg-muted mt-0.5">{step.detail}</div>}
             </div>
           </div>
         );
@@ -349,42 +349,42 @@ export default function SampleDetailClient({
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
+    <div className="min-h-screen flex flex-col bg-page md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
 
       {/* Mobile header (unchanged) */}
-      <div className="md:hidden sticky top-0 bg-white border-b border-border-soft z-10">
+      <div className="md:hidden sticky top-0 bg-card border-b border-line-soft z-10">
         <div className="flex items-center gap-2.5 px-3.5 pt-6 pb-2.5">
           <Link
             href="/samples"
-            className="w-10 h-10 rounded-full bg-page-bg flex items-center justify-center shrink-0"
+            className="w-10 h-10 rounded-full bg-page flex items-center justify-center shrink-0"
             aria-label="Back"
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1A5F7A" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-700)" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 18l-6-6 6-6" />
             </svg>
           </Link>
           <div className="flex-1 min-w-0">
-            <div className="text-base font-bold text-text font-mono-data tracking-tight">{sample.id}</div>
-            <div className="text-xs text-muted mt-px truncate">{sample.name || sample.type}</div>
+            <div className="text-heading font-bold text-fg font-mono-data tracking-tight">{sample.id}</div>
+            <div className="text-label text-fg-muted mt-px truncate">{sample.name || sample.type}</div>
           </div>
           <span
-            className="text-[11px] font-semibold px-2.5 py-1.5 rounded-full whitespace-nowrap shrink-0"
+            className="text-caption font-semibold px-2.5 py-1.5 rounded-full whitespace-nowrap shrink-0"
             style={{ background: statusStyle.bg, color: statusStyle.color }}
           >
             {sample.status}
           </span>
         </div>
-        <div className="flex gap-[3px] mx-3.5 mb-3 p-[3px] bg-[#EFF5F8] rounded-[13px]">
+        <div className="flex gap-[3px] mx-3.5 mb-3 p-[3px] bg-sunken rounded-control">
           {TABS.map((t) => {
             const active = tab === t;
             return (
               <button
                 key={t}
                 onClick={() => setTab(t)}
-                className="flex-1 text-center text-[13px] font-semibold py-2.5 px-1 rounded-[10px] cursor-pointer transition-colors"
+                className="flex-1 text-center text-body font-semibold py-2.5 px-1 rounded-control cursor-pointer transition-colors"
                 style={{
-                  color: active ? "#1A5F7A" : "#7A8B94",
-                  background: active ? "#FFFFFF" : "transparent",
+                  color: active ? "var(--color-brand-700)" : "var(--color-fg-muted)",
+                  background: active ? "var(--color-card)" : "transparent",
                   boxShadow: active ? "0 1px 2px rgba(16,42,58,0.08)" : "none",
                 }}
               >
@@ -396,14 +396,14 @@ export default function SampleDetailClient({
         {(isOverdue || sample.retestOf) && (
           <div className="flex items-center gap-2 flex-wrap px-3.5 pb-3">
             {isOverdue && (
-              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-danger-bg text-danger">
+              <span className="text-caption font-semibold px-2.5 py-1 rounded-full bg-bad-bg text-bad-fg">
                 Overdue — due {formatDateTime(dueAt)}
               </span>
             )}
             {sample.retestOf && (
               <Link
                 href={`/samples/${sample.retestOf.id}`}
-                className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-chip-bg text-primary"
+                className="text-caption font-semibold px-2.5 py-1 rounded-full bg-sunken text-link"
               >
                 Retest of {sample.retestOf.id}
               </Link>
@@ -417,28 +417,28 @@ export default function SampleDetailClient({
         <div className="flex items-start justify-between gap-6 md:pr-10">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-[20px] font-bold text-text font-mono-data tracking-tight">{sample.id}</h1>
+              <h1 className="text-title font-bold text-fg font-mono-data tracking-tight">{sample.id}</h1>
               <span
-                className="text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap"
+                className="text-caption font-semibold px-2.5 py-1 rounded-full whitespace-nowrap"
                 style={{ background: statusStyle.bg, color: statusStyle.color }}
               >
                 {sample.status}
               </span>
               {isOverdue && (
-                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-danger-bg text-danger whitespace-nowrap">
+                <span className="text-caption font-semibold px-2.5 py-1 rounded-full bg-bad-bg text-bad-fg whitespace-nowrap">
                   Overdue — due {formatDateTime(dueAt)}
                 </span>
               )}
               {sample.retestOf && (
                 <Link
                   href={`/samples/${sample.retestOf.id}`}
-                  className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-chip-bg text-primary whitespace-nowrap"
+                  className="text-caption font-semibold px-2.5 py-1 rounded-full bg-sunken text-link whitespace-nowrap"
                 >
                   Retest of {sample.retestOf.id}
                 </Link>
               )}
             </div>
-            <div className="text-[13px] text-muted mt-1">{sample.name || sample.type}</div>
+            <div className="text-body text-fg-muted mt-1">{sample.name || sample.type}</div>
           </div>
         </div>
       </div>
@@ -496,14 +496,14 @@ function TrackingLinkCard({
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="bg-white border border-border rounded-[18px] md:rounded-2xl shadow-card p-[15px] flex flex-col gap-3">
+    <div className="bg-card border border-line rounded-card md:rounded-card shadow-raise p-[15px] flex flex-col gap-3">
       <SectionLabel>Requestor tracking</SectionLabel>
-      <p className="text-xs text-muted -mt-1">
+      <p className="text-label text-fg-muted -mt-1">
         Share the Sample ID and this Access Code with the requestor so they can check status externally, without a login.
       </p>
-      <div className="flex items-center justify-between gap-2 bg-page-bg border border-border-soft rounded-[13px] px-3.5 py-3">
-        <span className="text-sm font-bold text-text font-mono-data tracking-wide">{accessCodeFormatted}</span>
-        <span className="text-[11px] text-faint">Access Code</span>
+      <div className="flex items-center justify-between gap-2 bg-page border border-line-soft rounded-control px-3.5 py-3">
+        <span className="text-body font-bold text-fg font-mono-data tracking-wide">{accessCodeFormatted}</span>
+        <span className="text-caption text-fg-muted">Access Code</span>
       </div>
       <div className="flex items-center gap-4">
         <button
@@ -514,7 +514,7 @@ function TrackingLinkCard({
               setTimeout(() => setCopied(false), 2000);
             });
           }}
-          className="text-[13px] font-semibold text-primary cursor-pointer text-left"
+          className="text-body font-semibold text-link cursor-pointer text-left"
         >
           {copied ? "Link copied ✓" : "Copy tracking link"}
         </button>
@@ -522,7 +522,7 @@ function TrackingLinkCard({
           href={whatsappShareHref(sampleId, sampleName, trackingUrl, accessCodeFormatted)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#25D366]"
+          className="inline-flex items-center gap-1.5 text-body font-semibold text-[#25D366]"
         >
           <WhatsAppIcon />
           Share via WhatsApp
@@ -534,9 +534,9 @@ function TrackingLinkCard({
 
 function InfoRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
   return (
-    <div className={`flex items-baseline justify-between gap-3.5 px-[15px] py-3 ${last ? "" : "border-b border-border-soft"}`}>
-      <span className="text-[13px] text-muted shrink-0">{label}</span>
-      <span className="text-[13px] font-semibold text-text text-right leading-snug">{value}</span>
+    <div className={`flex items-baseline justify-between gap-3.5 px-[15px] py-3 ${last ? "" : "border-b border-line-soft"}`}>
+      <span className="text-body text-fg-muted shrink-0">{label}</span>
+      <span className="text-body font-semibold text-fg text-right leading-snug">{value}</span>
     </div>
   );
 }

@@ -37,7 +37,7 @@ import { GlobalSearchDesktop } from "@/components/GlobalSearch";
 import NotificationsBell from "@/components/NotificationsBell";
 
 // Signed-in screens. Public pages and print layouts get no sidebar.
-const APP_PATHS = /^\/(dashboard|samples|scan|calendar|projects|sds|requests|inventory|analytics|deviations|admin|notifications|profile|help)(\/|$)/;
+const APP_PATHS = /^\/(dashboard|samples|scan|calendar|projects|sds|requests|inventory|analytics|deviations|admin|notifications|profile|help|design)(\/|$)/;
 const PRINT_PATHS = /\/(label|label-batch|certificate)$/;
 
 const EXPANDED_W = "16rem";
@@ -177,9 +177,9 @@ function AccountMenuAction({
     <Link
       href={href}
       onClick={onNavigate}
-      className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-medium text-text hover:bg-chip-bg transition-colors"
+      className="flex items-center gap-2.5 px-4 py-2.5 text-body font-medium text-fg hover:bg-sunken transition-colors"
     >
-      <Icon size={16} className="shrink-0 text-muted" />
+      <Icon size={16} className="shrink-0 text-fg-muted" />
       {label}
     </Link>
   );
@@ -213,10 +213,10 @@ function SidebarFolder({
         onClick={onExpand}
         title={folder.label}
         aria-label={folder.label}
-        className="relative flex items-center justify-center w-full px-2.5 py-2.5 rounded-xl text-[13px] font-semibold transition-colors text-muted hover:bg-chip-bg hover:text-text cursor-pointer"
+        className="relative flex items-center justify-center w-full px-2.5 py-2.5 rounded-control text-body font-semibold transition-colors text-fg-muted hover:bg-sunken hover:text-fg cursor-pointer"
       >
         <Icon size={18} strokeWidth={2} className="shrink-0" />
-        {childActive && <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-danger shrink-0" />}
+        {childActive && <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-bad-solid shrink-0" />}
       </button>
     );
   }
@@ -227,8 +227,8 @@ function SidebarFolder({
         type="button"
         onClick={() => setChosen(!expanded)}
         aria-expanded={expanded}
-        className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-semibold transition-colors cursor-pointer w-full text-left ${
-          childActive ? "text-primary-dark" : "text-muted hover:bg-chip-bg hover:text-text"
+        className={`flex items-center gap-2.5 px-2.5 py-2 rounded-control text-body font-semibold transition-colors cursor-pointer w-full text-left ${
+          childActive ? "text-link" : "text-fg-muted hover:bg-sunken hover:text-fg"
         }`}
       >
         <Icon size={18} strokeWidth={2} className="shrink-0" />
@@ -236,19 +236,19 @@ function SidebarFolder({
         <ChevronDown
           size={15}
           strokeWidth={2}
-          className={`text-faint transition-transform duration-150 shrink-0 ${expanded ? "rotate-180" : ""}`}
+          className={`text-fg-muted transition-transform duration-150 shrink-0 ${expanded ? "rotate-180" : ""}`}
         />
       </button>
       {expanded && (
-        <div className="flex flex-col gap-0.5 ml-[13px] pl-[18px] border-l border-border-soft mt-0.5">
+        <div className="flex flex-col gap-0.5 ml-[13px] pl-[18px] border-l border-line-soft mt-0.5">
           {folder.children.map((child) => {
             const active = child.href === activeHref;
             return (
               <Link
                 key={child.href}
                 href={child.href}
-                className={`relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-colors ${
-                  active ? "bg-primary-soft text-primary-dark font-semibold" : "text-muted hover:bg-chip-bg hover:text-text"
+                className={`relative flex items-center gap-2.5 px-2.5 py-2 rounded-control text-body font-medium transition-colors ${
+                  active ? "bg-brand-100 text-link font-semibold" : "text-fg-muted hover:bg-sunken hover:text-fg"
                 }`}
               >
                 <span className="flex-1 truncate">{child.label}</span>
@@ -324,9 +324,9 @@ export default function Sidebar({
     <NotificationsBell unreadCount={unreadCount} />
     <aside
       style={{ width: collapsed ? COLLAPSED_W : EXPANDED_W }}
-      className="no-print hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 bg-white border-r border-border z-20 transition-[width] duration-200"
+      className="no-print hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 bg-card border-r border-line z-20 transition-[width] duration-200"
     >
-      <div className="flex items-center h-16 shrink-0 border-b border-border px-3.5 gap-1.5">
+      <div className="flex items-center h-16 shrink-0 border-b border-line px-3.5 gap-1.5">
         {!collapsed && (
           <Link href="/dashboard" className="flex-1 min-w-0 flex items-center px-1.5">
             <Image src="/zekindo-logo.png" alt="Zekindo" width={92} height={30} style={{ height: 26, width: "auto" }} />
@@ -336,7 +336,7 @@ export default function Sidebar({
           type="button"
           onClick={() => setCollapsed((v) => !v)}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className={`w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:bg-chip-bg hover:text-text transition-colors shrink-0 cursor-pointer ${
+          className={`w-9 h-9 rounded-control flex items-center justify-center text-fg-muted hover:bg-sunken hover:text-fg transition-colors shrink-0 cursor-pointer ${
             collapsed ? "mx-auto" : ""
           }`}
         >
@@ -354,7 +354,7 @@ export default function Sidebar({
         {groups.map((group) => (
           <div key={group.label}>
             {!collapsed && group.label && (
-              <div className="px-2.5 mb-1.5 text-[11px] font-semibold text-faint uppercase tracking-wider whitespace-nowrap">
+              <div className="px-2.5 mb-1.5 text-caption font-semibold text-fg-muted uppercase tracking-wider whitespace-nowrap">
                 {group.label}
               </div>
             )}
@@ -370,15 +370,15 @@ export default function Sidebar({
                     key={item.href}
                     href={item.href}
                     title={collapsed ? item.label : undefined}
-                    className={`relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-semibold transition-colors ${
+                    className={`relative flex items-center gap-2.5 px-2.5 py-2 rounded-control text-body font-semibold transition-colors ${
                       collapsed ? "justify-center" : ""
-                    } ${active ? "bg-primary-soft text-primary-dark" : "text-muted hover:bg-chip-bg hover:text-text"}`}
+                    } ${active ? "bg-brand-100 text-link" : "text-fg-muted hover:bg-sunken hover:text-fg"}`}
                   >
                     <Icon size={18} strokeWidth={2} className="shrink-0" />
                     {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
                     {item.badge && (
                       <span
-                        className={`w-1.5 h-1.5 rounded-full bg-danger shrink-0 ${collapsed ? "absolute top-2 right-2" : ""}`}
+                        className={`w-1.5 h-1.5 rounded-full bg-bad-solid shrink-0 ${collapsed ? "absolute top-2 right-2" : ""}`}
                       />
                     )}
                   </Link>
@@ -389,21 +389,21 @@ export default function Sidebar({
         ))}
       </nav>
 
-      <div className="relative border-t border-border p-3 shrink-0" ref={menuRef}>
+      <div className="relative border-t border-line p-3 shrink-0" ref={menuRef}>
         {menuOpen && (
           <div
-            className={`menu-pop absolute bg-white border border-border rounded-[16px] shadow-[0_8px_28px_rgba(16,42,58,0.14)] py-1.5 overflow-hidden ${
+            className={`menu-pop absolute bg-card border border-line rounded-card shadow-[0_8px_28px_rgba(16,42,58,0.14)] py-1.5 overflow-hidden ${
               collapsed ? "left-[calc(100%+8px)] bottom-3 w-56" : "left-3 right-3 bottom-[64px]"
             }`}
           >
             <AccountMenuAction href="/profile/notifications" label="Notification Settings" icon={Mail} onNavigate={close} />
             <AccountMenuAction href="/profile/change-password" label="Reset Password" icon={KeyRound} onNavigate={close} />
             <AccountMenuAction href="/help" label="Help & Support" icon={CircleHelp} onNavigate={close} />
-            <div className="my-1.5 border-t border-border-soft" />
+            <div className="my-1.5 border-t border-line-soft" />
             <form action={signOutAction}>
               <button
                 type="submit"
-                className="w-full flex items-center gap-2.5 text-left px-4 py-2.5 text-[13px] font-semibold text-danger cursor-pointer"
+                className="w-full flex items-center gap-2.5 text-left px-4 py-2.5 text-body font-semibold text-bad-fg cursor-pointer"
               >
                 <LogOut size={16} className="shrink-0" />
                 Sign Out
@@ -415,20 +415,20 @@ export default function Sidebar({
         <button
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
-          className={`w-full flex items-center gap-2.5 px-2 py-2 rounded-xl transition-colors cursor-pointer ${
+          className={`w-full flex items-center gap-2.5 px-2 py-2 rounded-control transition-colors cursor-pointer ${
             collapsed ? "justify-center" : ""
-          } ${menuOpen ? "bg-primary-soft" : "hover:bg-chip-bg"}`}
+          } ${menuOpen ? "bg-brand-100" : "hover:bg-sunken"}`}
           aria-label="Account menu"
           aria-haspopup="menu"
           aria-expanded={menuOpen}
         >
-          <span className="w-8 h-8 rounded-full bg-primary-soft flex items-center justify-center text-[12px] font-bold text-primary-dark shrink-0">
+          <span className="w-8 h-8 rounded-full bg-brand-100 flex items-center justify-center text-label font-bold text-link shrink-0">
             {initialsFrom(userName)}
           </span>
           {!collapsed && (
             <>
-              <span className="flex-1 min-w-0 text-left text-[13px] font-semibold text-text truncate">{userName}</span>
-              <ChevronDown size={15} className={`text-muted transition-transform shrink-0 ${menuOpen ? "rotate-180" : ""}`} />
+              <span className="flex-1 min-w-0 text-left text-body font-semibold text-fg truncate">{userName}</span>
+              <ChevronDown size={15} className={`text-fg-muted transition-transform shrink-0 ${menuOpen ? "rotate-180" : ""}`} />
             </>
           )}
         </button>

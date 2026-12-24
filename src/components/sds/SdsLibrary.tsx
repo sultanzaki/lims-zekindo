@@ -52,12 +52,12 @@ export default function SdsLibrary({ products }: { products: ProductRow[] }) {
           <option value="stale">Older than three years</option>
         </select>
       </div>
-      <p className="text-xs text-muted px-1">{found.length} of {products.length} products</p>
+      <p className="text-label text-fg-muted px-1">{found.length} of {products.length} products</p>
       {/* Desktop: a table, one product per line */}
-      <div className="hidden md:block bg-white border border-border rounded-2xl shadow-card overflow-x-auto">
-        <table className="w-full text-left text-[13px]">
+      <div className="hidden md:block bg-card border border-line rounded-card shadow-raise overflow-x-auto">
+        <table className="w-full text-left text-body">
           <thead>
-            <tr className="text-[10px] uppercase tracking-wider text-faint">
+            <tr className="text-caption uppercase tracking-wider text-fg-muted">
               <th className="px-5 py-3 font-semibold">Product</th>
               <th className="px-3 py-3 font-semibold">Series</th>
               <th className="px-3 py-3 font-semibold">Hazards</th>
@@ -68,16 +68,16 @@ export default function SdsLibrary({ products }: { products: ProductRow[] }) {
           </thead>
           <tbody>
             {found.slice(0, shown).map((p) => (
-              <tr key={p.product} className="border-t border-border-soft hover:bg-page-bg">
+              <tr key={p.product} className="border-t border-line-soft hover:bg-page">
                 <td className="px-5 py-2.5 font-semibold">
-                  <Link href={`/sds/product?name=${encodeURIComponent(p.product)}`} className="text-text hover:text-primary">{p.product}</Link>
+                  <Link href={`/sds/product?name=${encodeURIComponent(p.product)}`} className="text-fg hover:text-link">{p.product}</Link>
                 </td>
-                <td className="px-3 py-2.5 text-muted whitespace-nowrap">{p.series ?? "—"}</td>
+                <td className="px-3 py-2.5 text-fg-muted whitespace-nowrap">{p.series ?? "—"}</td>
                 <td className="px-3 py-1"><Pictograms codes={p.pictograms} /></td>
                 <td className="px-3 py-2.5"><SignalWord word={p.signalWord} /></td>
                 <td className="px-3 py-2.5 tabular-nums">{p.documents}</td>
-                <td className="px-3 py-2.5 text-xs text-warning-dark">
-                  {[p.missing.length > 0 && `${p.missing.length} missing`, p.undated > 0 && "no date", p.stale > 0 && "over 3 years"].filter(Boolean).join(" · ") || <span className="text-success-dark">Complete</span>}
+                <td className="px-3 py-2.5 text-label text-warn-fg">
+                  {[p.missing.length > 0 && `${p.missing.length} missing`, p.undated > 0 && "no date", p.stale > 0 && "over 3 years"].filter(Boolean).join(" · ") || <span className="text-ok-fg">Complete</span>}
                 </td>
               </tr>
             ))}
@@ -85,10 +85,10 @@ export default function SdsLibrary({ products }: { products: ProductRow[] }) {
         </table>
       </div>
       {found.slice(0, shown).map((p) => (
-        <Link key={p.product} href={`/sds/product?name=${encodeURIComponent(p.product)}`} className="md:hidden bg-white border border-border rounded-2xl shadow-card p-4 flex items-center justify-between gap-3">
+        <Link key={p.product} href={`/sds/product?name=${encodeURIComponent(p.product)}`} className="md:hidden bg-card border border-line rounded-card shadow-raise p-4 flex items-center justify-between gap-3">
           <div className="min-w-0 flex flex-col gap-1">
-            <div className="text-sm font-semibold text-text break-words">{p.product}</div>
-            <div className="text-[11px] text-muted">
+            <div className="text-body font-semibold text-fg break-words">{p.product}</div>
+            <div className="text-caption text-fg-muted">
               {[p.series, `${p.documents} document${p.documents === 1 ? "" : "s"}`, p.missing.length > 0 && `${p.missing.length} missing`, p.undated > 0 && "no revision date", p.stale > 0 && "over three years old"].filter(Boolean).join(" · ")}
             </div>
             <Pictograms codes={p.pictograms} />
@@ -97,7 +97,7 @@ export default function SdsLibrary({ products }: { products: ProductRow[] }) {
         </Link>
       ))}
       {found.length > shown && (
-        <button type="button" onClick={() => setShown((n) => n + PAGE)} className="text-xs font-semibold text-primary py-2 cursor-pointer">Show more</button>
+        <button type="button" onClick={() => setShown((n) => n + PAGE)} className="text-label font-semibold text-link py-2 cursor-pointer">Show more</button>
       )}
     </div>
   );

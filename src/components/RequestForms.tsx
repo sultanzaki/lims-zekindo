@@ -12,7 +12,7 @@ export function NewRequestForm({ renderedAt }: { renderedAt: number }) {
 
   return (
     // React resets a form after its action; cancelling the reset keeps what was typed when the server returns an error.
-    <form action={formAction} onReset={(e) => e.preventDefault()} className="flex flex-col gap-4 bg-white border border-border rounded-[18px] shadow-card p-5">
+    <form action={formAction} onReset={(e) => e.preventDefault()} className="flex flex-col gap-4 bg-card border border-line rounded-card shadow-raise p-5">
       <input type="hidden" name="t" value={renderedAt} />
       <div aria-hidden="true" className="absolute -left-[9999px]">
         <input name="company_site" tabIndex={-1} autoComplete="off" />
@@ -48,7 +48,7 @@ export function NewRequestForm({ renderedAt }: { renderedAt: number }) {
         </select>
       </Field>
 
-      {state.error && <div className="text-xs font-medium text-danger">{state.error}</div>}
+      {state.error && <div className="text-label font-medium text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending}>{pending ? "Sending…" : "Send Request"}</Button>
     </form>
   );
@@ -62,7 +62,7 @@ export function ReplyRequestForm({ token }: { token: string }) {
       <Field label="Your answer" htmlFor="reply">
         <textarea id="reply" name="reply" required rows={4} maxLength={2000} className={inputClass} />
       </Field>
-      {state.error && <div className="text-xs font-medium text-danger">{state.error}</div>}
+      {state.error && <div className="text-label font-medium text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending}>{pending ? "Sending…" : "Send Answer"}</Button>
     </form>
   );
@@ -81,7 +81,7 @@ export function TriageForm({ requestId }: { requestId: string }) {
         placeholder="Message to the requestor (needed to ask for information or decline)"
         className={inputClassSm}
       />
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
       <div className="flex gap-2">
         <Button name="decision" value="info" variant="secondary" size="sm" disabled={pending}>Ask for info</Button>
         <Button name="decision" value="reject" variant="outlineDanger" size="sm" disabled={pending}>Decline</Button>

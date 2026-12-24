@@ -37,22 +37,22 @@ export default function NotificationsBell({ unreadCount }: { unreadCount: number
         type="button"
         onClick={openModal}
         aria-label="Alerts"
-        className="hidden md:flex fixed top-4 right-6 z-30 w-10 h-10 rounded-full bg-white border border-border items-center justify-center text-muted hover:bg-chip-bg hover:text-text shadow-card-sm transition-colors cursor-pointer"
+        className="hidden md:flex fixed top-4 right-6 z-30 w-10 h-10 rounded-full bg-card border border-line items-center justify-center text-fg-muted hover:bg-sunken hover:text-fg shadow-raise transition-colors cursor-pointer"
       >
         <Bell size={18} strokeWidth={2} />
         {hasUnread && (
-          <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-danger border-2 border-white" />
+          <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-bad-solid border-2 border-white" />
         )}
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Alerts" maxWidth="480px">
         <div className="flex items-center justify-end -mt-1">
-          <button type="button" onClick={markAllRead} className="text-[13px] font-semibold text-primary cursor-pointer">
+          <button type="button" onClick={markAllRead} className="text-body font-semibold text-link cursor-pointer">
             Mark all read
           </button>
         </div>
         <div className="flex flex-col gap-2 overflow-y-auto">
-          {loading && <div className="py-6 text-center text-xs text-muted">Loading…</div>}
+          {loading && <div className="py-6 text-center text-label text-fg-muted">Loading…</div>}
           {!loading &&
             notifications?.map((n) => {
               const accent = notifAccent(n.title);
@@ -61,26 +61,26 @@ export default function NotificationsBell({ unreadCount }: { unreadCount: number
                   key={n.id}
                   href={n.sampleId ? `/samples/${n.sampleId}` : "/notifications"}
                   onClick={() => setOpen(false)}
-                  className="flex gap-3 items-start rounded-2xl shadow-card-sm p-3.5 border"
+                  className="flex gap-3 items-start rounded-card shadow-raise p-3.5 border"
                   style={{
-                    background: n.unread ? "#FFFFFF" : "#FAFCFD",
-                    borderColor: n.unread ? "#D6E4EC" : "#EEF2F5",
+                    background: n.unread ? "var(--color-card)" : "var(--color-page)",
+                    borderColor: n.unread ? "var(--color-line)" : "var(--color-sunken)",
                   }}
                 >
                   <div
-                    className="w-[30px] h-[30px] rounded-[9px] flex items-center justify-center shrink-0 mt-px"
+                    className="w-[30px] h-[30px] rounded-control flex items-center justify-center shrink-0 mt-px"
                     style={{ background: accent.bg }}
                   >
                     <div className="w-[9px] h-[9px] rounded-full" style={{ background: accent.color }} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline justify-between gap-2.5">
-                      <span className="text-sm font-semibold text-text leading-tight">{n.title}</span>
-                      <span className="text-[11px] text-faint whitespace-nowrap shrink-0">{relativeTime(n.createdAt)}</span>
+                      <span className="text-body font-semibold text-fg leading-tight">{n.title}</span>
+                      <span className="text-caption text-fg-muted whitespace-nowrap shrink-0">{relativeTime(n.createdAt)}</span>
                     </div>
-                    <div className="text-[13px] text-[#5B6B74] mt-1 leading-snug">{n.body}</div>
+                    <div className="text-body text-fg-secondary mt-1 leading-snug">{n.body}</div>
                     {n.sampleId && (
-                      <div className="text-xs font-semibold text-primary mt-1.5 font-mono-data">{n.sampleId} →</div>
+                      <div className="text-label font-semibold text-link mt-1.5 font-mono-data">{n.sampleId} →</div>
                     )}
                   </div>
                 </Link>

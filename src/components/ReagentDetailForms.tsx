@@ -37,13 +37,13 @@ export function ReagentTransactionForm({ id, quantity, unit }: { id: string; qua
         formAction(formData);
         formRef.current?.reset();
       }}
-      className="flex flex-col gap-2.5 bg-white border border-border rounded-[18px] shadow-card p-4"
+      className="flex flex-col gap-2.5 bg-card border border-line rounded-card shadow-raise p-4"
     >
-      <div className="text-[13px] font-semibold text-text">Record Stock Movement</div>
+      <div className="text-body font-semibold text-fg">Record Stock Movement</div>
       <input type="hidden" name="id" value={id} />
       <div className="grid grid-cols-2 gap-2.5">
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] text-muted">Type</label>
+          <label className="text-caption text-fg-muted">Type</label>
           <select name="type" value={type} onChange={(e) => setType(e.target.value as typeof type)} className={inputClassSm}>
             {TX_TYPES.map((t) => (
               <option key={t.value} value={t.value}>
@@ -53,7 +53,7 @@ export function ReagentTransactionForm({ id, quantity, unit }: { id: string; qua
           </select>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] text-muted">{type === "ADJUSTED" ? `New count (${unit})` : `Amount (${unit})`}</label>
+          <label className="text-caption text-fg-muted">{type === "ADJUSTED" ? `New count (${unit})` : `Amount (${unit})`}</label>
           <input
             name="amount"
             type="number"
@@ -66,7 +66,7 @@ export function ReagentTransactionForm({ id, quantity, unit }: { id: string; qua
         </div>
       </div>
       <input name="reason" placeholder="Reason / reference (optional)" className={inputClassSm} />
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending} size="sm">
         {pending ? "Saving…" : "Record"}
       </Button>

@@ -29,7 +29,7 @@ export default async function StorageLocationLabelPage({
   const qrDataUrl = await QRCode.toDataURL(`/inventory/warehouse/${location.id}`, { margin: 1, width: 240 });
 
   return (
-    <div className="min-h-screen print:min-h-0 flex flex-col bg-white">
+    <div className="min-h-screen print:min-h-0 flex flex-col bg-card">
       <div className="no-print">
         <BackHeader title="Location Label" backHref={`/inventory/warehouse/${location.id}`} />
       </div>

@@ -23,7 +23,7 @@ export default async function CalendarPage({
   const byDay = Object.fromEntries(byDayMap);
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
+    <div className="min-h-screen flex flex-col bg-page md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <BackHeader title="TAT Calendar" backHref="/dashboard" hideDesktop />
       <CalendarClient
         byDay={byDay}

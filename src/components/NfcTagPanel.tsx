@@ -143,23 +143,23 @@ export default function NfcTagPanel({
   }
 
   return (
-    <div className="bg-white border border-border rounded-[18px] shadow-card p-4 flex flex-col gap-2.5">
+    <div className="bg-card border border-line rounded-card shadow-raise p-4 flex flex-col gap-2.5">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[13px] font-semibold text-text">NFC Tag</div>
+        <div className="text-body font-semibold text-fg">NFC Tag</div>
         {activeTag && (
-          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#E6F4EA] text-success-dark">Registered</span>
+          <span className="text-caption font-semibold px-2.5 py-1 rounded-full bg-ok-bg text-ok-fg">Registered</span>
         )}
       </div>
 
       {activeTag ? (
-        <div className="text-[11px] text-muted">
+        <div className="text-caption text-fg-muted">
           Registered by {activeTag.registeredBy} · {formatDateTime(activeTag.registeredAt)}
         </div>
       ) : (
-        <div className="text-[11px] text-muted">No NFC tag registered yet.</div>
+        <div className="text-caption text-fg-muted">No NFC tag registered yet.</div>
       )}
 
-      {!supported && <div className="text-[11px] text-faint">NFC registration is only available in Chrome on Android.</div>}
+      {!supported && <div className="text-caption text-fg-muted">NFC registration is only available in Chrome on Android.</div>}
 
       {supported && !open && (
         <Button type="button" variant="secondary" size="sm" onClick={startFlow}>
@@ -172,7 +172,7 @@ export default function NfcTagPanel({
           {(phase === "reading" || phase === "writing" || phase === "saving") && (
             <>
               <NfcPulse />
-              <div className="text-xs text-muted text-center">
+              <div className="text-label text-fg-muted text-center">
                 {phase === "reading" && "Hold the tag against the back of your phone…"}
                 {phase === "writing" && "Keep holding — writing tag…"}
                 {phase === "saving" && "Saving…"}
@@ -184,7 +184,7 @@ export default function NfcTagPanel({
           )}
           {phase === "conflict" && (
             <>
-              <div className="text-xs text-danger text-center">
+              <div className="text-label text-bad-fg text-center">
                 This tag is already registered to {message}. Deactivate it there first (Replace Tag on that item), or use a
                 different tag.
               </div>
@@ -195,7 +195,7 @@ export default function NfcTagPanel({
           )}
           {phase === "retryWrite" && (
             <>
-              <div className="text-xs text-danger text-center">{message}</div>
+              <div className="text-label text-bad-fg text-center">{message}</div>
               <div className="flex gap-2 w-full">
                 <Button type="button" variant="secondary" size="sm" onClick={reset}>
                   Cancel
@@ -208,13 +208,13 @@ export default function NfcTagPanel({
           )}
           {phase === "error" && (
             <>
-              <div className="text-xs text-danger text-center">{message}</div>
+              <div className="text-label text-bad-fg text-center">{message}</div>
               <Button type="button" variant="secondary" size="sm" onClick={reset}>
                 Close
               </Button>
             </>
           )}
-          {phase === "success" && <div className="text-xs text-success-dark font-semibold text-center">Tag saved ✓</div>}
+          {phase === "success" && <div className="text-label text-ok-fg font-semibold text-center">Tag saved ✓</div>}
         </div>
       )}
     </div>
@@ -227,7 +227,7 @@ function NfcPulse() {
       <span className="nfc-ring" style={{ animationDelay: "0s" }} />
       <span className="nfc-ring" style={{ animationDelay: "0.5s" }} />
       <span className="nfc-ring" style={{ animationDelay: "1s" }} />
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B8DB8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="relative z-10">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-500)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="relative z-10">
         <rect x="5" y="2" width="14" height="20" rx="2" />
         <path d="M9 18h.01" />
       </svg>

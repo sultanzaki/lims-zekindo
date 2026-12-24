@@ -22,11 +22,11 @@ export default function TrackLookupForm({ showError }: { showError?: boolean }) 
       method="GET"
       action="/track"
       onSubmit={() => setSubmitting(true)}
-      className="flex flex-col gap-4 bg-white rounded-[16px] shadow-card-sm p-6 border border-border"
+      className="flex flex-col gap-4 bg-card rounded-card shadow-raise p-6 border border-line"
     >
       <div>
-        <div className="text-[19px] font-bold text-text mb-1 tracking-tight">Track your sample</div>
-        <div className="text-[13px] text-muted leading-relaxed">
+        <div className="text-title font-bold text-fg mb-1 tracking-tight">Track your sample</div>
+        <div className="text-body text-fg-muted leading-relaxed">
           Enter the Sample ID and Access Code provided by the lab to see its status.
         </div>
       </div>
@@ -63,13 +63,13 @@ export default function TrackLookupForm({ showError }: { showError?: boolean }) 
       </Field>
 
       {showError && (
-        <div className="flex items-start gap-2 bg-danger-bg border border-danger/20 rounded-[12px] px-3.5 py-3 -mt-1">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-danger shrink-0 mt-0.5">
+        <div className="flex items-start gap-2 bg-bad-bg border border-bad-solid/20 rounded-control px-3.5 py-3 -mt-1">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-bad-fg shrink-0 mt-0.5">
             <circle cx="12" cy="12" r="9" />
             <line x1="12" y1="8" x2="12" y2="13" />
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
-          <div className="text-xs font-medium text-danger leading-relaxed">
+          <div className="text-label font-medium text-bad-fg leading-relaxed">
             Sample ID or Access Code is incorrect. Please check and try again.
           </div>
         </div>

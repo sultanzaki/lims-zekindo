@@ -105,15 +105,15 @@ export default function WorksheetEditor({ testId, data, version }: { testId: str
   return (
     <div className="flex flex-col gap-2 flex-1 min-h-0">
       <div className="flex items-center justify-end gap-3">
-        {error && <span className="text-xs text-danger mr-auto">{error}</span>}
-        <span className="text-xs text-muted">{dirty ? "Unsaved changes" : hasSaved ? "Saved" : "Not saved yet"}</span>
+        {error && <span className="text-label text-bad-fg mr-auto">{error}</span>}
+        <span className="text-label text-fg-muted">{dirty ? "Unsaved changes" : hasSaved ? "Saved" : "Not saved yet"}</span>
         <div className="w-40">
           <Button type="button" size="sm" onClick={save} disabled={saving}>
             {saving ? "Saving…" : "Save worksheet"}
           </Button>
         </div>
       </div>
-      <div ref={hostRef} className="flex-1 min-h-0 bg-white border border-border rounded-xl overflow-hidden" />
+      <div ref={hostRef} className="flex-1 min-h-0 bg-card border border-line rounded-control overflow-hidden" />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import WorksheetTable from "@/components/WorksheetTable";
 
 const WorksheetEditor = dynamic(() => import("@/components/WorksheetEditor"), {
   ssr: false,
-  loading: () => <p className="text-sm text-muted">Loading spreadsheet…</p>,
+  loading: () => <p className="text-body text-fg-muted">Loading spreadsheet…</p>,
 });
 
 const DESKTOP = "(min-width: 1024px)";
@@ -34,8 +34,8 @@ export default function WorksheetWorkspace({
 
   return (
     <div className="flex flex-col gap-3">
-      {editable && <p className="text-xs text-muted">Editing the worksheet needs a desktop screen. This is a read-only view.</p>}
-      <div className="bg-white border border-border rounded-xl p-3 overflow-x-auto">
+      {editable && <p className="text-label text-fg-muted">Editing the worksheet needs a desktop screen. This is a read-only view.</p>}
+      <div className="bg-card border border-line rounded-control p-3 overflow-x-auto">
         <WorksheetTable data={data} />
       </div>
     </div>

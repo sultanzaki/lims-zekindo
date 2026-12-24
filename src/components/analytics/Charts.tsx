@@ -15,20 +15,20 @@ import {
   Legend,
 } from "recharts";
 
-const TEAL = "#2B8DB8";
+const TEAL = "var(--color-brand-500)";
 const TEAL_FILL = "rgba(43,141,184,0.12)";
-const GREEN = "#28A745";
-const AMBER = "#F5A623";
-const RED = "#D0021B";
-const GRID = "#EEF2F5";
-const AXIS_TICK = { fontSize: 11, fill: "#93A6B0" };
+const GREEN = "var(--color-ok-solid)";
+const AMBER = "var(--color-warn-accent)";
+const RED = "var(--color-bad-solid)";
+const GRID = "var(--color-sunken)";
+const AXIS_TICK = { fontSize: 11, fill: "var(--color-ink-400)" };
 
 function ChartCard({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white border border-border rounded-[18px] shadow-card p-4 flex flex-col gap-3">
+    <div className="bg-card border border-line rounded-card shadow-raise p-4 flex flex-col gap-3">
       <div>
-        <div className="text-[13px] font-semibold text-text">{title}</div>
-        {subtitle && <div className="text-[11px] text-muted mt-0.5">{subtitle}</div>}
+        <div className="text-body font-semibold text-fg">{title}</div>
+        {subtitle && <div className="text-caption text-fg-muted mt-0.5">{subtitle}</div>}
       </div>
       {children}
     </div>
@@ -37,8 +37,8 @@ function ChartCard({ title, subtitle, children }: { title: string; subtitle?: st
 
 function tooltipBoxStyle(): React.CSSProperties {
   return {
-    background: "#fff",
-    border: "1px solid #E3EAEF",
+    background: "var(--color-card)",
+    border: "1px solid var(--color-line)",
     borderRadius: 10,
     padding: "8px 11px",
     fontSize: 12,
@@ -98,7 +98,7 @@ export function VolumeByCategoryBar({
           <YAxis
             type="category"
             dataKey="label"
-            tick={{ ...AXIS_TICK, fill: "#5B6B74" }}
+            tick={{ ...AXIS_TICK, fill: "var(--color-fg-secondary)" }}
             axisLine={false}
             tickLine={false}
             width={110}
@@ -157,7 +157,7 @@ export function TatComplianceByType({ data }: { data: { type: string; onTime: nu
         <BarChart data={data} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }} barCategoryGap={10}>
           <CartesianGrid horizontal={false} stroke={GRID} />
           <XAxis type="number" allowDecimals={false} tick={AXIS_TICK} axisLine={false} tickLine={false} />
-          <YAxis type="category" dataKey="type" tick={{ ...AXIS_TICK, fill: "#5B6B74" }} axisLine={false} tickLine={false} width={110} />
+          <YAxis type="category" dataKey="type" tick={{ ...AXIS_TICK, fill: "var(--color-fg-secondary)" }} axisLine={false} tickLine={false} width={110} />
           <Tooltip contentStyle={tooltipBoxStyle()} />
           <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" iconSize={8} />
           <Bar dataKey="onTime" name="On-time" stackId="tat" fill={GREEN} radius={[4, 0, 0, 4]} maxBarSize={18} />
@@ -179,10 +179,10 @@ function StatusMeter({
   return (
     <ChartCard title={title}>
       {total === 0 ? (
-        <div className="text-xs text-muted py-4 text-center">No data yet.</div>
+        <div className="text-label text-fg-muted py-4 text-center">No data yet.</div>
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="flex h-3 rounded-full overflow-hidden bg-[#EEF2F5]">
+          <div className="flex h-3 rounded-full overflow-hidden bg-sunken">
             {segments.map((s) =>
               s.count > 0 ? (
                 <div
@@ -195,10 +195,10 @@ function StatusMeter({
           </div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-2">
             {segments.map((s) => (
-              <div key={s.label} className="flex items-center gap-1.5 text-xs">
+              <div key={s.label} className="flex items-center gap-1.5 text-label">
                 <span className="w-2 h-2 rounded-full shrink-0" style={{ background: s.color }} />
-                <span className="text-muted flex-1 truncate">{s.label}</span>
-                <span className="font-semibold text-text font-mono-data">{s.count}</span>
+                <span className="text-fg-muted flex-1 truncate">{s.label}</span>
+                <span className="font-semibold text-fg font-mono-data">{s.count}</span>
               </div>
             ))}
           </div>

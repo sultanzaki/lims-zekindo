@@ -329,8 +329,8 @@ export default function WarehouseStockClient({
       {/* Desktop header + toolbar */}
       <div className="hidden md:flex md:flex-wrap md:items-start md:justify-between md:gap-x-6 md:gap-y-2.5 md:pr-10">
         <div className="shrink-0">
-          <div className="text-[20px] font-bold text-text tracking-tight whitespace-nowrap">Plant Stock</div>
-          <div className="text-[13px] text-muted mt-0.5">
+          <div className="text-title font-bold text-fg tracking-tight whitespace-nowrap">Plant Stock</div>
+          <div className="text-body text-fg-muted mt-0.5">
             {stats.rows > 0
               ? `${stats.rows.toLocaleString()} lot lines · ${stats.locations} areas · ${stats.products} product refs`
               : "Factory chemical stock snapshots from the Stock Ending report"}
@@ -341,14 +341,14 @@ export default function WarehouseStockClient({
             type="button"
             onClick={handleExportExcel}
             disabled={items.length === 0}
-            className="h-[38px] px-3 rounded-[10px] border border-border bg-white text-[13px] font-semibold text-primary-dark cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
+            className="h-[38px] px-3 rounded-control border border-line bg-card text-body font-semibold text-link cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
           >
             Export Excel
           </button>
           <button
             type="button"
             onClick={openImportModal}
-            className="flex items-center gap-1.5 h-[38px] px-4 rounded-[10px] bg-primary text-white text-[13px] font-semibold shadow-glow-primary cursor-pointer"
+            className="flex items-center gap-1.5 h-[38px] px-4 rounded-control bg-action text-action-fg text-body font-semibold shadow-raise cursor-pointer"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -364,11 +364,11 @@ export default function WarehouseStockClient({
       {uploads.length > 0 && (
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-2.5">
           <div className="flex items-center gap-2 md:gap-2.5 w-full min-w-0">
-            <span className="text-xs font-semibold text-muted shrink-0">Period:</span>
+            <span className="text-label font-semibold text-fg-muted shrink-0">Period:</span>
             <select
               value={activeUploadId}
               onChange={(e) => selectUpload(e.target.value)}
-              className="h-[42px] md:h-[34px] flex-1 min-w-0 px-2.5 rounded-[10px] bg-white border border-border text-[13px] font-semibold text-text cursor-pointer"
+              className="h-[42px] md:h-[34px] flex-1 min-w-0 px-2.5 rounded-control bg-card border border-line text-body font-semibold text-fg cursor-pointer"
             >
               {uploads.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -378,14 +378,14 @@ export default function WarehouseStockClient({
             </select>
           </div>
           <div className="flex items-center justify-between md:justify-start gap-3 md:ml-auto">
-            <span className="text-[11px] text-faint md:inline">
+            <span className="text-caption text-fg-muted md:inline">
               imported by {uploads.find((u) => u.id === activeUploadId)?.importedBy ?? "—"}
             </span>
             <button
               type="button"
               onClick={handleDeleteUpload}
               disabled={deleting}
-              className="text-[11px] font-semibold text-danger hover:underline cursor-pointer disabled:opacity-60 shrink-0"
+              className="text-caption font-semibold text-bad-fg hover:underline cursor-pointer disabled:opacity-60 shrink-0"
             >
               {deleting ? "Deleting…" : "Delete snapshot"}
             </button>
@@ -398,7 +398,7 @@ export default function WarehouseStockClient({
         <button
           type="button"
           onClick={openImportModal}
-          className="w-full flex items-center justify-center gap-2 h-[46px] rounded-[12px] bg-primary text-white text-[14px] font-semibold shadow-glow-primary cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 h-[46px] rounded-control bg-action text-action-fg text-body font-semibold shadow-raise cursor-pointer"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -411,8 +411,8 @@ export default function WarehouseStockClient({
 
       {/* Filters */}
       <div className="no-print flex flex-col gap-2.5 md:flex-row">
-        <div className="flex items-center gap-2 h-[42px] md:h-[38px] px-3 rounded-[10px] bg-white border border-border w-full md:w-[260px]">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#93A6B0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+        <div className="flex items-center gap-2 h-[42px] md:h-[38px] px-3 rounded-control bg-card border border-line w-full md:w-[260px]">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-ink-400)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
             <circle cx="11" cy="11" r="7" />
             <path d="M21 21l-4.35-4.35" />
           </svg>
@@ -420,13 +420,13 @@ export default function WarehouseStockClient({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search product, lot, ref…"
-            className="border-none bg-transparent text-[13px] text-text flex-1 outline-none placeholder:text-faint min-w-0"
+            className="border-none bg-transparent text-body text-fg flex-1 outline-none placeholder:text-ink-400 min-w-0"
           />
         </div>
         <select
           value={loc}
           onChange={(e) => setLoc(e.target.value)}
-          className="h-[42px] md:h-[38px] w-full md:w-[240px] px-3 rounded-[10px] bg-white border border-border text-[13px] font-semibold text-[#5B6B74] cursor-pointer"
+          className="h-[42px] md:h-[38px] w-full md:w-[240px] px-3 rounded-control bg-card border border-line text-body font-semibold text-fg-secondary cursor-pointer"
         >
           <option value="">All areas</option>
           {areaOptions.map((a) => (
@@ -451,40 +451,40 @@ export default function WarehouseStockClient({
         <StatChip label="Zero stock" value={stats.zeroQty.toLocaleString()} tone={stats.zeroQty > 0 ? "danger" : "default"} />
       </div>
 
-      {importMessage && <div className="text-xs text-success-dark bg-[#E6F4EA] border border-[#C6E8CE] rounded-xl px-3 py-2">{importMessage}</div>}
+      {importMessage && <div className="text-label text-ok-fg bg-ok-bg border border-ok-fg/20 rounded-control px-3 py-2">{importMessage}</div>}
 
       {/* Mobile cards */}
       <div className="flex flex-col gap-2.5 md:hidden">
         {items.map((r) => (
-          <div key={r.id} className="bg-white border border-border rounded-2xl shadow-card-sm px-4 py-3.5">
+          <div key={r.id} className="bg-card border border-line rounded-card shadow-raise px-4 py-3.5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <div className="text-[14px] font-semibold text-text leading-snug">{r.productName}</div>
+                <div className="text-body font-semibold text-fg leading-snug">{r.productName}</div>
                 {(r.productCode || r.productRef) && (
-                  <div className="text-[11px] text-muted font-mono-data mt-1">
+                  <div className="text-caption text-fg-muted font-mono-data mt-1">
                     {[r.productCode, r.productRef].filter(Boolean).join(" · ")}
                   </div>
                 )}
               </div>
               <div className="text-right shrink-0">
-                <div className="text-[15px] font-bold font-mono-data leading-none" style={{ color: r.quantity === 0 ? "#B00016" : undefined }}>
+                <div className="text-heading font-bold font-mono-data leading-none" style={{ color: r.quantity === 0 ? "var(--color-bad-fg)" : undefined }}>
                   {r.quantity.toLocaleString()}
                 </div>
-                <div className="text-[11px] text-muted mt-0.5">{r.unit}</div>
+                <div className="text-caption text-fg-muted mt-0.5">{r.unit}</div>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2.5 pt-2.5 border-t border-border-soft">
-              <span className="text-[11px] text-muted font-mono-data truncate max-w-[45%]">{r.lotNumber || "—"}</span>
-              <span className="text-[10px] text-faint shrink-0">Lot</span>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2.5 pt-2.5 border-t border-line-soft">
+              <span className="text-caption text-fg-muted font-mono-data truncate max-w-[45%]">{r.lotNumber || "—"}</span>
+              <span className="text-caption text-fg-muted shrink-0">Lot</span>
               {r.vendorPackaging && (
                 <>
-                  <span className="text-[10px] text-faint">·</span>
-                  <span className="text-[11px] text-muted truncate max-w-[40%]">{r.vendorPackaging}</span>
+                  <span className="text-caption text-fg-muted">·</span>
+                  <span className="text-caption text-fg-muted truncate max-w-[40%]">{r.vendorPackaging}</span>
                 </>
               )}
             </div>
-            <div className="flex items-start gap-1.5 mt-1.5 text-[11px] text-muted leading-snug">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-px text-faint">
+            <div className="flex items-start gap-1.5 mt-1.5 text-caption text-fg-muted leading-snug">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-px text-fg-muted">
                 <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
@@ -501,40 +501,40 @@ export default function WarehouseStockClient({
         {items.length === 0 ? (
           <EmptyState>{stats.rows === 0 ? "No warehouse stock imported yet — upload a Stock Ending snapshot above." : "No rows match your filters."}</EmptyState>
         ) : (
-          <div className="bg-white border border-border rounded-2xl shadow-card-sm overflow-hidden">
+          <div className="bg-card border border-line rounded-card shadow-raise overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[960px] text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-border-soft">
-                    <th className="text-[11px] font-semibold text-faint uppercase tracking-wider py-2.5 px-4">Product</th>
-                    <th className="text-[11px] font-semibold text-faint uppercase tracking-wider py-2.5 px-3">Lot</th>
-                    <th className="text-[11px] font-semibold text-faint uppercase tracking-wider py-2.5 px-3">Location</th>
-                    <th className="text-[11px] font-semibold text-faint uppercase tracking-wider py-2.5 px-3">Packaging</th>
-                    <th className="text-[11px] font-semibold text-faint uppercase tracking-wider py-2.5 px-3 pr-4 text-right">Qty</th>
+                  <tr className="border-b border-line-soft">
+                    <th className="text-caption font-semibold text-fg-muted uppercase tracking-wider py-2.5 px-4">Product</th>
+                    <th className="text-caption font-semibold text-fg-muted uppercase tracking-wider py-2.5 px-3">Lot</th>
+                    <th className="text-caption font-semibold text-fg-muted uppercase tracking-wider py-2.5 px-3">Location</th>
+                    <th className="text-caption font-semibold text-fg-muted uppercase tracking-wider py-2.5 px-3">Packaging</th>
+                    <th className="text-caption font-semibold text-fg-muted uppercase tracking-wider py-2.5 px-3 pr-4 text-right">Qty</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.map((r) => (
-                    <tr key={r.id} className="border-b border-border-soft last:border-b-0 hover:bg-chip-bg transition-colors">
+                    <tr key={r.id} className="border-b border-line-soft last:border-b-0 hover:bg-sunken transition-colors">
                       <td className="py-2.5 px-4">
-                        <div className="text-[13px] font-semibold text-text">{r.productName}</div>
+                        <div className="text-body font-semibold text-fg">{r.productName}</div>
                         {(r.productCode || r.productRef) && (
-                          <div className="text-[11px] text-muted font-mono-data mt-0.5">
+                          <div className="text-caption text-fg-muted font-mono-data mt-0.5">
                             {[r.productCode, r.productRef].filter(Boolean).join(" · ")}
                           </div>
                         )}
                       </td>
                       <td className="py-2.5 px-3">
-                        <div className="text-[12px] text-muted font-mono-data whitespace-nowrap">{r.lotNumber}</div>
-                        {r.vendorLotNumber && <div className="text-[10.5px] text-faint font-mono-data whitespace-nowrap mt-0.5">{r.vendorLotNumber}</div>}
+                        <div className="text-label text-fg-muted font-mono-data whitespace-nowrap">{r.lotNumber}</div>
+                        {r.vendorLotNumber && <div className="text-caption text-fg-muted font-mono-data whitespace-nowrap mt-0.5">{r.vendorLotNumber}</div>}
                       </td>
-                      <td className="py-2.5 px-3 text-[12.5px] text-muted max-w-[220px] truncate">{r.location}</td>
-                      <td className="py-2.5 px-3 text-[12.5px] text-muted whitespace-nowrap">{r.vendorPackaging || "—"}</td>
+                      <td className="py-2.5 px-3 text-label text-fg-muted max-w-[220px] truncate">{r.location}</td>
+                      <td className="py-2.5 px-3 text-label text-fg-muted whitespace-nowrap">{r.vendorPackaging || "—"}</td>
                       <td className="py-2.5 px-3 pr-4 text-right">
-                        <span className={`text-[13px] font-bold font-mono-data ${r.quantity === 0 ? "text-[#B00016]" : "text-text"}`}>
+                        <span className={`text-body font-bold font-mono-data ${r.quantity === 0 ? "text-bad-fg" : "text-fg"}`}>
                           {r.quantity.toLocaleString()}
                         </span>{" "}
-                        <span className="text-[11px] text-muted">{r.unit}</span>
+                        <span className="text-caption text-fg-muted">{r.unit}</span>
                       </td>
                     </tr>
                   ))}
@@ -549,8 +549,8 @@ export default function WarehouseStockClient({
       {/* Upload modal */}
       <Modal open={uploadOpen} onClose={() => setUploadOpen(false)} title="Import Plant Stock Snapshot" maxWidth="560px">
         <div className="flex flex-col gap-3">
-          <p className="text-xs text-muted leading-relaxed">
-            Upload the plant&apos;s <span className="font-semibold text-text">Stock Ending</span> CSV/Excel export. The file stays a snapshot
+          <p className="text-label text-fg-muted leading-relaxed">
+            Upload the plant&apos;s <span className="font-semibold text-fg">Stock Ending</span> CSV/Excel export. The file stays a snapshot
             tied to this period; upload a new one each month to keep history.
           </p>
           <input
@@ -558,20 +558,20 @@ export default function WarehouseStockClient({
             type="file"
             accept=".csv,.xlsx,.xls"
             onChange={(e) => handleFile(e.target.files?.[0])}
-            className="block w-full text-[13px] text-text file:mr-3 file:py-2 file:px-3 file:rounded-[10px] file:border-0 file:bg-primary-soft file:text-primary-dark file:font-semibold file:cursor-pointer"
+            className="block w-full text-body text-fg file:mr-3 file:py-2 file:px-3 file:rounded-control file:border-0 file:bg-brand-100 file:text-link file:font-semibold file:cursor-pointer"
           />
-          {parseError && <div className="text-xs text-danger bg-danger-bg border border-[#F6CDD1] rounded-xl px-3 py-2">{parseError}</div>}
+          {parseError && <div className="text-label text-bad-fg bg-bad-bg border border-bad-bg rounded-control px-3 py-2">{parseError}</div>}
           {fileName && preview && (
             <>
-              <div className="text-xs text-muted">
-                <span className="font-semibold text-text">{fileName}</span> — {preview.length.toLocaleString()} rows parsed. Columns matched:{" "}
-                <span className="text-primary-dark">{matchedFields.join(", ") || "none"}</span>
+              <div className="text-label text-fg-muted">
+                <span className="font-semibold text-fg">{fileName}</span> — {preview.length.toLocaleString()} rows parsed. Columns matched:{" "}
+                <span className="text-link">{matchedFields.join(", ") || "none"}</span>
               </div>
-              <div className="text-xs text-faint">Preview (first 3 rows):</div>
-              <div className="border border-border rounded-xl overflow-hidden">
-                <table className="w-full text-left text-[11px]">
+              <div className="text-label text-fg-muted">Preview (first 3 rows):</div>
+              <div className="border border-line rounded-control overflow-hidden">
+                <table className="w-full text-left text-caption">
                   <thead>
-                    <tr className="bg-[#FAFCFD] border-b border-border-soft text-faint uppercase tracking-wide">
+                    <tr className="bg-page border-b border-line-soft text-fg-muted uppercase tracking-wide">
                       <th className="px-2 py-1.5">Location</th>
                       <th className="px-2 py-1.5">Product</th>
                       <th className="px-2 py-1.5">Lot</th>
@@ -580,10 +580,10 @@ export default function WarehouseStockClient({
                   </thead>
                   <tbody>
                     {preview.slice(0, 3).map((r, i) => (
-                      <tr key={i} className="border-b border-border-soft last:border-b-0">
-                        <td className="px-2 py-1.5 text-muted truncate max-w-[140px]">{r.location}</td>
-                        <td className="px-2 py-1.5 text-text font-medium truncate max-w-[160px]">{r.productName}</td>
-                        <td className="px-2 py-1.5 font-mono-data text-muted truncate max-w-[110px]">{r.lotNumber}</td>
+                      <tr key={i} className="border-b border-line-soft last:border-b-0">
+                        <td className="px-2 py-1.5 text-fg-muted truncate max-w-[140px]">{r.location}</td>
+                        <td className="px-2 py-1.5 text-fg font-medium truncate max-w-[160px]">{r.productName}</td>
+                        <td className="px-2 py-1.5 font-mono-data text-fg-muted truncate max-w-[110px]">{r.lotNumber}</td>
                         <td className="px-2 py-1.5 font-mono-data text-right">{r.quantity}</td>
                       </tr>
                     ))}
@@ -592,27 +592,27 @@ export default function WarehouseStockClient({
               </div>
             </>
           )}
-          {fileName && !preview && !parseError && <div className="text-xs text-muted">Parsing file…</div>}
+          {fileName && !preview && !parseError && <div className="text-label text-fg-muted">Parsing file…</div>}
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-muted">Period label *</span>
+            <span className="text-caption text-fg-muted">Period label *</span>
             <input
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="e.g. 0303 Stock Ending"
-              className="rounded-[10px] border border-border px-3 h-[38px] text-[13px] text-text outline-none focus:border-primary"
+              className="rounded-control border border-line px-3 h-[38px] text-body text-fg outline-none focus:border-brand-500"
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-muted">Notes (optional)</span>
+            <span className="text-caption text-fg-muted">Notes (optional)</span>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
               placeholder="Source report period, quirks, etc."
-              className="rounded-[10px] border border-border px-3 py-2 text-[13px] text-text outline-none focus:border-primary resize-none"
+              className="rounded-control border border-line px-3 py-2 text-body text-fg outline-none focus:border-brand-500 resize-none"
             />
           </label>
-          {importError && <div className="text-xs text-danger bg-danger-bg border border-[#F6CDD1] rounded-xl px-3 py-2">{importError}</div>}
+          {importError && <div className="text-label text-bad-fg bg-bad-bg border border-bad-bg rounded-control px-3 py-2">{importError}</div>}
           <div className="flex items-center justify-end gap-2">
             <Button size="sm" variant="ghost" onClick={() => setUploadOpen(false)}>
               Cancel

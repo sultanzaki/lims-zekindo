@@ -75,14 +75,14 @@ export default function SampleTestCatalogClient({
       {/* Desktop header + toolbar */}
       <div className="hidden md:flex md:items-start md:justify-between md:gap-6 md:pr-10">
         <div>
-          <div className="text-[20px] font-bold text-text tracking-tight">Sample &amp; Test Catalog</div>
-          <div className="text-[13px] text-muted mt-0.5">
+          <div className="text-title font-bold text-fg tracking-tight">Sample &amp; Test Catalog</div>
+          <div className="text-body text-fg-muted mt-0.5">
             {sampleTypes.length} sample types &middot; {stats.totalTests} tests defined
           </div>
         </div>
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-2 h-[38px] px-3 rounded-[10px] bg-white border border-border w-[220px]">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#93A6B0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+          <div className="flex items-center gap-2 h-[38px] px-3 rounded-control bg-card border border-line w-[220px]">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-ink-400)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
               <circle cx="11" cy="11" r="7" />
               <path d="M21 21l-4.35-4.35" />
             </svg>
@@ -90,13 +90,13 @@ export default function SampleTestCatalogClient({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search sample types or tests…"
-              className="border-none bg-transparent text-[13px] text-text flex-1 outline-none placeholder:text-faint min-w-0"
+              className="border-none bg-transparent text-body text-fg flex-1 outline-none placeholder:text-ink-400 min-w-0"
             />
           </div>
           <button
             type="button"
             onClick={() => setTestFormOpen(true)}
-            className="flex items-center gap-1.5 h-[38px] px-4 rounded-[10px] bg-white border border-border text-[13px] font-semibold text-primary-dark cursor-pointer whitespace-nowrap"
+            className="flex items-center gap-1.5 h-[38px] px-4 rounded-control bg-card border border-line text-body font-semibold text-link cursor-pointer whitespace-nowrap"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
               <line x1="12" y1="5" x2="12" y2="19" />
@@ -107,7 +107,7 @@ export default function SampleTestCatalogClient({
           <button
             type="button"
             onClick={() => setPanelFormOpen(true)}
-            className="flex items-center gap-1.5 h-[38px] px-4 rounded-[10px] bg-white border border-border text-[13px] font-semibold text-primary-dark cursor-pointer whitespace-nowrap"
+            className="flex items-center gap-1.5 h-[38px] px-4 rounded-control bg-card border border-line text-body font-semibold text-link cursor-pointer whitespace-nowrap"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
               <line x1="12" y1="5" x2="12" y2="19" />
@@ -118,7 +118,7 @@ export default function SampleTestCatalogClient({
           <button
             type="button"
             onClick={() => setSampleTypeFormOpen(true)}
-            className="flex items-center gap-1.5 h-[38px] px-4 rounded-[10px] bg-primary text-white text-[13px] font-semibold shadow-glow-primary cursor-pointer whitespace-nowrap"
+            className="flex items-center gap-1.5 h-[38px] px-4 rounded-control bg-action text-action-fg text-body font-semibold shadow-raise cursor-pointer whitespace-nowrap"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
               <line x1="12" y1="5" x2="12" y2="19" />
@@ -150,8 +150,8 @@ export default function SampleTestCatalogClient({
       <div className="hidden md:flex md:gap-2.5">
         <StatChip label="Sample types" value={sampleTypes.length} />
         <StatChip label="Total tests" value={stats.totalTests} />
-        <StatChip label="Active tests" value={stats.activeTests} dotColor="#28A745" />
-        <StatChip label="Inactive types" value={stats.inactiveTypes} dotColor="#D0021B" />
+        <StatChip label="Active tests" value={stats.activeTests} dotColor="var(--color-ok-solid)" />
+        <StatChip label="Inactive types" value={stats.inactiveTypes} dotColor="var(--color-bad-solid)" />
         <StatChip label="Test panels" value={testPanels.length} />
       </div>
 
@@ -160,21 +160,21 @@ export default function SampleTestCatalogClient({
       {/* Test Panels */}
       {testPanels.length > 0 && (
         <div className="flex flex-col gap-2">
-          <div className="text-[13px] font-semibold text-text">Test Panels</div>
+          <div className="text-body font-semibold text-fg">Test Panels</div>
           <div className="flex flex-col gap-2 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-3 md:items-start">
             {testPanels.map((p) => (
-              <div key={p.id} className="bg-white border border-border rounded-2xl shadow-card-sm p-3.5">
+              <div key={p.id} className="bg-card border border-line rounded-card shadow-raise p-3.5">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <div className="text-[13px] font-semibold text-text">
-                    {p.name} {!p.active && <span className="text-danger font-normal">(inactive)</span>}
+                  <div className="text-body font-semibold text-fg">
+                    {p.name} {!p.active && <span className="text-bad-fg font-normal">(inactive)</span>}
                   </div>
                   <form action={setTestPanelActiveAction.bind(null, p.id, !p.active)}>
-                    <button type="submit" className={`text-[11px] font-semibold cursor-pointer ${p.active ? "text-danger" : "text-success-dark"}`}>
+                    <button type="submit" className={`text-caption font-semibold cursor-pointer ${p.active ? "text-bad-fg" : "text-ok-fg"}`}>
                       {p.active ? "Deactivate" : "Reactivate"}
                     </button>
                   </form>
                 </div>
-                <div className="text-xs text-muted">{p.testNames.join(", ")}</div>
+                <div className="text-label text-fg-muted">{p.testNames.join(", ")}</div>
               </div>
             ))}
           </div>
@@ -186,7 +186,7 @@ export default function SampleTestCatalogClient({
         {sampleTypes.map((st) => (
           <SampleTypeCard key={st.id} st={st} />
         ))}
-        {sampleTypes.length === 0 && <div className="text-xs text-muted">No sample types yet — add one above.</div>}
+        {sampleTypes.length === 0 && <div className="text-label text-fg-muted">No sample types yet — add one above.</div>}
       </div>
 
       {/* Desktop card grid: filtered by search */}
@@ -195,7 +195,7 @@ export default function SampleTestCatalogClient({
           <SampleTypeCard key={st.id} st={st} />
         ))}
         {filtered.length === 0 && (
-          <div className="md:col-span-full text-xs text-muted">
+          <div className="md:col-span-full text-label text-fg-muted">
             {sampleTypes.length === 0 ? "No sample types yet — add one above." : "No sample types or tests match your search."}
           </div>
         )}
@@ -206,33 +206,33 @@ export default function SampleTestCatalogClient({
 
 function SampleTypeCard({ st }: { st: SampleTypeRow }) {
   return (
-    <div className="bg-white border border-border rounded-2xl shadow-card-sm p-3.5">
+    <div className="bg-card border border-line rounded-card shadow-raise p-3.5">
       <div className="flex items-center justify-between gap-2 mb-1">
-        <div className="text-[13px] font-semibold text-text">
-          {st.name} {!st.active && <span className="text-danger font-normal">(inactive)</span>}
+        <div className="text-body font-semibold text-fg">
+          {st.name} {!st.active && <span className="text-bad-fg font-normal">(inactive)</span>}
         </div>
         <form action={setSampleTypeActiveAction.bind(null, st.id, !st.active)}>
-          <button type="submit" className={`text-[11px] font-semibold cursor-pointer ${st.active ? "text-danger" : "text-success-dark"}`}>
+          <button type="submit" className={`text-caption font-semibold cursor-pointer ${st.active ? "text-bad-fg" : "text-ok-fg"}`}>
             {st.active ? "Deactivate" : "Reactivate"}
           </button>
         </form>
       </div>
-      <div className="text-[11px] text-muted mb-2">
+      <div className="text-caption text-fg-muted mb-2">
         TAT {st.targetTatHours}h &middot; Retention {st.retentionDays}d
       </div>
       <div className="flex flex-col gap-1.5">
         {st.tests.map((t) => (
-          <div key={t.id} className="flex items-center justify-between gap-2 text-xs border-t border-border-soft pt-1.5">
+          <div key={t.id} className="flex items-center justify-between gap-2 text-label border-t border-line-soft pt-1.5">
             <div>
-              <span className={`font-medium ${t.active ? "text-text" : "text-muted line-through"}`}>{t.name}</span>
-              <span className="text-muted"> &middot; {t.spec}</span>
+              <span className={`font-medium ${t.active ? "text-fg" : "text-fg-muted line-through"}`}>{t.name}</span>
+              <span className="text-fg-muted"> &middot; {t.spec}</span>
               {(t.resultType === "CATEGORICAL" || t.resultType === "TEXT") && (
-                <span className="ml-1.5 inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-chip-bg text-muted align-middle">
+                <span className="ml-1.5 inline-block text-caption font-semibold px-2 py-0.5 rounded-full bg-sunken text-fg-muted align-middle">
                   {t.resultType === "CATEGORICAL" ? "Categorical" : "Text"}
                 </span>
               )}
               {t.resultMode === "MULTI" && (
-                <span className="ml-1.5 inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary-soft text-primary-dark align-middle">
+                <span className="ml-1.5 inline-block text-caption font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-link align-middle">
                   {[t.replicateCount ? `×${t.replicateCount}` : null, t.intervalPlan ? t.intervalPlan.split(",").length + " pts" : null]
                     .filter(Boolean)
                     .join(" · ")}
@@ -240,13 +240,13 @@ function SampleTypeCard({ st }: { st: SampleTypeRow }) {
               )}
             </div>
             <form action={setTestCatalogActiveAction.bind(null, t.id, !t.active)}>
-              <button type="submit" className={`text-[11px] font-semibold cursor-pointer shrink-0 ${t.active ? "text-danger" : "text-success-dark"}`}>
+              <button type="submit" className={`text-caption font-semibold cursor-pointer shrink-0 ${t.active ? "text-bad-fg" : "text-ok-fg"}`}>
                 {t.active ? "Deactivate" : "Reactivate"}
               </button>
             </form>
           </div>
         ))}
-        {st.tests.length === 0 && <div className="text-xs text-muted">No tests defined yet.</div>}
+        {st.tests.length === 0 && <div className="text-label text-fg-muted">No tests defined yet.</div>}
       </div>
     </div>
   );

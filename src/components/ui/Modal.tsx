@@ -57,19 +57,19 @@ export default function Modal({
       }}
     >
       <div
-        className={`w-full bg-white rounded-[18px] p-4 md:p-5 flex flex-col gap-3 max-h-[85vh] overflow-y-auto ${
+        className={`w-full bg-card rounded-card p-4 md:p-5 flex flex-col gap-3 max-h-[85vh] overflow-y-auto ${
           closing ? "modal-panel-out" : "modal-panel-in"
         }`}
         style={{ maxWidth }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 shrink-0">
-          <div className="text-[15px] font-bold text-text tracking-tight">{title}</div>
+          <div className="text-heading font-bold text-fg tracking-tight">{title}</div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-muted hover:bg-chip-bg hover:text-text transition-colors cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-fg-muted hover:bg-sunken hover:text-fg transition-colors cursor-pointer shrink-0"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="6" y1="6" x2="18" y2="18" />

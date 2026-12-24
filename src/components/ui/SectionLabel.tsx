@@ -6,7 +6,7 @@ export default function SectionLabel({
   className?: string;
 }) {
   return (
-    <div className={`text-[11px] font-semibold text-muted tracking-wider uppercase ${className}`}>
+    <div className={`text-caption font-semibold text-fg-muted tracking-wider uppercase ${className}`}>
       {children}
     </div>
   );

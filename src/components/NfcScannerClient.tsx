@@ -75,22 +75,22 @@ export default function NfcScannerClient() {
   }, [router]);
 
   const isMiss = status === "unknown" || status === "inactive" || status === "error";
-  const iconColor = isMiss ? "#E5828A" : "#B4C6CF";
+  const iconColor = isMiss ? "#E5828A" : "var(--color-ink-300)";
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center gap-6 px-6 py-8 mx-3.5 mt-3.5 mb-2.5 pb-bottom-nav bg-scanner-bg rounded-[20px]">
+    <div className="flex-1 flex flex-col items-center justify-center gap-6 px-6 py-8 mx-3.5 mt-3.5 mb-2.5 pb-bottom-nav bg-ink-900 rounded-card">
       <div className="relative w-[140px] h-[140px] flex items-center justify-center">
         {status === "scanning" && (
           <>
-            <span className="nfc-ring" style={{ borderColor: "#2B8DB8", animationDelay: "0s" }} />
-            <span className="nfc-ring" style={{ borderColor: "#2B8DB8", animationDelay: "0.55s" }} />
-            <span className="nfc-ring" style={{ borderColor: "#2B8DB8", animationDelay: "1.1s" }} />
+            <span className="nfc-ring" style={{ borderColor: "var(--color-brand-500)", animationDelay: "0s" }} />
+            <span className="nfc-ring" style={{ borderColor: "var(--color-brand-500)", animationDelay: "0.55s" }} />
+            <span className="nfc-ring" style={{ borderColor: "var(--color-brand-500)", animationDelay: "1.1s" }} />
           </>
         )}
         {status === "found" ? (
           <div className="relative w-16 h-16 flex items-center justify-center">
             <span className="success-ring-burst" />
-            <div className="success-pop relative z-10 w-14 h-14 rounded-full bg-success flex items-center justify-center shadow-[0_4px_16px_rgba(40,167,69,0.5)]">
+            <div className="success-pop relative z-10 w-14 h-14 rounded-full bg-ok-solid flex items-center justify-center shadow-[0_4px_16px_rgba(40,167,69,0.5)]">
               <CheckIcon />
             </div>
           </div>
@@ -117,7 +117,7 @@ export default function NfcScannerClient() {
 
       <div
         key={`${status}-msg`}
-        className={`text-center text-[14px] leading-relaxed ${status === "found" ? "pop-in text-[#6EE7A8] font-semibold" : "text-[#B4C6CF]"} ${
+        className={`text-center text-body leading-relaxed ${status === "found" ? "pop-in text-[#6EE7A8] font-semibold" : "text-ink-300"} ${
           isMiss ? "shake-x" : ""
         }`}
       >
@@ -140,7 +140,7 @@ export default function NfcScannerClient() {
 
 function CheckIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--color-action-fg)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20 6L9 17l-5-5" />
     </svg>
   );

@@ -36,16 +36,16 @@ export default async function TrackPage({
   const view = await preparePublicSampleView(sample);
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg">
+    <div className="min-h-screen flex flex-col bg-page">
       <PublicPageHeader label="Sample Tracking" />
       <div className="flex-1 flex flex-col gap-4 px-5 pt-6 pb-8 max-w-md mx-auto w-full">
         <PublicSampleCard sample={sample} view={view} certificateHref={`/track/certificate?id=${sample.id}&code=${code}`} />
 
-        <Link href="/track" className="text-center text-xs font-semibold text-primary py-1">
+        <Link href="/track" className="text-center text-label font-semibold text-link py-1">
           Track another sample
         </Link>
 
-        <div className="text-center text-[10px] text-faint tracking-wide mt-2">
+        <div className="text-center text-caption text-fg-muted tracking-wide mt-2">
           Powered by Product Specialist Microbiology
         </div>
       </div>
@@ -55,14 +55,14 @@ export default async function TrackPage({
 
 function LookupForm({ showError }: { showError?: boolean }) {
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg">
+    <div className="min-h-screen flex flex-col bg-page">
       <PublicPageHeader label="Sample Tracking" />
       <div className="flex-1 flex flex-col gap-7 px-6 pt-8 pb-10 max-w-sm mx-auto w-full">
         <TrackLookupForm showError={showError} />
 
         <a
           href={contactMailtoHref("(no sample ID entered)")}
-          className="inline-flex items-center justify-center gap-2 text-[13px] font-semibold text-primary"
+          className="inline-flex items-center justify-center gap-2 text-body font-semibold text-link"
         >
           <MailIcon />
           Need help? Contact the Lab

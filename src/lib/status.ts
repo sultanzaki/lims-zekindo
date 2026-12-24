@@ -10,21 +10,21 @@ export const SAMPLE_STATUSES = [
 export type SampleStatus = (typeof SAMPLE_STATUSES)[number];
 
 export const STATUS_STYLES: Record<SampleStatus, { bg: string; color: string }> = {
-  "Pending Login": { bg: "#EEF2F5", color: "#5B6B74" },
-  "In Testing": { bg: "#E8F4FA", color: "#1A5F7A" },
-  "Awaiting Supervisor Review": { bg: "#FEF3E0", color: "#9A6100" },
-  "Awaiting QA Approval": { bg: "#FEF3E0", color: "#9A6100" },
-  Complete: { bg: "#E6F4EA", color: "#1E7A34" },
-  Rejected: { bg: "#FDECEA", color: "#B00016" },
+  "Pending Login": { bg: "var(--color-sunken)", color: "var(--color-fg-secondary)" },
+  "In Testing": { bg: "var(--color-brand-100)", color: "var(--color-brand-700)" },
+  "Awaiting Supervisor Review": { bg: "var(--color-warn-bg)", color: "var(--color-warn-fg)" },
+  "Awaiting QA Approval": { bg: "var(--color-warn-bg)", color: "var(--color-warn-fg)" },
+  Complete: { bg: "var(--color-ok-bg)", color: "var(--color-ok-fg)" },
+  Rejected: { bg: "var(--color-bad-bg)", color: "var(--color-bad-fg)" },
 };
 
 export const CUSTODY_DOT_COLOR: Record<SampleStatus, string> = {
-  "Pending Login": "#93A6B0",
-  "In Testing": "#2B8DB8",
-  "Awaiting Supervisor Review": "#F5A623",
-  "Awaiting QA Approval": "#F5A623",
-  Complete: "#28A745",
-  Rejected: "#D0021B",
+  "Pending Login": "var(--color-ink-400)",
+  "In Testing": "var(--color-brand-500)",
+  "Awaiting Supervisor Review": "var(--color-warn-accent)",
+  "Awaiting QA Approval": "var(--color-warn-accent)",
+  Complete: "var(--color-ok-solid)",
+  Rejected: "var(--color-bad-solid)",
 };
 
 export const SAMPLE_STATUS_SHORT: Record<SampleStatus, string> = {
@@ -42,7 +42,7 @@ export const TEST_STATUS_STYLES: Record<
   TestStatus,
   { label: string; bg: string; color: string }
 > = {
-  pending: { label: "Not Started", bg: "#EEF2F5", color: "#5B6B74" },
-  awaiting: { label: "Awaiting QA", bg: "#FEF3E0", color: "#9A6100" },
-  complete: { label: "Reviewed", bg: "#E6F4EA", color: "#1E7A34" },
+  pending: { label: "Not Started", bg: "var(--color-sunken)", color: "var(--color-fg-secondary)" },
+  awaiting: { label: "Awaiting QA", bg: "var(--color-warn-bg)", color: "var(--color-warn-fg)" },
+  complete: { label: "Reviewed", bg: "var(--color-ok-bg)", color: "var(--color-ok-fg)" },
 };

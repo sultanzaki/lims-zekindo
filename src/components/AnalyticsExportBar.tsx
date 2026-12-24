@@ -82,14 +82,14 @@ export default function AnalyticsExportBar(props: Props) {
       <button
         type="button"
         onClick={handleExportExcel}
-        className="text-xs font-semibold text-primary px-2.5 py-1.5 rounded-full border border-border bg-white cursor-pointer"
+        className="text-label font-semibold text-link px-2.5 py-1.5 rounded-full border border-line bg-card cursor-pointer"
       >
         Export Excel
       </button>
       <button
         type="button"
         onClick={() => window.print()}
-        className="text-xs font-semibold text-primary px-2.5 py-1.5 rounded-full border border-border bg-white cursor-pointer"
+        className="text-label font-semibold text-link px-2.5 py-1.5 rounded-full border border-line bg-card cursor-pointer"
       >
         Export PDF
       </button>

@@ -13,16 +13,16 @@ export default function StatChip({
   return (
     // A compact row on phones; a figure card with a colour rule on desktop.
     <div
-      className={`relative overflow-hidden flex-1 min-w-0 rounded-[14px] md:rounded-2xl px-4 py-3 md:px-5 md:py-4 flex items-center justify-between gap-2 md:flex-col-reverse md:items-start md:gap-1 border md:shadow-card ${
-        danger ? "bg-danger-bg border-[#F6CDD1]" : "bg-white border-border"
+      className={`relative overflow-hidden flex-1 min-w-0 rounded-card md:rounded-card px-4 py-3 md:px-5 md:py-4 flex items-center justify-between gap-2 md:flex-col-reverse md:items-start md:gap-1 border md:shadow-raise ${
+        danger ? "bg-bad-bg border-bad-bg" : "bg-card border-line"
       }`}
     >
-      <span aria-hidden className="hidden md:block absolute left-0 top-4 bottom-4 w-[3px] rounded-r" style={{ background: danger ? "#D0021B" : (dotColor ?? "#2B8DB8") }} />
-      <span className={`flex items-center gap-1.5 text-xs font-semibold truncate max-w-full ${danger ? "text-[#B00016]" : "text-muted"}`}>
+      <span aria-hidden className="hidden md:block absolute left-0 top-4 bottom-4 w-[3px] rounded-r" style={{ background: danger ? "var(--color-bad-solid)" : (dotColor ?? "var(--color-brand-500)") }} />
+      <span className={`flex items-center gap-1.5 text-label font-semibold truncate max-w-full ${danger ? "text-bad-fg" : "text-fg-muted"}`}>
         {dotColor && <span className="w-1.5 h-1.5 rounded-full shrink-0 md:hidden" style={{ background: dotColor }} />}
         {label}
       </span>
-      <span className={`font-mono-data text-[17px] md:text-[28px] md:leading-9 font-semibold shrink-0 ${danger ? "text-[#B00016]" : "text-text"}`}>{value}</span>
+      <span className={`font-mono-data text-heading md:text-display md:leading-9 font-semibold shrink-0 ${danger ? "text-bad-fg" : "text-fg"}`}>{value}</span>
     </div>
   );
 }

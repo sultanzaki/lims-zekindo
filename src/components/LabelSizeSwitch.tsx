@@ -13,7 +13,7 @@ const OPTIONS: { value: LabelSize; label: string; hint: string }[] = [
 export default function LabelSizeSwitch({ basePath, size, extraParams }: { basePath: string; size: LabelSize; extraParams?: Record<string, string> }) {
   const query = new URLSearchParams(extraParams);
   return (
-    <div className="no-print flex items-center gap-1 p-1 rounded-full bg-chip-bg border border-border w-full max-w-[280px]">
+    <div className="no-print flex items-center gap-1 p-1 rounded-full bg-sunken border border-line w-full max-w-[280px]">
       {OPTIONS.map((opt) => {
         const params = new URLSearchParams(query);
         params.set("size", opt.value);
@@ -22,15 +22,15 @@ export default function LabelSizeSwitch({ basePath, size, extraParams }: { baseP
           <Link
             key={opt.value}
             href={`${basePath}?${params.toString()}`}
-            className="flex-1 flex flex-col items-center rounded-full py-1.5 text-[12px] font-semibold transition-colors"
+            className="flex-1 flex flex-col items-center rounded-full py-1.5 text-label font-semibold transition-colors"
             style={{
-              background: active ? "#fff" : "transparent",
-              color: active ? "#1A5F7A" : "#5B6B74",
+              background: active ? "var(--color-card)" : "transparent",
+              color: active ? "var(--color-brand-700)" : "var(--color-fg-secondary)",
               boxShadow: active ? "0 1px 4px rgba(16,42,58,0.12)" : "none",
             }}
           >
             {opt.label}
-            <span className="text-[9px] font-medium opacity-70">{opt.hint}</span>
+            <span className="text-caption font-medium opacity-70">{opt.hint}</span>
           </Link>
         );
       })}

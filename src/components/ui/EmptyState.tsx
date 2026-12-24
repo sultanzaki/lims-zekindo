@@ -18,7 +18,7 @@ export default function EmptyState({
 }) {
   return (
     <div
-      className={`text-center py-10 px-5 text-muted text-[13px] border border-dashed border-border rounded-[18px] flex flex-col items-center gap-3 ${className}`}
+      className={`text-center py-10 px-5 text-fg-muted text-body border border-dashed border-line rounded-card flex flex-col items-center gap-3 ${className}`}
     >
       {mascot && <FlaskMascot size={88} mood={mood} />}
       <div>{children}</div>

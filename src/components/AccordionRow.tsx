@@ -22,14 +22,14 @@ export default function AccordionRow({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className={last ? "" : "border-b border-border-soft"}>
+    <div className={last ? "" : "border-b border-line-soft"}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="w-full flex items-center justify-between px-4 py-3.5 min-h-[52px] cursor-pointer hover:bg-chip-bg transition-colors text-left"
+        className="w-full flex items-center justify-between px-4 py-3.5 min-h-[52px] cursor-pointer hover:bg-sunken transition-colors text-left"
       >
-        <span className="text-sm font-medium text-text">{label}</span>
+        <span className="text-body font-medium text-fg">{label}</span>
         <span className={`transition-transform duration-150 ${open ? "rotate-90" : ""}`}>
           <Chevron />
         </span>
@@ -38,8 +38,8 @@ export default function AccordionRow({
         <div className="pb-2">
           {items.map((item) => (
             <Link key={item.href} href={item.href}>
-              <div className="flex items-center justify-between pl-6 pr-4 py-3 min-h-[44px] ml-3 border-l border-border-soft">
-                <span className="text-[13px] font-medium text-text">{item.label}</span>
+              <div className="flex items-center justify-between pl-6 pr-4 py-3 min-h-[44px] ml-3 border-l border-line-soft">
+                <span className="text-body font-medium text-fg">{item.label}</span>
                 <Chevron />
               </div>
             </Link>

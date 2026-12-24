@@ -12,35 +12,35 @@ export function CreateSampleTypeForm() {
   const [state, formAction, pending] = useActionState(createSampleTypeAction, initialState);
   const { ids, addRow, removeRow } = useRepeatableRows();
   return (
-    <form action={formAction} className="flex flex-col gap-2.5 bg-white border border-border rounded-[18px] shadow-card p-4">
-      <div className="text-[13px] font-semibold text-text">Add Sample Type</div>
+    <form action={formAction} className="flex flex-col gap-2.5 bg-card border border-line rounded-card shadow-raise p-4">
+      <div className="text-body font-semibold text-fg">Add Sample Type</div>
       {ids.map((id, i) => (
         <div key={id} className="flex flex-col gap-2.5">
-          {i > 0 && <div className="border-t border-border-soft pt-2.5" />}
+          {i > 0 && <div className="border-t border-line-soft pt-2.5" />}
           <div className="flex items-center gap-2">
             <input name="name" placeholder="e.g. Total Plate Count" required className={`${inputClassSm} flex-1`} />
             {ids.length > 1 && (
-              <button type="button" onClick={() => removeRow(id)} className="text-xs font-semibold text-danger cursor-pointer shrink-0">
+              <button type="button" onClick={() => removeRow(id)} className="text-label font-semibold text-bad-fg cursor-pointer shrink-0">
                 Remove
               </button>
             )}
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] text-muted">Target TAT (hours)</label>
+              <label className="text-caption text-fg-muted">Target TAT (hours)</label>
               <input name="targetTatHours" type="number" defaultValue={48} min={1} className={inputClassSm} />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] text-muted">Retention (days)</label>
+              <label className="text-caption text-fg-muted">Retention (days)</label>
               <input name="retentionDays" type="number" defaultValue={30} min={1} className={inputClassSm} />
             </div>
           </div>
         </div>
       ))}
-      <button type="button" onClick={addRow} className="self-start text-xs font-semibold text-primary cursor-pointer">
+      <button type="button" onClick={addRow} className="self-start text-label font-semibold text-link cursor-pointer">
         + Add another
       </button>
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending} size="sm">
         {pending ? "Adding…" : ids.length > 1 ? `Add ${ids.length} Sample Types` : "Add Sample Type"}
       </Button>
@@ -58,8 +58,8 @@ export function CreateTestCatalogForm({ sampleTypes }: { sampleTypes: { id: stri
   const [numericMode, setNumericMode] = useState<NumericMode>("lte");
 
   return (
-    <form action={formAction} className="flex flex-col gap-2.5 bg-white border border-border rounded-[18px] shadow-card p-4">
-      <div className="text-[13px] font-semibold text-text">Add Test Definition</div>
+    <form action={formAction} className="flex flex-col gap-2.5 bg-card border border-line rounded-card shadow-raise p-4">
+      <div className="text-body font-semibold text-fg">Add Test Definition</div>
       <select name="sampleTypeId" required defaultValue="" className={inputClassSm}>
         <option value="" disabled>Sample type…</option>
         {sampleTypes.map((t) => (
@@ -70,8 +70,8 @@ export function CreateTestCatalogForm({ sampleTypes }: { sampleTypes: { id: stri
       <input name="unit" placeholder="Unit (e.g. CFU/g) — optional" className={inputClassSm} />
       <input name="method" placeholder="Method / SOP reference (optional)" className={inputClassSm} />
 
-      <div className="flex flex-col gap-1.5 pt-1.5 border-t border-border-soft">
-        <label className="text-[11px] text-muted">Result Type</label>
+      <div className="flex flex-col gap-1.5 pt-1.5 border-t border-line-soft">
+        <label className="text-caption text-fg-muted">Result Type</label>
         <select
           name="resultType"
           value={resultType}
@@ -126,7 +126,7 @@ export function CreateTestCatalogForm({ sampleTypes }: { sampleTypes: { id: stri
             required
             className={inputClassSm}
           />
-          <label className="flex items-center gap-2 text-[11px] text-muted">
+          <label className="flex items-center gap-2 text-caption text-fg-muted">
             <input name="categoricalOrdered" type="checkbox" className="w-3.5 h-3.5" />
             Options are an ordered scale (pass = up to the listed level)
           </label>
@@ -134,19 +134,19 @@ export function CreateTestCatalogForm({ sampleTypes }: { sampleTypes: { id: stri
       )}
 
       {resultType === "TEXT" && (
-        <label className="flex items-center gap-2 text-[11px] text-muted">
+        <label className="flex items-center gap-2 text-caption text-fg-muted">
           <input name="requiresAttachment" type="checkbox" className="w-3.5 h-3.5" />
           Requires a photo/file attachment
         </label>
       )}
 
-      <label className="flex items-start gap-2 text-[11px] text-muted">
+      <label className="flex items-start gap-2 text-caption text-fg-muted">
         <input name="manualVerdict" type="checkbox" className="w-3.5 h-3.5 mt-px" />
         <span>Manual verdict: the Supervisor decides Pass, Fail or Informative instead of the spec limit</span>
       </label>
 
-      <div className="flex flex-col gap-1.5 pt-1.5 border-t border-border-soft">
-        <label className="text-[11px] text-muted">Result Mode</label>
+      <div className="flex flex-col gap-1.5 pt-1.5 border-t border-line-soft">
+        <label className="text-caption text-fg-muted">Result Mode</label>
         <select
           name="resultMode"
           value={resultMode}
@@ -161,17 +161,17 @@ export function CreateTestCatalogForm({ sampleTypes }: { sampleTypes: { id: stri
       {resultMode === "MULTI" && (
         <div className="grid grid-cols-2 gap-2.5">
           <div className="flex flex-col gap-1">
-            <label className="text-[11px] text-muted">Replicates (e.g. 2 = duplo)</label>
+            <label className="text-caption text-fg-muted">Replicates (e.g. 2 = duplo)</label>
             <input name="replicateCount" type="number" min={2} placeholder="e.g. 3" className={inputClassSm} />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-[11px] text-muted">Interval plan (comma-separated)</label>
+            <label className="text-caption text-fg-muted">Interval plan (comma-separated)</label>
             <input name="intervalPlan" placeholder="e.g. 24h,48h,72h" className={inputClassSm} />
           </div>
         </div>
       )}
 
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending} size="sm">
         {pending ? "Adding…" : "Add Test"}
       </Button>
@@ -183,22 +183,22 @@ export function CreateBusinessUnitForm() {
   const [state, formAction, pending] = useActionState(createBusinessUnitAction, initialState);
   const { ids, addRow, removeRow } = useRepeatableRows();
   return (
-    <form action={formAction} className="flex flex-col gap-2.5 bg-white border border-border rounded-[18px] shadow-card p-4">
-      <div className="text-[13px] font-semibold text-text">Add Business Unit</div>
+    <form action={formAction} className="flex flex-col gap-2.5 bg-card border border-line rounded-card shadow-raise p-4">
+      <div className="text-body font-semibold text-fg">Add Business Unit</div>
       {ids.map((id) => (
         <div key={id} className="flex items-center gap-2">
           <input name="name" placeholder="e.g. Marketing, R&D, Production" required className={`${inputClassSm} flex-1`} />
           {ids.length > 1 && (
-            <button type="button" onClick={() => removeRow(id)} className="text-xs font-semibold text-danger cursor-pointer shrink-0">
+            <button type="button" onClick={() => removeRow(id)} className="text-label font-semibold text-bad-fg cursor-pointer shrink-0">
               Remove
             </button>
           )}
         </div>
       ))}
-      <button type="button" onClick={addRow} className="self-start text-xs font-semibold text-primary cursor-pointer">
+      <button type="button" onClick={addRow} className="self-start text-label font-semibold text-link cursor-pointer">
         + Add another
       </button>
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending} size="sm">
         {pending ? "Adding…" : ids.length > 1 ? `Add ${ids.length} Business Units` : "Add Business Unit"}
       </Button>
@@ -232,8 +232,8 @@ export function CreateTestPanelForm({ tests }: { tests: PanelTestOption[] }) {
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-2.5 bg-white border border-border rounded-[18px] shadow-card p-4">
-      <div className="text-[13px] font-semibold text-text">Add Test Panel</div>
+    <form action={formAction} className="flex flex-col gap-2.5 bg-card border border-line rounded-card shadow-raise p-4">
+      <div className="text-body font-semibold text-fg">Add Test Panel</div>
       <input name="name" placeholder="e.g. Full Micro Panel" required className={inputClassSm} />
       <input
         value={search}
@@ -241,20 +241,20 @@ export function CreateTestPanelForm({ tests }: { tests: PanelTestOption[] }) {
         placeholder="Search tests to include…"
         className={inputClassSm}
       />
-      <div className="flex flex-col gap-1 max-h-[220px] overflow-y-auto border border-border-soft rounded-[10px] p-2">
+      <div className="flex flex-col gap-1 max-h-[220px] overflow-y-auto border border-line-soft rounded-control p-2">
         {filtered.map((t) => (
-          <label key={t.id} className="flex items-center gap-2 text-xs py-1 cursor-pointer">
+          <label key={t.id} className="flex items-center gap-2 text-label py-1 cursor-pointer">
             <input
               type="checkbox"
               checked={selected.has(t.id)}
               onChange={() => toggle(t.id)}
               className="w-3.5 h-3.5 shrink-0"
             />
-            <span className="text-text font-medium">{t.name}</span>
-            <span className="text-faint">· {t.sampleTypeName}</span>
+            <span className="text-fg font-medium">{t.name}</span>
+            <span className="text-fg-muted">· {t.sampleTypeName}</span>
           </label>
         ))}
-        {filtered.length === 0 && <div className="text-xs text-muted px-1 py-2">No tests match your search.</div>}
+        {filtered.length === 0 && <div className="text-label text-fg-muted px-1 py-2">No tests match your search.</div>}
       </div>
       {/*
         Rendered unconditionally for every selected id (not just the
@@ -265,8 +265,8 @@ export function CreateTestPanelForm({ tests }: { tests: PanelTestOption[] }) {
       {Array.from(selected).map((id) => (
         <input key={id} type="hidden" name="testCatalogIds" value={id} />
       ))}
-      <div className="text-[11px] text-muted">{selected.size} test{selected.size === 1 ? "" : "s"} selected</div>
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      <div className="text-caption text-fg-muted">{selected.size} test{selected.size === 1 ? "" : "s"} selected</div>
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending || selected.size === 0} size="sm">
         {pending ? "Adding…" : "Add Test Panel"}
       </Button>

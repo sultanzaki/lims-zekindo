@@ -13,10 +13,10 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
 
 function NotFoundScreen() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-page-bg px-6 text-center gap-3">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-page px-6 text-center gap-3">
       <Image src="/zekindo-logo.png" alt="Zekindo Chemicals" width={90} height={30} style={{ height: 30, width: "auto" }} priority />
-      <div className="text-sm font-semibold text-text mt-2">Portal link not found</div>
-      <div className="text-xs text-muted max-w-xs">
+      <div className="text-body font-semibold text-fg mt-2">Portal link not found</div>
+      <div className="text-label text-fg-muted max-w-xs">
         This link is invalid or no longer active. Please contact the lab for an updated link.
       </div>
     </div>
@@ -41,19 +41,19 @@ export default async function BusinessUnitPortalPage({
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg">
+    <div className="min-h-screen flex flex-col bg-page">
       <PublicPageHeader label="Sample Portal" />
       <div className="flex-1 flex flex-col gap-4 px-5 pt-6 pb-8 max-w-md mx-auto w-full">
-        <div className="bg-white rounded-[16px] shadow-card-sm border border-border px-5 py-4">
-          <div className="text-lg font-bold text-text tracking-tight">{bu.name}</div>
-          <div className="text-[13px] text-muted mt-0.5">
+        <div className="bg-card rounded-card shadow-raise border border-line px-5 py-4">
+          <div className="text-title font-bold text-fg tracking-tight">{bu.name}</div>
+          <div className="text-body text-fg-muted mt-0.5">
             {samples.length} sample{samples.length === 1 ? "" : "s"} on record
           </div>
         </div>
 
         <PortalSampleList token={token} samples={samples} />
 
-        <div className="text-center text-[10px] text-faint tracking-wide mt-2">
+        <div className="text-center text-caption text-fg-muted tracking-wide mt-2">
           Powered by Product Specialist Microbiology
         </div>
       </div>

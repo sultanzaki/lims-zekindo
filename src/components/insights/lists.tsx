@@ -21,7 +21,7 @@ export async function SampleInsights() {
       select: { id: true, name: true, type: true, receivedDate: true, sampleType: { select: { targetTatHours: true } } },
     }),
   ]);
-  const now = Date.now();
+  const now = new Date().getTime();
   const due = open
     .map((s) => ({ ...s, dueAt: s.receivedDate.getTime() + (s.sampleType?.targetTatHours ?? 48) * 60 * 60 * 1000 }))
     .sort((a, b) => a.dueAt - b.dueAt)
@@ -50,7 +50,7 @@ export async function EquipmentInsights() {
     prisma.equipment.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.equipmentEvent.findMany({ orderBy: { performedAt: "desc" }, take: 5, include: { equipment: { select: { name: true } } } }),
   ]);
-  const now = Date.now();
+  const now = new Date().getTime();
   return (
     <InsightRow>
       <Widget title="Next calibrations">
@@ -72,7 +72,7 @@ export async function ReagentInsights() {
     prisma.reagent.groupBy({ by: ["category"], _count: { _all: true } }),
     prisma.reagentTransaction.findMany({ orderBy: { performedAt: "desc" }, take: 5, include: { reagent: { select: { name: true, unit: true } } } }),
   ]);
-  const now = Date.now();
+  const now = new Date().getTime();
   return (
     <InsightRow>
       <Widget title="Expiring first">
@@ -92,7 +92,7 @@ export async function UserInsights() {
   const [byRole, recent, work] = await Promise.all([
     prisma.user.groupBy({ by: ["accessRole"], where: { active: true }, _count: { _all: true } }),
     prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 5, include: { user: { select: { name: true } } } }),
-    prisma.auditLog.groupBy({ by: ["userId"], where: { createdAt: { gte: new Date(Date.now() - 30 * DAY) }, userId: { not: null } }, _count: { _all: true } }),
+    prisma.auditLog.groupBy({ by: ["userId"], where: { createdAt: { gte: new Date(new Date().getTime() - 30 * DAY) }, userId: { not: null } }, _count: { _all: true } }),
   ]);
   const names = await prisma.user.findMany({ select: { id: true, name: true } });
   return (
@@ -150,8 +150,8 @@ export async function RequestInsights() {
       </Widget>
       <Widget title="Response">
         <div className="my-auto text-center py-3">
-          <div className="font-mono-data text-[32px] font-semibold text-text">{hours === null ? "—" : hours < 1 ? "<1 h" : `${hours} h`}</div>
-          <div className="text-xs text-muted">average time to a decision, from {handled.length} handled</div>
+          <div className="font-mono-data text-display font-semibold text-fg">{hours === null ? "—" : hours < 1 ? "<1 h" : `${hours} h`}</div>
+          <div className="text-label text-fg-muted">average time to a decision, from {handled.length} handled</div>
         </div>
       </Widget>
     </InsightRow>
@@ -170,7 +170,7 @@ export async function ProjectInsights() {
         <Bars rows={samples.map((s) => ({ label: s.status, value: s._count._all }))} empty="No samples in projects yet." />
       </Widget>
       <Widget title="Upcoming targets">
-        <Items rows={targets.map((p) => ({ key: p.id, title: p.name, subtitle: p.owner.name, href: `/projects/${p.id}`, meta: formatDate(p.targetDate!), danger: p.targetDate!.getTime() < Date.now() }))} empty="No target dates set." />
+        <Items rows={targets.map((p) => ({ key: p.id, title: p.name, subtitle: p.owner.name, href: `/projects/${p.id}`, meta: formatDate(p.targetDate!), danger: p.targetDate!.getTime() < new Date().getTime() }))} empty="No target dates set." />
       </Widget>
       <Widget title="Latest project samples">
         <Items rows={recent.map((s) => ({ key: s.id, title: s.name || s.type, subtitle: s.project?.name, meta: s.status, href: `/samples/${s.id}` }))} />
@@ -180,7 +180,7 @@ export async function ProjectInsights() {
 }
 
 export async function AuditInsights() {
-  const since = new Date(Date.now() - 30 * DAY);
+  const since = new Date(new Date().getTime() - 30 * DAY);
   const [byEntity, byAction, byUser, names] = await Promise.all([
     prisma.auditLog.groupBy({ by: ["entityType"], where: { createdAt: { gte: since } }, _count: { _all: true } }),
     prisma.auditLog.groupBy({ by: ["action"], where: { createdAt: { gte: since } }, _count: { _all: true } }),

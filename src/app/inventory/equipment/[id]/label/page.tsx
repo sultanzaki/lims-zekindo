@@ -38,7 +38,7 @@ export default async function EquipmentLabelPage({
   const qrDataUrl = await QRCode.toDataURL(`/inventory/equipment/${equipment.id}`, { margin: 1, width: 240 });
 
   return (
-    <div className="min-h-screen print:min-h-0 flex flex-col bg-white">
+    <div className="min-h-screen print:min-h-0 flex flex-col bg-card">
       <div className="no-print">
         <BackHeader title="Equipment Label" backHref={`/inventory/equipment/${equipment.id}`} />
       </div>

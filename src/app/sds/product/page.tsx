@@ -12,7 +12,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Safety Data Sheet" };
 
-const card = "bg-white border border-border rounded-2xl shadow-card p-4";
+const card = "bg-card border border-line rounded-card shadow-raise p-4";
 const PROPERTY_LABELS: Record<string, string> = {
   appearance: "Appearance", odor: "Odour", ph: "pH", density: "Density", viscosity: "Viscosity", boilingPoint: "Boiling Point",
   meltingPoint: "Melting Point", solubility: "Water Solubility", imdgClass: "IMDG Class", iataClass: "IATA Class", adrClass: "ADR Class", marinePollutant: "Marine Pollutant",
@@ -51,55 +51,55 @@ export default async function SdsProductPage({ searchParams }: { searchParams: P
         <div className="md:hidden flex justify-end"><SignalWord word={main.signalWord} /></div>
         <Pictograms codes={main.pictograms} withNames />
         {main.hStatements && (
-          <ul className="list-disc pl-5 text-sm text-text">
+          <ul className="list-disc pl-5 text-body text-fg">
             {main.hStatements.split(/\s*[|\n]\s*/).filter(Boolean).map((statement, i) => <li key={i}>{statement}</li>)}
           </ul>
         )}
         {(main.hCodes.length > 0 || main.pCodes.length > 0) ? (
-          <div className="text-xs text-muted break-words">
-            {main.hCodes.length > 0 && <div><b className="text-text">Hazard codes:</b> {main.hCodes.join(", ")}</div>}
-            {main.pCodes.length > 0 && <div className="mt-1"><b className="text-text">Precautionary codes:</b> {main.pCodes.join(", ")}</div>}
+          <div className="text-label text-fg-muted break-words">
+            {main.hCodes.length > 0 && <div><b className="text-fg">Hazard codes:</b> {main.hCodes.join(", ")}</div>}
+            {main.pCodes.length > 0 && <div className="mt-1"><b className="text-fg">Precautionary codes:</b> {main.pCodes.join(", ")}</div>}
           </div>
         ) : (
-          <p className="text-xs text-muted">Hazard data has not been recorded for this product. Please consult the document.</p>
+          <p className="text-label text-fg-muted">Hazard data has not been recorded for this product. Please consult the document.</p>
         )}
       </div>
 
       <div className={card}>
-        <h2 className="text-sm font-semibold text-text mb-2">Documents</h2>
+        <h2 className="text-body font-semibold text-fg mb-2">Documents</h2>
         {documents.map((d) => {
           const restricted = revealsComposition(d.kind) && !manage;
           return (
-            <div key={d.id} className="flex items-center justify-between gap-3 py-2.5 border-t border-border-soft">
+            <div key={d.id} className="flex items-center justify-between gap-3 py-2.5 border-t border-line-soft">
               <div className="min-w-0">
-                <div className="text-[13px] font-semibold text-text">
+                <div className="text-body font-semibold text-fg">
                   {d.kind} · {SDS_LANGUAGES[d.language] ?? d.language}
-                  {d.archived && <span className="text-faint font-normal"> (superseded)</span>}
+                  {d.archived && <span className="text-fg-muted font-normal"> (superseded)</span>}
                 </div>
-                <div className="text-[11px] text-muted">{d.revisionDate ? `Revised ${formatDate(d.revisionDate)}` : "Revision date not stated"}</div>
+                <div className="text-caption text-fg-muted">{d.revisionDate ? `Revised ${formatDate(d.revisionDate)}` : "Revision date not stated"}</div>
               </div>
-              <div className="flex items-center gap-3 shrink-0 text-xs font-semibold">
+              <div className="flex items-center gap-3 shrink-0 text-label font-semibold">
                 {restricted ? (
-                  <span className="text-faint font-normal">Restricted</span>
+                  <span className="text-fg-muted font-normal">Restricted</span>
                 ) : d.storageKey ? (
-                  <a href={`/sds/file/${d.id}`} target="_blank" rel="noreferrer" className="text-primary">Open PDF</a>
+                  <a href={`/sds/file/${d.id}`} target="_blank" rel="noreferrer" className="text-link">Open PDF</a>
                 ) : d.driveUrl ? (
-                  <a href={d.driveUrl} target="_blank" rel="noreferrer" className="text-primary">Open in Drive</a>
+                  <a href={d.driveUrl} target="_blank" rel="noreferrer" className="text-link">Open in Drive</a>
                 ) : (
-                  <span className="text-faint font-normal">No file</span>
+                  <span className="text-fg-muted font-normal">No file</span>
                 )}
-                {manage && <Link href={`/sds/edit?id=${d.id}`} className="text-muted">Edit</Link>}
+                {manage && <Link href={`/sds/edit?id=${d.id}`} className="text-fg-muted">Edit</Link>}
               </div>
             </div>
           );
         })}
-        {gaps.missing.length > 0 && <p className="text-xs text-warning-dark pt-2 border-t border-border-soft">Not yet available: {gaps.missing.join(", ")}.</p>}
+        {gaps.missing.length > 0 && <p className="text-label text-warn-fg pt-2 border-t border-line-soft">Not yet available: {gaps.missing.join(", ")}.</p>}
       </div>
 
       {manage && composition.length > 0 && (
         <div className={card}>
-          <h2 className="text-sm font-semibold text-text">Composition</h2>
-          <p className="text-xs text-muted mb-3">Concentrations as stated in the safety data sheet. Restricted information.</p>
+          <h2 className="text-body font-semibold text-fg">Composition</h2>
+          <p className="text-label text-fg-muted mb-3">Concentrations as stated in the safety data sheet. Restricted information.</p>
           <RangeRows
             rows={[...composition]
               .sort((a, b) => (b.max ?? -1) - (a.max ?? -1))
@@ -122,12 +122,12 @@ export default async function SdsProductPage({ searchParams }: { searchParams: P
         ([title, rows]) =>
           rows.some(([, v]) => v) && (
             <div key={title} className={card}>
-              <h2 className="text-sm font-semibold text-text mb-2">{title}</h2>
+              <h2 className="text-body font-semibold text-fg mb-2">{title}</h2>
               <dl>
                 {rows.filter(([, v]) => v).map(([label, value]) => (
-                  <div key={label} className="flex justify-between gap-4 py-1.5 border-t border-border-soft text-[13px]">
-                    <dt className="text-muted">{label}</dt>
-                    <dd className="text-text font-medium text-right break-words">{value}</dd>
+                  <div key={label} className="flex justify-between gap-4 py-1.5 border-t border-line-soft text-body">
+                    <dt className="text-fg-muted">{label}</dt>
+                    <dd className="text-fg font-medium text-right break-words">{value}</dd>
                   </div>
                 ))}
               </dl>

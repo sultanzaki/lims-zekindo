@@ -37,8 +37,8 @@ export default async function ProjectsPage() {
       actions={<HeaderLink href="/projects/new">New Project</HeaderLink>}
     >
       <Stats>
-        <StatChip label="Active" value={active} dotColor="#2B8DB8" />
-        <StatChip label="Done" value={groups[1].items.length} dotColor="#28A745" />
+        <StatChip label="Active" value={active} dotColor="var(--color-brand-500)" />
+        <StatChip label="Done" value={groups[1].items.length} dotColor="var(--color-ok-solid)" />
         <StatChip label="Samples in projects" value={samples.length} />
         <StatChip label="Samples complete" value={samples.filter((s) => s.status === "Complete").length} />
       </Stats>
@@ -60,17 +60,17 @@ export default async function ProjectsPage() {
                   const complete = p.samples.filter((s) => s.status === "Complete").length;
                   const percent = p.samples.length ? Math.round((complete / p.samples.length) * 100) : 0;
                   return (
-                    <Link key={p.id} href={`/projects/${p.id}`} className="bg-white border border-border rounded-2xl shadow-card p-4 md:p-5 flex flex-col gap-2 hover:border-primary/40 transition-colors">
-                      <div className="text-sm font-semibold text-text break-words">{p.name}</div>
-                      <div className="text-xs text-muted line-clamp-2 min-h-8">{p.objective}</div>
-                      <div className="h-1.5 rounded-full bg-chip-bg overflow-hidden">
-                        <div className="h-full bg-primary rounded-full" style={{ width: `${percent}%` }} />
+                    <Link key={p.id} href={`/projects/${p.id}`} className="bg-card border border-line rounded-card shadow-raise p-4 md:p-5 flex flex-col gap-2 hover:border-brand-500/40 transition-colors">
+                      <div className="text-body font-semibold text-fg break-words">{p.name}</div>
+                      <div className="text-label text-fg-muted line-clamp-2 min-h-8">{p.objective}</div>
+                      <div className="h-1.5 rounded-full bg-sunken overflow-hidden">
+                        <div className="h-full bg-action rounded-full" style={{ width: `${percent}%` }} />
                       </div>
-                      <div className="flex justify-between text-[11px] text-muted">
+                      <div className="flex justify-between text-caption text-fg-muted">
                         <span>{complete} of {p.samples.length} samples complete</span>
                         {p.targetDate && <span>Target {formatDate(p.targetDate)}</span>}
                       </div>
-                      <div className="text-[11px] text-faint">{p.owner.name}</div>
+                      <div className="text-caption text-fg-muted">{p.owner.name}</div>
                     </Link>
                   );
                 })}

@@ -35,17 +35,17 @@ export default async function RequestsPage() {
       subtitle="Requests sent through the public form"
       backHref="/dashboard"
       actions={
-        <div className="flex items-center gap-3 bg-white border border-border rounded-[10px] px-3.5 h-[38px]">
-          <span className="text-xs text-muted">Public form</span>
+        <div className="flex items-center gap-3 bg-card border border-line rounded-control px-3.5 h-[38px]">
+          <span className="text-label text-fg-muted">Public form</span>
           <CopyLinkButton path="/request" />
         </div>
       }
     >
       <Stats>
-        <StatChip label="Waiting for review" value={waiting} dotColor="#2B8DB8" />
-        <StatChip label="Waiting for requestor" value={open.length - waiting} dotColor="#F5A623" />
-        <StatChip label="Accepted" value={closed.filter((r) => r.status === "Accepted").length} dotColor="#28A745" />
-        <StatChip label="Declined" value={closed.filter((r) => r.status === "Rejected").length} dotColor="#D0021B" />
+        <StatChip label="Waiting for review" value={waiting} dotColor="var(--color-brand-500)" />
+        <StatChip label="Waiting for requestor" value={open.length - waiting} dotColor="var(--color-warn-accent)" />
+        <StatChip label="Accepted" value={closed.filter((r) => r.status === "Accepted").length} dotColor="var(--color-ok-solid)" />
+        <StatChip label="Declined" value={closed.filter((r) => r.status === "Rejected").length} dotColor="var(--color-bad-solid)" />
       </Stats>
 
       <Suspense fallback={null}>
@@ -70,14 +70,14 @@ export default async function RequestsPage() {
       {closed.length > 0 && (
         <Panel title="Recently handled">
           {closed.map((r) => (
-            <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 border-t border-border-soft text-[13px]">
-              <span className="font-mono-data text-xs text-faint w-24">{r.code}</span>
-              <span className="font-semibold text-text flex-1 min-w-40 break-words">{r.sampleName}</span>
-              <span className="text-muted">{r.name}</span>
-              <span className={`text-[11px] font-semibold ${r.status === "Accepted" ? "text-success-dark" : "text-danger"}`}>
+            <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 border-t border-line-soft text-body">
+              <span className="font-mono-data text-label text-fg-muted w-24">{r.code}</span>
+              <span className="font-semibold text-fg flex-1 min-w-40 break-words">{r.sampleName}</span>
+              <span className="text-fg-muted">{r.name}</span>
+              <span className={`text-caption font-semibold ${r.status === "Accepted" ? "text-ok-fg" : "text-bad-fg"}`}>
                 {r.status === "Accepted" ? "Accepted" : "Declined"} by {r.handledBy ?? "staff"}
               </span>
-              {r.sampleId && <Link href={`/samples/${r.sampleId}`} className="text-xs font-semibold text-primary">Open {r.sampleId}</Link>}
+              {r.sampleId && <Link href={`/samples/${r.sampleId}`} className="text-label font-semibold text-link">Open {r.sampleId}</Link>}
             </div>
           ))}
         </Panel>
@@ -95,17 +95,17 @@ function RequestCard({ request: r, children }: { request: TestRequest; children:
     ["Their answer", r.reply],
   ];
   return (
-    <div className="bg-white border border-border rounded-2xl shadow-card p-4 flex flex-col gap-3">
+    <div className="bg-card border border-line rounded-card shadow-raise p-4 flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[11px] text-faint font-semibold uppercase tracking-wide">
+          <div className="text-caption text-fg-muted font-semibold uppercase tracking-wide">
             {r.code} · {formatDateTime(r.createdAt)}
-            {r.priority === "Urgent" && <span className="text-danger"> · Urgent</span>}
+            {r.priority === "Urgent" && <span className="text-bad-fg"> · Urgent</span>}
           </div>
-          <div className="text-sm font-semibold text-text break-words">{r.sampleName}</div>
-          <div className="text-xs text-muted break-words">{[r.name, r.email, r.phone, r.businessUnit].filter(Boolean).join(" · ")}</div>
+          <div className="text-body font-semibold text-fg break-words">{r.sampleName}</div>
+          <div className="text-label text-fg-muted break-words">{[r.name, r.email, r.phone, r.businessUnit].filter(Boolean).join(" · ")}</div>
         </div>
-        <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap" style={{ background: status.bg, color: status.color }}>
+        <span className="text-caption font-semibold px-2.5 py-1 rounded-full whitespace-nowrap" style={{ background: status.bg, color: status.color }}>
           {status.label}
         </span>
       </div>
@@ -113,8 +113,8 @@ function RequestCard({ request: r, children }: { request: TestRequest; children:
         ([label, value]) =>
           value && (
             <div key={label}>
-              <div className="text-[11px] text-faint font-semibold uppercase tracking-wide">{label}</div>
-              <p className="text-sm text-text whitespace-pre-wrap break-words">{value}</p>
+              <div className="text-caption text-fg-muted font-semibold uppercase tracking-wide">{label}</div>
+              <p className="text-body text-fg whitespace-pre-wrap break-words">{value}</p>
             </div>
           )
       )}

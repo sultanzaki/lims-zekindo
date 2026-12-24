@@ -28,7 +28,7 @@ function isImage(fileType: string) {
 
 function FileIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B8DB8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-500)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
       <path d="M14 2v6h6" />
     </svg>
@@ -57,29 +57,29 @@ export default function TestAttachmentsPanel({
       {attachments.length > 0 && (
         <div className="flex flex-col gap-1.5">
           {attachments.map((a) => (
-            <div key={a.id} className="flex items-center gap-2.5 bg-white border border-border rounded-[13px] px-3 py-2.5">
+            <div key={a.id} className="flex items-center gap-2.5 bg-card border border-line rounded-control px-3 py-2.5">
               {isImage(a.fileType) && a.url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={a.url} alt={a.fileName} className="w-9 h-9 rounded-[8px] object-cover shrink-0 border border-border-soft" />
+                <img src={a.url} alt={a.fileName} className="w-9 h-9 rounded-control object-cover shrink-0 border border-line-soft" />
               ) : (
-                <div className="w-9 h-9 rounded-[8px] bg-primary-soft flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-control bg-brand-100 flex items-center justify-center shrink-0">
                   <FileIcon />
                 </div>
               )}
               <div className="flex-1 min-w-0">
                 {a.url ? (
-                  <a href={a.url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-primary truncate block">
+                  <a href={a.url} target="_blank" rel="noopener noreferrer" className="text-label font-semibold text-link truncate block">
                     {a.fileName}
                   </a>
                 ) : (
-                  <div className="text-xs font-semibold text-text truncate">{a.fileName}</div>
+                  <div className="text-label font-semibold text-fg truncate">{a.fileName}</div>
                 )}
-                <div className="text-[11px] text-faint mt-0.5">
+                <div className="text-caption text-fg-muted mt-0.5">
                   {formatBytes(a.fileSize)} · {a.uploadedBy}
                 </div>
               </div>
               <form action={deleteTestAttachmentAction.bind(null, sampleId, testId, a.id)}>
-                <button type="submit" className="text-[11px] font-semibold text-danger cursor-pointer shrink-0">
+                <button type="submit" className="text-caption font-semibold text-bad-fg cursor-pointer shrink-0">
                   Remove
                 </button>
               </form>
@@ -96,7 +96,7 @@ export default function TestAttachmentsPanel({
         }}
         className="flex items-center gap-2.5"
       >
-        <label className="flex-1 flex items-center gap-2 text-xs font-medium text-muted border border-dashed border-border rounded-[13px] px-3.5 py-3 cursor-pointer">
+        <label className="flex-1 flex items-center gap-2 text-label font-medium text-fg-muted border border-dashed border-line rounded-control px-3.5 py-3 cursor-pointer">
           <FileIcon />
           <span>Add photo or Excel/CSV file…</span>
           <input
@@ -109,9 +109,9 @@ export default function TestAttachmentsPanel({
             }}
           />
         </label>
-        {pending && <span className="text-[11px] text-muted shrink-0">Uploading…</span>}
+        {pending && <span className="text-caption text-fg-muted shrink-0">Uploading…</span>}
       </form>
-      {state.error && <div className="text-[11px] text-danger">{state.error}</div>}
+      {state.error && <div className="text-caption text-bad-fg">{state.error}</div>}
     </div>
   );
 }

@@ -30,7 +30,7 @@ export default function BusinessUnitPortalRow({
   if (!portalUrl) {
     return (
       <form action={enableBusinessUnitPortalAction.bind(null, buId)}>
-        <button type="submit" className="text-[11px] font-semibold text-primary cursor-pointer whitespace-nowrap">
+        <button type="submit" className="text-caption font-semibold text-link cursor-pointer whitespace-nowrap">
           Enable Client Portal
         </button>
       </form>
@@ -52,7 +52,7 @@ export default function BusinessUnitPortalRow({
               setTimeout(() => setCopied(false), 2000);
             });
           }}
-          className="text-[11px] font-semibold text-primary cursor-pointer whitespace-nowrap"
+          className="text-caption font-semibold text-link cursor-pointer whitespace-nowrap"
         >
           {copied ? "Copied ✓" : "Copy link"}
         </button>
@@ -60,26 +60,26 @@ export default function BusinessUnitPortalRow({
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#25D366] whitespace-nowrap"
+          className="inline-flex items-center gap-1 text-caption font-semibold text-[#25D366] whitespace-nowrap"
         >
           <WhatsAppIcon />
           Share
         </a>
         {confirmingRegen ? (
           <div className="flex items-center gap-2">
-            <span className="text-[10px] text-muted whitespace-nowrap">Invalidate old link?</span>
+            <span className="text-caption text-fg-muted whitespace-nowrap">Invalidate old link?</span>
             <form
               action={regenerateBusinessUnitPortalTokenAction.bind(null, buId)}
               onSubmit={() => setConfirmingRegen(false)}
             >
-              <button type="submit" className="text-[11px] font-semibold text-danger cursor-pointer whitespace-nowrap">
+              <button type="submit" className="text-caption font-semibold text-bad-fg cursor-pointer whitespace-nowrap">
                 Confirm
               </button>
             </form>
             <button
               type="button"
               onClick={() => setConfirmingRegen(false)}
-              className="text-[11px] font-semibold text-muted cursor-pointer whitespace-nowrap"
+              className="text-caption font-semibold text-fg-muted cursor-pointer whitespace-nowrap"
             >
               Cancel
             </button>
@@ -88,14 +88,14 @@ export default function BusinessUnitPortalRow({
           <button
             type="button"
             onClick={() => setConfirmingRegen(true)}
-            className="text-[11px] font-semibold text-muted cursor-pointer whitespace-nowrap"
+            className="text-caption font-semibold text-fg-muted cursor-pointer whitespace-nowrap"
           >
             Regenerate
           </button>
         )}
       </div>
       <form action={disableBusinessUnitPortalAction.bind(null, buId)}>
-        <button type="submit" className="text-[10px] font-medium text-faint cursor-pointer whitespace-nowrap">
+        <button type="submit" className="text-caption font-medium text-fg-muted cursor-pointer whitespace-nowrap">
           Disable portal
         </button>
       </form>

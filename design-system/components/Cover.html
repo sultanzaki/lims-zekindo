@@ -1,0 +1,27 @@
+<!-- @dsCard height=288 -->
+<style>
+body{margin:0;padding:0;background:var(--page)}
+.cover{position:relative;width:960px;height:288px;font-family:var(--font-sans);overflow:hidden}
+svg{position:absolute;left:0;top:0}
+.a{fill:var(--brand-700)}.b{fill:var(--brand-500)}.c{fill:var(--brand-200)}.d{fill:var(--ink-900)}.e{fill:var(--ok-solid)}
+.r{rx:var(--radius-card)}
+.t{position:absolute;left:40px;bottom:32px;width:420px;color:var(--fg)}
+h1{margin:0;font-size:72px;line-height:.95;font-weight:700;letter-spacing:-.03em}
+p{margin:12px 0 0;font-size:14px;color:var(--fg-muted)}
+</style>
+<div class="cover">
+<!-- blocks: brand-700, brand-500, brand-200, ink-900, ok-solid
+     arrangement: modular grid from x=480, bleeding right
+     pattern: tiles cut by radius-card, as the dashboard cards are
+     steps: 16px gap, radius-card -->
+<svg width="960" height="288" viewBox="0 0 960 288">
+<rect class="a r" x="496" y="24" width="208" height="240"/>
+<rect class="b r" x="720" y="24" width="256" height="112"/>
+<rect class="c r" x="720" y="152" width="112" height="112"/>
+<rect class="d r" x="848" y="152" width="128" height="112"/>
+<circle class="c" cx="600" cy="96" r="32"/>
+<rect class="b r" x="520" y="184" width="160" height="56"/>
+<rect class="e r" x="744" y="200" width="64" height="16"/>
+</svg>
+<div class="t"><h1>Zekindo LIMS</h1><p>Calm, dense and clear for daily laboratory work.</p></div>
+</div>

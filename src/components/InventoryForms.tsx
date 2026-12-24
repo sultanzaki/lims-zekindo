@@ -19,7 +19,7 @@ function LabeledField({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-[11px] text-muted">{label}</label>
+      <label className="text-caption text-fg-muted">{label}</label>
       {children}
     </div>
   );
@@ -44,11 +44,11 @@ export function CreateReagentForm({ locations }: { locations: { id: string; labe
   const [state, formAction, pending] = useActionState(createReagentAction, initialState);
   const { ids, addRow, removeRow } = useRepeatableRows();
   return (
-    <form action={formAction} className="flex flex-col gap-2.5 bg-white border border-border rounded-[18px] shadow-card p-4">
-      <div className="text-[13px] font-semibold text-text">Add Reagent / Chemical</div>
+    <form action={formAction} className="flex flex-col gap-2.5 bg-card border border-line rounded-card shadow-raise p-4">
+      <div className="text-body font-semibold text-fg">Add Reagent / Chemical</div>
       {ids.map((id, i) => (
         <div key={id} className="flex flex-col gap-2.5">
-          {i > 0 && <div className="border-t border-border-soft pt-2.5" />}
+          {i > 0 && <div className="border-t border-line-soft pt-2.5" />}
           <div className="flex items-center gap-2">
             <div className="flex-1">
               <LabeledField label="Name">
@@ -56,7 +56,7 @@ export function CreateReagentForm({ locations }: { locations: { id: string; labe
               </LabeledField>
             </div>
             {ids.length > 1 && (
-              <button type="button" onClick={() => removeRow(id)} className="text-xs font-semibold text-danger cursor-pointer shrink-0 self-end mb-1.5">
+              <button type="button" onClick={() => removeRow(id)} className="text-label font-semibold text-bad-fg cursor-pointer shrink-0 self-end mb-1.5">
                 Remove
               </button>
             )}
@@ -90,10 +90,10 @@ export function CreateReagentForm({ locations }: { locations: { id: string; labe
           </div>
         </div>
       ))}
-      <button type="button" onClick={addRow} className="self-start text-xs font-semibold text-primary cursor-pointer">
+      <button type="button" onClick={addRow} className="self-start text-label font-semibold text-link cursor-pointer">
         + Add another
       </button>
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending} size="sm">
         {pending ? "Adding…" : ids.length > 1 ? `Add ${ids.length} Reagents` : "Add Reagent"}
       </Button>
@@ -105,11 +105,11 @@ export function CreateEquipmentForm({ locations }: { locations: { id: string; la
   const [state, formAction, pending] = useActionState(createEquipmentAction, initialState);
   const { ids, addRow, removeRow } = useRepeatableRows();
   return (
-    <form action={formAction} className="flex flex-col gap-2.5 bg-white border border-border rounded-[18px] shadow-card p-4">
-      <div className="text-[13px] font-semibold text-text">Add Equipment</div>
+    <form action={formAction} className="flex flex-col gap-2.5 bg-card border border-line rounded-card shadow-raise p-4">
+      <div className="text-body font-semibold text-fg">Add Equipment</div>
       {ids.map((id, i) => (
         <div key={id} className="flex flex-col gap-2.5">
-          {i > 0 && <div className="border-t border-border-soft pt-2.5" />}
+          {i > 0 && <div className="border-t border-line-soft pt-2.5" />}
           <div className="grid grid-cols-2 gap-2.5">
             <LabeledField label="Equipment name">
               <input name="name" placeholder="e.g. Autoclave" required className={inputClassSm} />
@@ -123,16 +123,16 @@ export function CreateEquipmentForm({ locations }: { locations: { id: string; la
             </LabeledField>
           </div>
           {ids.length > 1 && (
-            <button type="button" onClick={() => removeRow(id)} className="self-start text-xs font-semibold text-danger cursor-pointer">
+            <button type="button" onClick={() => removeRow(id)} className="self-start text-label font-semibold text-bad-fg cursor-pointer">
               Remove
             </button>
           )}
         </div>
       ))}
-      <button type="button" onClick={addRow} className="self-start text-xs font-semibold text-primary cursor-pointer">
+      <button type="button" onClick={addRow} className="self-start text-label font-semibold text-link cursor-pointer">
         + Add another
       </button>
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending} size="sm">
         {pending ? "Adding…" : ids.length > 1 ? `Add ${ids.length} Equipment` : "Add Equipment"}
       </Button>

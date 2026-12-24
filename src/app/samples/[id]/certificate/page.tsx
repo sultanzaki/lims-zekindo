@@ -28,7 +28,7 @@ export default async function CertificatePage({
   const qrDataUrl = await QRCode.toDataURL(verifyUrl ?? `COA-${sample.id}`, { margin: 0, width: 200 });
 
   return (
-    <div className="min-h-screen print:min-h-0 flex flex-col items-center bg-page-bg print:bg-white print:block">
+    <div className="min-h-screen print:min-h-0 flex flex-col items-center bg-page print:bg-card print:block">
       <div className="no-print w-full">
         <BackHeader title="Certificate of Analysis" backHref={`/samples/${id}`} />
       </div>

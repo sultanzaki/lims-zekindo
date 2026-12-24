@@ -39,7 +39,7 @@ export default async function ReagentLabelPage({
   const qrDataUrl = await QRCode.toDataURL(`/inventory/reagents/${reagent.id}`, { margin: 1, width: 240 });
 
   return (
-    <div className="min-h-screen print:min-h-0 flex flex-col bg-white">
+    <div className="min-h-screen print:min-h-0 flex flex-col bg-card">
       <div className="no-print">
         <BackHeader title="Reagent Label" backHref={`/inventory/reagents/${reagent.id}`} />
       </div>

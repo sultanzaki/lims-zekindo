@@ -1,20 +1,21 @@
 export type ButtonVariant = "primary" | "secondary" | "outlineDanger" | "success" | "ghost";
 export type ButtonSize = "md" | "sm";
 
+// Same look as components/ds/Button, with the full-width phone sizes these screens need.
 const base =
-  "inline-flex items-center justify-center gap-1.5 font-semibold rounded-full transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.975]";
+  "inline-flex items-center justify-center gap-2 rounded-control font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-primary text-white hover:bg-primary-dark shadow-glow-primary",
-  secondary: "bg-white text-primary-dark border border-primary-soft hover:bg-primary-soft",
-  outlineDanger: "bg-white text-danger border border-danger/30 hover:bg-danger-bg",
-  success: "bg-success text-white hover:bg-success-dark",
-  ghost: "bg-chip-bg text-text hover:bg-border-soft",
+  primary: "bg-action text-action-fg hover:bg-action-hover",
+  secondary: "bg-card text-fg-secondary border border-line hover:border-line-strong hover:bg-page",
+  outlineDanger: "bg-card text-bad-fg border border-bad-solid/30 hover:bg-bad-bg",
+  success: "bg-ok-solid text-action-fg hover:brightness-110",
+  ghost: "bg-sunken text-fg hover:bg-line",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  md: "text-[15px] py-4 px-5 min-h-[50px] md:text-[13px] md:py-2.5 md:px-4 md:min-h-[38px]",
-  sm: "text-xs py-2.5 px-4 min-h-[38px] md:py-2 md:px-3.5 md:min-h-[34px]",
+  md: "text-heading py-3 px-5 min-h-12 md:text-body md:py-2 md:px-4 md:min-h-10",
+  sm: "text-label py-2 px-4 min-h-10 md:px-3 md:min-h-8",
 };
 
 export function buttonClass(

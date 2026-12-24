@@ -55,9 +55,9 @@ export default function TestResultForm({
   const categoricalOptions = isCategorical ? parseOptionList(resultConfig.categoricalOptions) : [];
 
   const verdict = manual ? null : parseVerdict({ ...resultConfig, spec }, result || null);
-  const liveBorder = verdict === "Fail" ? "#D0021B" : verdict === "Pass" ? "#28A745" : "#E3EAEF";
-  const liveVerdictBg = verdict === "Fail" ? "#FDECEA" : "#E6F4EA";
-  const liveVerdictColor = verdict === "Fail" ? "#B00016" : "#1E7A34";
+  const liveBorder = verdict === "Fail" ? "var(--color-bad-solid)" : verdict === "Pass" ? "var(--color-ok-solid)" : "var(--color-line)";
+  const liveVerdictBg = verdict === "Fail" ? "var(--color-bad-bg)" : "var(--color-ok-bg)";
+  const liveVerdictColor = verdict === "Fail" ? "var(--color-bad-fg)" : "var(--color-ok-fg)";
   const liveVerdictLabel = verdict === "Fail" ? "Out of spec" : "In spec";
 
   const belowLimit = result.startsWith("<");
@@ -86,20 +86,20 @@ export default function TestResultForm({
 
       <div className="px-5 md:px-8 pt-4.5 flex flex-col gap-3.5 md:max-w-[640px] md:w-full">
         <div
-          className="bg-white border-[1.5px] rounded-[14px] px-4 py-4 flex items-center justify-between gap-3 transition-colors duration-200"
+          className="bg-card border-[1.5px] rounded-card px-4 py-4 flex items-center justify-between gap-3 transition-colors duration-200"
           style={{ borderColor: liveBorder }}
         >
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] text-faint tracking-wide uppercase font-semibold">
+            <div className="text-caption text-fg-muted tracking-wide uppercase font-semibold">
               {isMulti ? "Final reported value" : "Measured value"}
             </div>
             <div className="flex items-baseline gap-2 mt-1">
               {isText ? (
-                <span className="text-sm text-faint">Enter the observation below</span>
+                <span className="text-body text-fg-muted">Enter the observation below</span>
               ) : qualitative || isCategorical ? (
                 <span
-                  className="text-[32px] font-bold font-mono-data leading-none"
-                  style={{ color: result ? "#111111" : "#C2D2DB" }}
+                  className="text-display font-bold font-mono-data leading-none"
+                  style={{ color: result ? "var(--color-fg)" : "var(--color-line-strong)" }}
                 >
                   {result || "—"}
                 </span>
@@ -110,16 +110,16 @@ export default function TestResultForm({
                   placeholder="—"
                   value={result}
                   onChange={(e) => handleNumberChange(e.target.value)}
-                  className="field-plain text-[32px] font-bold font-mono-data leading-none w-full min-w-0 bg-transparent border-none outline-none p-0 placeholder:text-[#C2D2DB]"
-                  style={{ color: "#111111" }}
+                  className="field-plain text-display font-bold font-mono-data leading-none w-full min-w-0 bg-transparent border-none outline-none p-0 placeholder:text-line-strong"
+                  style={{ color: "var(--color-fg)" }}
                 />
               )}
-              {unit && !isText && <span className="text-sm text-muted font-medium shrink-0">{unit}</span>}
+              {unit && !isText && <span className="text-body text-fg-muted font-medium shrink-0">{unit}</span>}
             </div>
           </div>
           {verdict && (
             <span
-              className="text-[13px] font-bold px-3.5 py-1.5 rounded-full whitespace-nowrap shrink-0"
+              className="text-body font-bold px-3.5 py-1.5 rounded-full whitespace-nowrap shrink-0"
               style={{ background: liveVerdictBg, color: liveVerdictColor }}
             >
               {liveVerdictLabel}
@@ -147,11 +147,11 @@ export default function TestResultForm({
                   key={opt}
                   type="button"
                   onClick={() => setResult(opt)}
-                  className="text-center text-sm font-semibold px-4 py-3.5 rounded-xl border-[1.5px] cursor-pointer min-h-[50px] transition-colors duration-150"
+                  className="text-center text-body font-semibold px-4 py-3.5 rounded-control border-[1.5px] cursor-pointer min-h-[50px] transition-colors duration-150"
                   style={{
-                    background: active ? "#2B8DB8" : "#FFFFFF",
-                    color: active ? "#ffffff" : "#444444",
-                    borderColor: active ? "#2B8DB8" : "#E3EAEF",
+                    background: active ? "var(--color-brand-500)" : "var(--color-card)",
+                    color: active ? "var(--color-action-fg)" : "var(--color-fg-secondary)",
+                    borderColor: active ? "var(--color-brand-500)" : "var(--color-line)",
                   }}
                 >
                   {opt}
@@ -168,11 +168,11 @@ export default function TestResultForm({
                   key={opt}
                   type="button"
                   onClick={() => setResult(opt)}
-                  className="flex-1 text-center text-sm font-semibold px-2 py-3.5 rounded-xl border-[1.5px] cursor-pointer min-h-[50px] transition-colors duration-150"
+                  className="flex-1 text-center text-body font-semibold px-2 py-3.5 rounded-control border-[1.5px] cursor-pointer min-h-[50px] transition-colors duration-150"
                   style={{
-                    background: active ? "#2B8DB8" : "#FFFFFF",
-                    color: active ? "#ffffff" : "#444444",
-                    borderColor: active ? "#2B8DB8" : "#E3EAEF",
+                    background: active ? "var(--color-brand-500)" : "var(--color-card)",
+                    color: active ? "var(--color-action-fg)" : "var(--color-fg-secondary)",
+                    borderColor: active ? "var(--color-brand-500)" : "var(--color-line)",
                   }}
                 >
                   {opt}
@@ -184,11 +184,11 @@ export default function TestResultForm({
           <button
             type="button"
             onClick={toggleBelowLimit}
-            className="self-start text-[13px] font-semibold px-3.5 py-2 rounded-full border-[1.5px] cursor-pointer transition-colors duration-150"
+            className="self-start text-body font-semibold px-3.5 py-2 rounded-full border-[1.5px] cursor-pointer transition-colors duration-150"
             style={{
-              background: belowLimit ? "#2B8DB8" : "#FFFFFF",
-              color: belowLimit ? "#ffffff" : "#444444",
-              borderColor: belowLimit ? "#2B8DB8" : "#E3EAEF",
+              background: belowLimit ? "var(--color-brand-500)" : "var(--color-card)",
+              color: belowLimit ? "var(--color-action-fg)" : "var(--color-fg-secondary)",
+              borderColor: belowLimit ? "var(--color-brand-500)" : "var(--color-line)",
             }}
           >
             {belowLimit ? "✓ " : ""}Below detection limit (&lt;)
@@ -199,7 +199,7 @@ export default function TestResultForm({
           <button
             type="button"
             onClick={() => setResult(WORKSHEET_RESULT)}
-            className="self-start text-[13px] font-semibold text-primary cursor-pointer"
+            className="self-start text-body font-semibold text-link cursor-pointer"
           >
             Use the worksheet as the result
           </button>
@@ -217,7 +217,7 @@ export default function TestResultForm({
       </div>
 
       <div className="px-5 pb-28 md:pb-7 pt-3 mt-auto">
-        {state.error && <div className="text-xs font-medium text-danger mb-3">{state.error}</div>}
+        {state.error && <div className="text-label font-medium text-bad-fg mb-3">{state.error}</div>}
         <Button type="submit" disabled={pending || !result}>
           {pending ? (
             <span className="inline-flex items-center gap-2 justify-center">
