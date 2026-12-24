@@ -15,7 +15,7 @@ export default async function ChangePasswordPage() {
           <ChangePasswordForm />
         </Panel>
         <Panel title="A good password">
-          <ul className="list-disc pl-4 text-[13px] text-muted flex flex-col gap-1.5">
+          <ul className="list-disc pl-4 text-body text-fg-muted flex flex-col gap-1.5">
             <li>At least 8 characters, longer is better.</li>
             <li>Not used on another site.</li>
             <li>Never shared: your password is your electronic signature.</li>

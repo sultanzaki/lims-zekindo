@@ -30,8 +30,8 @@ export function clientStageLabel(status: string): string {
 }
 
 export function clientStageColors(status: string): { bg: string; color: string } {
-  if (status === "Rejected") return { bg: "#FDECEA", color: "#B00016" };
-  if (status === "Complete") return { bg: "#E6F4EA", color: "#1E7A34" };
+  if (status === "Rejected") return { bg: "var(--color-bad-bg)", color: "var(--color-bad-fg)" };
+  if (status === "Complete") return { bg: "var(--color-ok-bg)", color: "var(--color-ok-fg)" };
   const idx = stageIndexFor(status);
-  return idx >= 2 ? { bg: "#FEF3E0", color: "#9A6100" } : { bg: "#E8F4FA", color: "#1A5F7A" };
+  return idx >= 2 ? { bg: "var(--color-warn-bg)", color: "var(--color-warn-fg)" } : { bg: "var(--color-brand-100)", color: "var(--color-brand-700)" };
 }

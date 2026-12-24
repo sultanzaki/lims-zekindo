@@ -16,12 +16,12 @@ export default function ResetPasswordButton({ userId }: { userId: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="text-[11px] font-semibold text-primary cursor-pointer disabled:opacity-60"
+        className="text-caption font-semibold text-link cursor-pointer disabled:opacity-60"
       >
         {pending ? "Resetting…" : "Reset password"}
       </button>
       {state.tempPassword && (
-        <div className="text-[10px] text-success-dark">New temp password: <strong>{state.tempPassword}</strong></div>
+        <div className="text-caption text-ok-fg">New temp password: <strong>{state.tempPassword}</strong></div>
       )}
     </form>
   );

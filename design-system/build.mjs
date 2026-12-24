@@ -26,6 +26,7 @@ const usage = {
   link: "Brand coloured text on page or card.", focus: "Focus ring.",
   "ok-bg": "Success background.", "ok-fg": "Success text on ok-bg or card.", "ok-solid": "Approve button fill, under action-fg.",
   "warn-bg": "Waiting or caution background.", "warn-fg": "Caution text on warn-bg or card.", "warn-solid": "Solid caution fill, under action-fg.",
+  "warn-accent": "Amber for dots and bars only. Never text.",
   "bad-bg": "Error background.", "bad-fg": "Error text on bad-bg or card.", "bad-solid": "Reject button fill and invalid borders.",
 };
 const colors = pick("color-").map(([name, v]) => ({

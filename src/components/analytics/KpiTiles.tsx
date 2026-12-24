@@ -1,10 +1,10 @@
 import type { getKpiSummary } from "@/lib/analytics";
 
 function severityColor(value: number | null, goodAt: number, warnAt: number): string {
-  if (value === null) return "#0B0B0B";
-  if (value >= goodAt) return "#1E7A34";
-  if (value >= warnAt) return "#9A6100";
-  return "#B00016";
+  if (value === null) return "var(--color-fg)";
+  if (value >= goodAt) return "var(--color-ok-fg)";
+  if (value >= warnAt) return "var(--color-warn-fg)";
+  return "var(--color-bad-fg)";
 }
 
 function Tile({
@@ -19,12 +19,12 @@ function Tile({
   sub?: string;
 }) {
   return (
-    <div className="bg-white border border-border rounded-[16px] shadow-card-sm px-4 py-3.5 flex flex-col gap-1">
-      <span className="text-[11px] font-semibold text-muted">{label}</span>
-      <span className="text-[26px] font-bold tracking-tight leading-none" style={{ color: valueColor ?? "#0B0B0B" }}>
+    <div className="bg-card border border-line rounded-card shadow-raise px-4 py-3.5 flex flex-col gap-1">
+      <span className="text-caption font-semibold text-fg-muted">{label}</span>
+      <span className="text-display font-bold tracking-tight leading-none" style={{ color: valueColor ?? "var(--color-fg)" }}>
         {value}
       </span>
-      {sub && <span className="text-[11px] text-faint mt-0.5">{sub}</span>}
+      {sub && <span className="text-caption text-fg-muted mt-0.5">{sub}</span>}
     </div>
   );
 }
@@ -49,17 +49,17 @@ export default function KpiTiles({ kpi }: { kpi: Awaited<ReturnType<typeof getKp
       <Tile
         label="Open & overdue"
         value={String(kpi.overdueOpenCount)}
-        valueColor={kpi.overdueOpenCount > 0 ? "#B00016" : "#1E7A34"}
+        valueColor={kpi.overdueOpenCount > 0 ? "var(--color-bad-fg)" : "var(--color-ok-fg)"}
       />
       <Tile
         label="Equipment overdue"
         value={String(kpi.equipmentOverdue)}
-        valueColor={kpi.equipmentOverdue > 0 ? "#B00016" : "#1E7A34"}
+        valueColor={kpi.equipmentOverdue > 0 ? "var(--color-bad-fg)" : "var(--color-ok-fg)"}
       />
       <Tile
         label="Reagent alerts"
         value={String(kpi.reagentAlertCount)}
-        valueColor={kpi.reagentAlertCount > 0 ? "#9A6100" : "#1E7A34"}
+        valueColor={kpi.reagentAlertCount > 0 ? "var(--color-warn-fg)" : "var(--color-ok-fg)"}
       />
     </div>
   );

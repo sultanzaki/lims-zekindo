@@ -29,7 +29,7 @@ export default async function AdminBusinessUnitsPage() {
   }));
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
+    <div className="min-h-screen flex flex-col bg-page md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <BackHeader title="Business Units" backHref="/profile" hideDesktop />
       <BusinessUnitsListClient
         insights={

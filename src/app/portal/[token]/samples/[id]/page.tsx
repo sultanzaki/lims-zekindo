@@ -13,10 +13,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 function NotFoundScreen() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-page-bg px-6 text-center gap-3">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-page px-6 text-center gap-3">
       <Image src="/zekindo-logo.png" alt="Zekindo Chemicals" width={90} height={30} style={{ height: 30, width: "auto" }} priority />
-      <div className="text-sm font-semibold text-text mt-2">Sample not found</div>
-      <div className="text-xs text-muted max-w-xs">
+      <div className="text-body font-semibold text-fg mt-2">Sample not found</div>
+      <div className="text-label text-fg-muted max-w-xs">
         This sample doesn&apos;t exist or isn&apos;t part of this portal. Please contact the lab if you believe this is a mistake.
       </div>
     </div>
@@ -50,7 +50,7 @@ export default async function BusinessUnitPortalSamplePage({
   const view = await preparePublicSampleView(sample);
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg">
+    <div className="min-h-screen flex flex-col bg-page">
       <PublicPageHeader label={`${bu.name} — Sample Portal`} />
       <div className="flex-1 flex flex-col gap-4 px-5 pt-6 pb-8 max-w-md mx-auto w-full">
         <PublicSampleCard
@@ -61,13 +61,13 @@ export default async function BusinessUnitPortalSamplePage({
 
         <Link
           href={`/portal/${token}`}
-          className="inline-flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-primary py-1"
+          className="inline-flex items-center justify-center gap-1.5 text-center text-label font-semibold text-link py-1"
         >
           <BackArrowIcon />
           Back to all samples
         </Link>
 
-        <div className="text-center text-[10px] text-faint tracking-wide">
+        <div className="text-center text-caption text-fg-muted tracking-wide">
           Powered by Product Specialist Microbiology
         </div>
       </div>

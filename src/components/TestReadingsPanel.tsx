@@ -54,26 +54,26 @@ export default function TestReadingsPanel({
         </SectionLabel>
 
         {readings.length === 0 ? (
-          <div className="text-xs text-muted border border-dashed border-border rounded-[10px] p-3 text-center">
+          <div className="text-label text-fg-muted border border-dashed border-line rounded-control p-3 text-center">
             No readings recorded yet — add the first one below.
           </div>
         ) : (
           <div className="flex flex-col gap-1.5">
             {readings.map((r) => (
-              <div key={r.id} className="flex items-center justify-between gap-2 bg-surface border border-border rounded-[10px] px-3 py-2 text-xs">
+              <div key={r.id} className="flex items-center justify-between gap-2 bg-card border border-line rounded-control px-3 py-2 text-label">
                 <div className="flex flex-col gap-0.5">
-                  <div className="font-semibold text-text">
+                  <div className="font-semibold text-fg">
                     {r.value} {unit}
-                    {r.replicateIndex && <span className="text-muted font-normal"> · Rep {r.replicateIndex}</span>}
-                    {r.intervalLabel && <span className="text-muted font-normal"> · {r.intervalLabel}</span>}
+                    {r.replicateIndex && <span className="text-fg-muted font-normal"> · Rep {r.replicateIndex}</span>}
+                    {r.intervalLabel && <span className="text-fg-muted font-normal"> · {r.intervalLabel}</span>}
                   </div>
-                  <div className="text-[10px] text-faint">
+                  <div className="text-caption text-fg-muted">
                     {r.enteredBy} · {formatDateTime(r.takenAt)}
                   </div>
-                  {r.note && <div className="text-[11px] text-muted">{r.note}</div>}
+                  {r.note && <div className="text-caption text-fg-muted">{r.note}</div>}
                 </div>
                 <form action={deleteTestReadingAction.bind(null, sampleId, testId, r.id)}>
-                  <button type="submit" className="text-[11px] font-semibold text-danger cursor-pointer shrink-0">
+                  <button type="submit" className="text-caption font-semibold text-bad-fg cursor-pointer shrink-0">
                     Remove
                   </button>
                 </form>
@@ -83,8 +83,8 @@ export default function TestReadingsPanel({
         )}
       </div>
 
-      <form action={formAction} className="flex flex-col gap-2 bg-white border border-border rounded-[10px] p-3">
-        <div className="text-[11px] font-semibold text-text">New Reading</div>
+      <form action={formAction} className="flex flex-col gap-2 bg-card border border-line rounded-control p-3">
+        <div className="text-caption font-semibold text-fg">New Reading</div>
         <div className="grid grid-cols-2 gap-2">
           {checkpoints.length > 0 && (
             <select name="intervalLabel" required className={inputClassSm}>
@@ -110,16 +110,16 @@ export default function TestReadingsPanel({
           />
         </div>
         <input name="note" placeholder="Note (optional)" className={inputClassSm} />
-        {state.error && <div className="text-[11px] text-danger">{state.error}</div>}
+        {state.error && <div className="text-caption text-bad-fg">{state.error}</div>}
         <Button type="submit" disabled={pending} variant="secondary" size="sm">
           {pending ? "Adding…" : "Add Reading"}
         </Button>
       </form>
 
       {suggestedAverage && (
-        <div className="text-[11px] text-muted">
+        <div className="text-caption text-fg-muted">
           Suggested average of {numericValues.length} numeric reading{numericValues.length > 1 ? "s" : ""}:{" "}
-          <span className="font-semibold text-text">{suggestedAverage} {unit}</span> — enter the final reported result below.
+          <span className="font-semibold text-fg">{suggestedAverage} {unit}</span> — enter the final reported result below.
         </div>
       )}
     </div>

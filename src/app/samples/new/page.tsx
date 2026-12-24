@@ -55,10 +55,10 @@ export default async function NewSamplePage({ searchParams }: { searchParams: Pr
   const testPanels = testPanelRows.map((p) => ({ id: p.id, name: p.name, testCatalogIds: p.testCatalogIds as string[] }));
 
   return (
-    <div className="min-h-screen flex flex-col bg-white md:bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
+    <div className="min-h-screen flex flex-col bg-card md:bg-page md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <BackHeader title="New Sample" backHref={request ? "/requests" : project ? `/projects/${project.id}` : "/dashboard"} />
       <div className="md:flex-1 md:w-full md:max-w-[1680px] md:mx-auto md:grid md:grid-cols-[minmax(0,1fr)_360px] md:items-start md:gap-6 md:px-9 md:py-6">
-        <div className="flex flex-col md:bg-white md:border md:border-border md:rounded-2xl md:shadow-card md:min-w-0">
+        <div className="flex flex-col md:bg-card md:border md:border-line md:rounded-card md:shadow-raise md:min-w-0">
       <NewSampleForm
         nextSampleId={nextSampleId}
         defaultCollectedBy={user.name}

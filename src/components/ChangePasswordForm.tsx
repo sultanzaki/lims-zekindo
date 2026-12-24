@@ -12,7 +12,7 @@ export default function ChangePasswordForm() {
 
   if (state.success) {
     return (
-      <div className="text-sm font-medium text-success-dark bg-success-bg border border-success/30 rounded-[18px] p-4">
+      <div className="text-body font-medium text-ok-fg bg-ok-bg border border-ok-solid/30 rounded-card p-4">
         Password updated. Use your new password next time you sign in.
       </div>
     );
@@ -23,7 +23,7 @@ export default function ChangePasswordForm() {
       <PasswordField label="Current Password" name="currentPassword" />
       <PasswordField label="New Password" name="newPassword" />
       <PasswordField label="Confirm New Password" name="confirmPassword" />
-      {state.error && <div className="text-xs font-medium text-danger">{state.error}</div>}
+      {state.error && <div className="text-label font-medium text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending}>
         {pending ? "Updating…" : "Update Password"}
       </Button>

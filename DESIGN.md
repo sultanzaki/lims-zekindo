@@ -15,11 +15,15 @@ components in `src/components/ds/`.
 - Cards use `rounded-card` and `shadow-raise`; controls use `rounded-control`.
 - Status colours come from `SAMPLE_STATUS_TONE`, not from each screen.
 
-## Migration
+## In the app
 
-Existing screens still use the older `--color-*` variables and their own
-classes. They move to these components one area at a time; the old variables are
-removed when nothing uses them.
+Every screen uses these tokens; the old `--color-primary` style variables are gone.
+In `style` props and SVG attributes write `var(--color-action)`, not a hex value.
+`warn-accent` is for dots and bars only.
+
+Still on literal values: email templates, the share image and manifest, the mascot,
+WhatsApp green, the dark scanner accents and the sizes on printed labels and
+certificates. `components/ui/*` keeps the full-width phone sizes on top of the same tokens.
 
 ## Claude design system
 

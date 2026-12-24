@@ -18,10 +18,10 @@ export default async function WorksheetPage({ params }: { params: Promise<{ id: 
   const editable = test.status === "pending";
 
   return (
-    <div className="h-dvh flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
+    <div className="h-dvh flex flex-col bg-page md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <BackHeader title={test.name} backHref={editable ? `/samples/${id}/tests/${testId}` : `/samples/${id}`} />
       <div className="flex-1 min-h-0 flex flex-col gap-2 px-4 md:px-6 pt-3 pb-24 md:pb-4 overflow-auto">
-        <div className="text-xs text-muted">
+        <div className="text-label text-fg-muted">
           {id}
           {test.worksheet && ` · last saved by ${test.worksheet.updatedBy}`}
           {!editable && " · locked after submission"}

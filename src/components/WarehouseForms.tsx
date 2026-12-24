@@ -18,8 +18,8 @@ export function CreateStorageLocationForm({
 } = {}) {
   const [state, formAction, pending] = useActionState(createStorageLocationAction, initialState);
   return (
-    <form action={formAction} className="flex flex-col gap-2.5 bg-white border border-border rounded-[18px] shadow-card p-4">
-      <div className="text-[13px] font-semibold text-text">
+    <form action={formAction} className="flex flex-col gap-2.5 bg-card border border-line rounded-card shadow-raise p-4">
+      <div className="text-body font-semibold text-fg">
         {fixedParentId ? `Add Sub-location in "${fixedParentLabel}"` : "Add Location"}
       </div>
       <input
@@ -41,7 +41,7 @@ export function CreateStorageLocationForm({
         </select>
       ) : null}
       <input name="notes" placeholder="Notes (optional)" className={inputClassSm} />
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending} size="sm">
         {pending ? "Adding…" : "Add Location"}
       </Button>

@@ -3,10 +3,10 @@ import { createHash, randomBytes, randomInt } from "crypto";
 export const OPEN_REQUEST_STATUSES = ["New", "Needs Info"];
 
 export const REQUEST_STATUS_STYLE: Record<string, { label: string; bg: string; color: string }> = {
-  New: { label: "Waiting for review", bg: "#E8F4FA", color: "#1F6A8A" },
-  "Needs Info": { label: "More information needed", bg: "#FEF3E0", color: "#9A6100" },
-  Accepted: { label: "Accepted", bg: "#E6F4EA", color: "#1E7A34" },
-  Rejected: { label: "Declined", bg: "#FDECEA", color: "#B00016" },
+  New: { label: "Waiting for review", bg: "var(--color-brand-100)", color: "var(--color-brand-700)" },
+  "Needs Info": { label: "More information needed", bg: "var(--color-warn-bg)", color: "var(--color-warn-fg)" },
+  Accepted: { label: "Accepted", bg: "var(--color-ok-bg)", color: "var(--color-ok-fg)" },
+  Rejected: { label: "Declined", bg: "var(--color-bad-bg)", color: "var(--color-bad-fg)" },
 };
 
 // Limits for the public form, per rolling hour.

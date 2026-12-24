@@ -38,17 +38,17 @@ export function ProjectDetailsForm({
         <input id="targetDate" name="targetDate" type="date" defaultValue={project?.targetDate} className={inputClass} />
       </Field>
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="text-xs font-semibold text-text mb-1.5">Members</legend>
+        <legend className="text-label font-semibold text-fg mb-1.5">Members</legend>
         <div className="grid gap-1.5 sm:grid-cols-2">
           {people.map((p) => (
-            <label key={p.id} className="flex items-center gap-2 text-[13px] text-text">
+            <label key={p.id} className="flex items-center gap-2 text-body text-fg">
               <input type="checkbox" name="memberIds" value={p.id} defaultChecked={project?.memberIds.includes(p.id)} />
               {p.name}
             </label>
           ))}
         </div>
       </fieldset>
-      {state.error && <div className="text-xs font-medium text-danger">{state.error}</div>}
+      {state.error && <div className="text-label font-medium text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending}>{project ? "Save Changes" : "Create Project"}</Button>
     </form>
   );
@@ -68,7 +68,7 @@ export function AddSampleForm({ projectId, samples }: { projectId: string; sampl
         </select>
         <Button type="submit" size="sm" fullWidth={false} disabled={pending}>Add</Button>
       </div>
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
     </form>
   );
 }
@@ -82,7 +82,7 @@ export function ProjectStatusForm({ projectId, done, conclusion }: { projectId: 
       {!done && (
         <textarea name="conclusion" rows={4} maxLength={4000} defaultValue={conclusion} aria-label="Conclusion" placeholder="Final conclusion of the project" className={inputClassSm} />
       )}
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
       <Button type="submit" size="sm" variant={done ? "secondary" : "success"} disabled={pending}>
         {done ? "Reopen Project" : "Close Project"}
       </Button>

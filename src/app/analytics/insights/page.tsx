@@ -9,7 +9,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import type { Metadata } from "next";
 
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="text-[11px] text-faint leading-relaxed -mt-1.5">{children}</p>;
+  return <p className="text-caption text-fg-muted leading-relaxed -mt-1.5">{children}</p>;
 }
 
 export const metadata: Metadata = { title: "Advanced Insights" };
@@ -34,12 +34,12 @@ export default async function InsightsPage() {
           </Note>
           <div className="mt-2.5 flex flex-col gap-2">
             {predictions.map((p) => (
-              <div key={p.sampleType} className="bg-white border border-border rounded-2xl shadow-card-sm px-3.5 py-3">
+              <div key={p.sampleType} className="bg-card border border-line rounded-card shadow-raise px-3.5 py-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-text">{p.sampleType}</span>
-                  <span className="text-sm font-bold text-primary font-mono-data">~{p.predictedHours}h</span>
+                  <span className="text-body font-semibold text-fg">{p.sampleType}</span>
+                  <span className="text-body font-bold text-link font-mono-data">~{p.predictedHours}h</span>
                 </div>
-                <div className="text-[11px] text-muted mt-1">
+                <div className="text-caption text-fg-muted mt-1">
                   Target {p.targetHours}h
                   {p.historicalAvgHours !== null && ` · Historical avg ${p.historicalAvgHours}h (n=${p.historicalSampleSize})`}
                   {p.historicalAvgHours === null && " · No completed history yet, using target"}
@@ -64,18 +64,18 @@ export default async function InsightsPage() {
               <Link
                 key={a.testId}
                 href={`/samples/${a.sampleId}`}
-                className="bg-white border border-warning/40 rounded-2xl shadow-card-sm px-3.5 py-3 block"
+                className="bg-card border border-warn-accent/40 rounded-card shadow-raise px-3.5 py-3 block"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-text">{a.testName}</span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-warning-bg text-warning-dark whitespace-nowrap">
+                  <span className="text-body font-semibold text-fg">{a.testName}</span>
+                  <span className="text-caption font-bold px-2 py-0.5 rounded-full bg-warn-bg text-warn-fg whitespace-nowrap">
                     z = {a.zScore}
                   </span>
                 </div>
-                <div className="text-[11px] text-muted mt-1">
+                <div className="text-caption text-fg-muted mt-1">
                   Result {a.result} {a.unit} · historical mean {a.mean} ± {a.stddev} {a.unit}
                 </div>
-                <div className="text-[11px] text-faint mt-0.5">
+                <div className="text-caption text-fg-muted mt-0.5">
                   {a.sampleId} · {formatDateTime(a.submittedAt)}
                 </div>
               </Link>
@@ -92,26 +92,26 @@ export default async function InsightsPage() {
           </Note>
           <div className="mt-2.5 flex flex-col gap-2">
             {technicians.map((t) => (
-              <div key={t.userId} className="bg-white border border-border rounded-2xl shadow-card-sm px-3.5 py-3">
+              <div key={t.userId} className="bg-card border border-line rounded-card shadow-raise px-3.5 py-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-text">{t.name}</span>
-                  <span className="text-[11px] text-muted">{t.testsSubmitted} test{t.testsSubmitted === 1 ? "" : "s"}</span>
+                  <span className="text-body font-semibold text-fg">{t.name}</span>
+                  <span className="text-caption text-fg-muted">{t.testsSubmitted} test{t.testsSubmitted === 1 ? "" : "s"}</span>
                 </div>
                 <div className="flex items-center gap-4 mt-1.5">
-                  <div className="text-[11px]">
-                    <span className="text-faint">On-time </span>
+                  <div className="text-caption">
+                    <span className="text-fg-muted">On-time </span>
                     <span
                       className="font-bold"
-                      style={{ color: t.onTimeRate === null ? "#5B6B74" : t.onTimeRate >= 90 ? "#1E7A34" : t.onTimeRate >= 75 ? "#9A6100" : "#B00016" }}
+                      style={{ color: t.onTimeRate === null ? "var(--color-fg-secondary)" : t.onTimeRate >= 90 ? "var(--color-ok-fg)" : t.onTimeRate >= 75 ? "var(--color-warn-fg)" : "var(--color-bad-fg)" }}
                     >
                       {t.onTimeRate === null ? "—" : `${t.onTimeRate}%`}
                     </span>
                   </div>
-                  <div className="text-[11px]">
-                    <span className="text-faint">Out-of-spec </span>
+                  <div className="text-caption">
+                    <span className="text-fg-muted">Out-of-spec </span>
                     <span
                       className="font-bold"
-                      style={{ color: t.outOfSpecRate === null ? "#5B6B74" : t.outOfSpecRate <= 5 ? "#1E7A34" : t.outOfSpecRate <= 15 ? "#9A6100" : "#B00016" }}
+                      style={{ color: t.outOfSpecRate === null ? "var(--color-fg-secondary)" : t.outOfSpecRate <= 5 ? "var(--color-ok-fg)" : t.outOfSpecRate <= 15 ? "var(--color-warn-fg)" : "var(--color-bad-fg)" }}
                     >
                       {t.outOfSpecRate === null ? "—" : `${t.outOfSpecRate}%`}
                     </span>

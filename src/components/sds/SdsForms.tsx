@@ -39,14 +39,14 @@ export function SdsForm({ documentId, values }: { documentId: string | null; val
       <input id={name} name={name} defaultValue={value} className={inputClass} {...extra} />
     </Field>
   );
-  const card = "bg-white border border-border rounded-2xl shadow-card p-4 flex flex-col gap-4";
+  const card = "bg-card border border-line rounded-card shadow-raise p-4 flex flex-col gap-4";
 
   return (
     // Cancelling the reset keeps what was typed when the server returns an error.
     <form action={formAction} onReset={(e) => e.preventDefault()} className="flex flex-col gap-4">
       <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
       <div className={card}>
-        <h2 className="text-sm font-semibold text-text">Document</h2>
+        <h2 className="text-body font-semibold text-fg">Document</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {input("product", "Product Name", values.product, { required: true })}
           {input("series", "Series", values.series)}
@@ -69,7 +69,7 @@ export function SdsForm({ documentId, values }: { documentId: string | null; val
       </div>
 
       <div className={card}>
-        <h2 className="text-sm font-semibold text-text">Hazard Identification</h2>
+        <h2 className="text-body font-semibold text-fg">Hazard Identification</h2>
         <Field label="Signal Word" htmlFor="signalWord">
           <select id="signalWord" name="signalWord" defaultValue={values.signalWord} className={inputClass}>
             <option value="">None</option>
@@ -78,10 +78,10 @@ export function SdsForm({ documentId, values }: { documentId: string | null; val
           </select>
         </Field>
         <fieldset>
-          <legend className="text-xs font-semibold text-text mb-1.5">GHS Pictograms</legend>
+          <legend className="text-label font-semibold text-fg mb-1.5">GHS Pictograms</legend>
           <div className="grid gap-1.5 sm:grid-cols-3">
             {Object.entries(GHS).map(([code, name]) => (
-              <label key={code} className="flex items-center gap-2 text-[13px] text-text">
+              <label key={code} className="flex items-center gap-2 text-body text-fg">
                 <input type="checkbox" name="pictograms" value={code} defaultChecked={values.pictograms.includes(code)} />
                 {code} {name}
               </label>
@@ -99,7 +99,7 @@ export function SdsForm({ documentId, values }: { documentId: string | null; val
 
       <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
       <div className={card}>
-        <h2 className="text-sm font-semibold text-text">Transport and Physical Properties</h2>
+        <h2 className="text-body font-semibold text-fg">Transport and Physical Properties</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {input("unNumber", "UN Number", values.unNumber)}
           {input("shippingName", "Proper Shipping Name", values.shippingName)}
@@ -117,9 +117,9 @@ export function SdsForm({ documentId, values }: { documentId: string | null; val
       </div>
 
       <div className={card}>
-        <h2 className="text-sm font-semibold text-text">Composition</h2>
+        <h2 className="text-body font-semibold text-fg">Composition</h2>
         {rows.map((row) => (
-          <div key={row.key} className="grid gap-2 sm:grid-cols-[1.4fr_1fr_0.9fr_0.9fr_auto] border-b border-border-soft pb-3">
+          <div key={row.key} className="grid gap-2 sm:grid-cols-[1.4fr_1fr_0.9fr_0.9fr_auto] border-b border-line-soft pb-3">
             <input name="ingredientName" defaultValue={row.name} placeholder="Ingredient name" aria-label="Ingredient name" className={inputClassSm} />
             <input type="hidden" name="ingredientWritten" value={row.asWritten} />
             <input name="ingredientCas" defaultValue={row.cas} placeholder="CAS number" aria-label="CAS number" className={inputClassSm} />
@@ -127,17 +127,17 @@ export function SdsForm({ documentId, values }: { documentId: string | null; val
               {SDS_FAMILIES.map((f) => <option key={f} value={f}>{f}</option>)}
             </select>
             <input name="ingredientText" defaultValue={row.text} placeholder="e.g. 10 - 30" aria-label="Concentration" className={inputClassSm} />
-            <button type="button" onClick={() => setRows((r) => r.filter((x) => x.key !== row.key))} className="text-[11px] font-semibold text-danger cursor-pointer">Remove</button>
+            <button type="button" onClick={() => setRows((r) => r.filter((x) => x.key !== row.key))} className="text-caption font-semibold text-bad-fg cursor-pointer">Remove</button>
           </div>
         ))}
-        <button type="button" onClick={() => setRows((r) => [...r, { ...emptyIngredient, key: Math.max(-1, ...r.map((x) => x.key)) + 1 }])} className="self-start text-xs font-semibold text-primary cursor-pointer">
+        <button type="button" onClick={() => setRows((r) => [...r, { ...emptyIngredient, key: Math.max(-1, ...r.map((x) => x.key)) + 1 }])} className="self-start text-label font-semibold text-link cursor-pointer">
           Add ingredient
         </button>
       </div>
 
       </div>
 
-      {state.error && <div className="text-xs font-medium text-danger">{state.error}</div>}
+      {state.error && <div className="text-label font-medium text-bad-fg">{state.error}</div>}
       <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save SDS"}</Button>
     </form>
   );
@@ -148,8 +148,8 @@ export function SdsImportForm() {
   return (
     <form action={formAction} className="flex flex-col gap-3">
       <input name="file" type="file" accept="application/json,.json" required aria-label="Data file" className={inputClass} />
-      {state.error && <div className="text-xs font-medium text-danger">{state.error}</div>}
-      {state.message && <div className="text-xs font-medium text-success-dark">{state.message}</div>}
+      {state.error && <div className="text-label font-medium text-bad-fg">{state.error}</div>}
+      {state.message && <div className="text-label font-medium text-ok-fg">{state.message}</div>}
       <Button type="submit" disabled={pending}>{pending ? "Importing…" : "Import Data"}</Button>
     </form>
   );
@@ -184,9 +184,9 @@ export function SdsBulkFiles() {
   return (
     <div className="flex flex-col gap-3">
       <input type="file" accept="application/pdf" multiple disabled={busy} aria-label="PDF files" onChange={(e) => upload(Array.from(e.target.files ?? []))} className={inputClass} />
-      {status && <div className="text-xs font-medium text-text">{status}</div>}
+      {status && <div className="text-label font-medium text-fg">{status}</div>}
       {problems.length > 0 && (
-        <ul className="text-xs text-danger max-h-48 overflow-auto">
+        <ul className="text-label text-bad-fg max-h-48 overflow-auto">
           {problems.map((p, i) => <li key={i}>{p}</li>)}
         </ul>
       )}

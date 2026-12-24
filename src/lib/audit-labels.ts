@@ -1,12 +1,12 @@
 export type AuditCategory = "create" | "approve" | "reject" | "update" | "remove" | "security";
 
 export const AUDIT_CATEGORY_STYLE: Record<AuditCategory, { label: string; bg: string; color: string }> = {
-  create: { label: "Created", bg: "#E8F4FA", color: "#1A5F7A" },
-  approve: { label: "Approved", bg: "#E6F4EA", color: "#1E7A34" },
-  reject: { label: "Rejected", bg: "#FDECEA", color: "#B00016" },
-  update: { label: "Updated", bg: "#FEF3E0", color: "#9A6100" },
-  remove: { label: "Removed", bg: "#FDECEA", color: "#B00016" },
-  security: { label: "Security", bg: "#E8F4FA", color: "#1A5F7A" },
+  create: { label: "Created", bg: "var(--color-brand-100)", color: "var(--color-brand-700)" },
+  approve: { label: "Approved", bg: "var(--color-ok-bg)", color: "var(--color-ok-fg)" },
+  reject: { label: "Rejected", bg: "var(--color-bad-bg)", color: "var(--color-bad-fg)" },
+  update: { label: "Updated", bg: "var(--color-warn-bg)", color: "var(--color-warn-fg)" },
+  remove: { label: "Removed", bg: "var(--color-bad-bg)", color: "var(--color-bad-fg)" },
+  security: { label: "Security", bg: "var(--color-brand-100)", color: "var(--color-brand-700)" },
 };
 
 const ACTION_INFO: Record<string, { label: string; category: AuditCategory }> = {

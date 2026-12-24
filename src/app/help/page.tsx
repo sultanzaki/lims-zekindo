@@ -11,7 +11,7 @@ export default async function HelpPage() {
 
   return (
     <Page title="Help & Support" subtitle="How the main tasks are done" backHref="/profile">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 md:items-stretch text-sm text-text">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 md:items-stretch text-body text-fg">
         <Section title="Logging in a sample">
           Dashboard or Samples tab → <strong>New Sample</strong>. Pick a sample type from the
           catalog, fill in source and collection details, then <strong>Log Sample In</strong>. A
@@ -74,16 +74,16 @@ export default async function HelpPage() {
         </Section>
 
       </div>
-      <p className="text-xs text-muted">Need something this page doesn&apos;t cover? Contact your Lab Manager.</p>
+      <p className="text-label text-fg-muted">Need something this page doesn&apos;t cover? Contact your Lab Manager.</p>
     </Page>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white border border-border rounded-[18px] shadow-card-sm p-4">
-      <div className="text-sm font-semibold text-text mb-1.5">{title}</div>
-      <div className="text-[13px] text-muted leading-relaxed">{children}</div>
+    <div className="bg-card border border-line rounded-card shadow-raise p-4">
+      <div className="text-body font-semibold text-fg mb-1.5">{title}</div>
+      <div className="text-body text-fg-muted leading-relaxed">{children}</div>
     </div>
   );
 }

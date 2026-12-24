@@ -14,7 +14,7 @@ export default async function NotificationSettingsPage() {
     <Page title="Notification Settings" subtitle="Choose what reaches your inbox" backHref="/profile">
       <div className="grid gap-3.5 md:gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <Panel title={`Email notifications: ${on ? "On" : "Off"}`}>
-          <p className="text-[13px] text-muted mb-4">
+          <p className="text-body text-fg-muted mb-4">
             Lab notifications are sent to <span className="font-semibold break-all">{user.email}</span>. In-app alerts stay on either way.
           </p>
           <form action={setEmailNotificationsAction} className="md:max-w-60">
@@ -23,7 +23,7 @@ export default async function NotificationSettingsPage() {
           </form>
         </Panel>
         <Panel title="When email is sent">
-          <ul className="list-disc pl-4 text-[13px] text-muted flex flex-col gap-1.5">
+          <ul className="list-disc pl-4 text-body text-fg-muted flex flex-col gap-1.5">
             <li>A result you submitted is reviewed or rejected.</li>
             <li>A new test request arrives, if you handle requests.</li>
             <li>Daily reminders for calibration, expiry and overdue work.</li>

@@ -74,7 +74,7 @@ export default async function ReagentsPage({ searchParams }: PageProps<"/invento
   const reagentRows = rows.map((r) => shapeReagentRow(r, locationTree, r.location, now, REAGENT_SOON_MS));
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
+    <div className="min-h-screen flex flex-col bg-page md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <BackHeader title="Lab Inventory" backHref="/profile" hideDesktop />
       <ReagentsListClient
         insights={

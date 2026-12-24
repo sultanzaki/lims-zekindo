@@ -28,7 +28,7 @@ export default async function AdminCatalogPage() {
   }));
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
+    <div className="min-h-screen flex flex-col bg-page md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <BackHeader title="Sample & Test Catalog" backHref="/profile" hideDesktop />
       <SampleTestCatalogClient insights={<Suspense fallback={null}><CatalogInsights /></Suspense>} sampleTypes={sampleTypes} testPanels={testPanels} />
     </div>

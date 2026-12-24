@@ -68,21 +68,21 @@ function elbowPath(parent: PositionedNode, child: PositionedNode) {
 function LocationIcon({ depth }: { depth: number }) {
   if (depth === 0) {
     return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B8DB8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-500)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z" />
       </svg>
     );
   }
   if (depth === 1) {
     return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B8DB8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-500)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="4" width="18" height="16" rx="1.5" />
         <path d="M3 10h18M9 10v10" />
       </svg>
     );
   }
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B8DB8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-500)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 6h16M4 12h16M4 18h16M4 6v.01M4 12v.01M4 18v.01" />
     </svg>
   );
@@ -98,11 +98,11 @@ export default function WarehouseHierarchyGraph({ nodes }: { nodes: WarehouseGra
   }
 
   return (
-    <div className="rounded-[20px] border border-border bg-white shadow-card overflow-auto">
+    <div className="rounded-card border border-line bg-card shadow-raise overflow-auto">
       <div className="relative" style={{ width, height, minWidth: "100%" }}>
         <svg width={width} height={height} className="absolute inset-0 pointer-events-none">
           {edges.map(({ parent, child }) => (
-            <path key={`${parent.id}-${child.id}`} d={elbowPath(parent, child)} fill="none" stroke="#CBD8DF" strokeWidth={2} strokeLinejoin="round" />
+            <path key={`${parent.id}-${child.id}`} d={elbowPath(parent, child)} fill="none" stroke="var(--color-line-strong)" strokeWidth={2} strokeLinejoin="round" />
           ))}
         </svg>
 
@@ -120,16 +120,16 @@ export default function WarehouseHierarchyGraph({ nodes }: { nodes: WarehouseGra
                 height: NODE_H,
               } as React.CSSProperties
             }
-            className="text-left rounded-[14px] border border-border bg-white shadow-card-sm px-3.5 flex items-center gap-2.5 cursor-pointer transition-shadow hover:shadow-card active:scale-95"
+            className="text-left rounded-card border border-line bg-card shadow-raise px-3.5 flex items-center gap-2.5 cursor-pointer transition-shadow hover:shadow-raise active:scale-95"
           >
-            <div className="w-8 h-8 rounded-[10px] bg-primary-soft flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-control bg-brand-100 flex items-center justify-center shrink-0">
               <LocationIcon depth={node.depth} />
             </div>
             <div className="min-w-0">
-              <div className="text-sm font-semibold text-text truncate">{node.name}</div>
-              <div className="text-[11px] text-muted mt-0.5">
+              <div className="text-body font-semibold text-fg truncate">{node.name}</div>
+              <div className="text-caption text-fg-muted mt-0.5">
                 {node.itemCount} item{node.itemCount === 1 ? "" : "s"}
-                {!node.active && <span className="ml-1 font-semibold text-danger">(inactive)</span>}
+                {!node.active && <span className="ml-1 font-semibold text-bad-fg">(inactive)</span>}
               </div>
             </div>
           </button>

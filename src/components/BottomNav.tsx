@@ -4,9 +4,9 @@ import Link, { useLinkStatus } from "next/link";
 
 type Tab = "home" | "samples" | "scan" | "notif" | "profile";
 
-const ON = "#1A5F7A";
-const OFF = "#93A6B0";
-const PILL = "#E8F4FA";
+const ON = "var(--color-brand-700)";
+const OFF = "var(--color-ink-400)";
+const PILL = "var(--color-brand-100)";
 
 function HomeIcon({ color }: { color: string }) {
   return (
@@ -81,13 +81,13 @@ export default function BottomNav({ active, unreadCount }: { active: Tab; unread
   const hasUnread = unreadCount > 0;
 
   return (
-    <div className="no-print md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-border flex items-stretch justify-around pt-1.5 px-1 pb-[max(env(safe-area-inset-bottom),20px)] shadow-[0_-2px_14px_rgba(16,42,58,0.06)] z-40">
+    <div className="no-print md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-line flex items-stretch justify-around pt-1.5 px-1 pb-[max(env(safe-area-inset-bottom),20px)] shadow-[0_-2px_14px_rgba(16,42,58,0.06)] z-40">
       <Link href="/dashboard" className="flex flex-col items-center flex-1 min-h-12 pt-1">
         <TapFeedback>
           <NavPill on={active === "home"}>
             <HomeIcon color={c("home")} />
           </NavPill>
-          <span className="text-[11px] font-semibold" style={{ color: c("home") }}>
+          <span className="text-caption font-semibold" style={{ color: c("home") }}>
             Home
           </span>
         </TapFeedback>
@@ -97,17 +97,17 @@ export default function BottomNav({ active, unreadCount }: { active: Tab; unread
           <NavPill on={active === "samples"}>
             <SamplesIcon color={c("samples")} />
           </NavPill>
-          <span className="text-[11px] font-semibold" style={{ color: c("samples") }}>
+          <span className="text-caption font-semibold" style={{ color: c("samples") }}>
             Samples
           </span>
         </TapFeedback>
       </Link>
       <Link href="/scan" className="flex flex-col items-center flex-1 -mt-4">
         <TapFeedback>
-          <div className="w-[50px] h-[50px] rounded-full bg-primary flex items-center justify-center shadow-[0_6px_14px_rgba(43,141,184,0.4)] border-[3px] border-white">
-            <ScanIcon color="#fff" />
+          <div className="w-[50px] h-[50px] rounded-full bg-action flex items-center justify-center shadow-[0_6px_14px_rgba(43,141,184,0.4)] border-[3px] border-white">
+            <ScanIcon color="var(--color-action-fg)" />
           </div>
-          <span className="text-[11px] font-semibold text-primary mt-0.5">Scan</span>
+          <span className="text-caption font-semibold text-link mt-0.5">Scan</span>
         </TapFeedback>
       </Link>
       <Link href="/notifications" className="flex flex-col items-center flex-1 min-h-12 pt-1">
@@ -117,12 +117,12 @@ export default function BottomNav({ active, unreadCount }: { active: Tab; unread
               <BellIcon color={c("notif")} />
             </NavPill>
             {hasUnread && (
-              <div className="absolute -top-0.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-danger border-[2px] border-white flex items-center justify-center text-[9px] font-bold text-white leading-none">
+              <div className="absolute -top-0.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-bad-solid border-[2px] border-white flex items-center justify-center text-caption font-bold text-action-fg leading-none">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </div>
             )}
           </div>
-          <span className="text-[11px] font-semibold" style={{ color: c("notif") }}>
+          <span className="text-caption font-semibold" style={{ color: c("notif") }}>
             Alerts
           </span>
         </TapFeedback>
@@ -132,7 +132,7 @@ export default function BottomNav({ active, unreadCount }: { active: Tab; unread
           <NavPill on={active === "profile"}>
             <ProfileIcon color={c("profile")} />
           </NavPill>
-          <span className="text-[11px] font-semibold" style={{ color: c("profile") }}>
+          <span className="text-caption font-semibold" style={{ color: c("profile") }}>
             Profile
           </span>
         </TapFeedback>

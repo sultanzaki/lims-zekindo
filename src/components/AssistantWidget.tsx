@@ -6,7 +6,7 @@ import ToolResultCard from "@/components/assistant/ToolResultCard";
 import AssistantMarkdown from "@/components/assistant/AssistantMarkdown";
 import { inputClassSm } from "@/components/ui/Field";
 
-function AssistantIcon({ size = 24, color = "#fff" }: { size?: number; color?: string }) {
+function AssistantIcon({ size = 24, color = "var(--color-action-fg)" }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 3a2 2 0 012 2v1h1a3 3 0 013 3v6a3 3 0 01-3 3H9a3 3 0 01-3-3V9a3 3 0 013-3h1V5a2 2 0 012-2z" />
@@ -19,7 +19,7 @@ function AssistantIcon({ size = 24, color = "#fff" }: { size?: number; color?: s
 
 function MiniCheckIcon() {
   return (
-    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="var(--color-action-fg)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20 6L9 17l-5-5" />
     </svg>
   );
@@ -270,7 +270,7 @@ export default function AssistantWidget() {
         type="button"
         onClick={openWidget}
         aria-label="Open assistant"
-        className={`fixed right-5 z-40 w-14 h-14 rounded-full bg-primary shadow-[0_8px_24px_rgba(26,95,122,0.4)] flex items-center justify-center transition-transform hover:scale-105 active:scale-90 hover:bg-primary-dark bottom-[calc(96px+env(safe-area-inset-bottom)+14px)] md:bottom-6 ${everOpened ? "" : "assistant-fab-pulse"}`}
+        className={`fixed right-5 z-40 w-14 h-14 rounded-full bg-action shadow-[0_8px_24px_rgba(26,95,122,0.4)] flex items-center justify-center transition-transform hover:scale-105 active:scale-90 hover:bg-action-hover bottom-[calc(96px+env(safe-area-inset-bottom)+14px)] md:bottom-6 ${everOpened ? "" : "assistant-fab-pulse"}`}
       >
         <AssistantIcon />
       </button>
@@ -286,24 +286,24 @@ export default function AssistantWidget() {
           }}
         >
           <div
-            className={`${closing ? "menu-pop-out" : "menu-pop"} w-full md:w-[420px] h-[85vh] md:h-auto max-h-[85vh] md:max-h-none bg-white rounded-t-[20px] md:rounded-[20px] md:border md:border-border shadow-[0_12px_40px_rgba(16,42,58,0.25)] md:shadow-[0_20px_48px_rgba(16,42,58,0.22)] flex flex-col overflow-hidden`}
+            className={`${closing ? "menu-pop-out" : "menu-pop"} w-full md:w-[420px] h-[85vh] md:h-auto max-h-[85vh] md:max-h-none bg-card rounded-t-card md:rounded-card md:border md:border-line shadow-[0_12px_40px_rgba(16,42,58,0.25)] md:shadow-[0_20px_48px_rgba(16,42,58,0.22)] flex flex-col overflow-hidden`}
             style={{ transformOrigin: "bottom right" }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2.5 px-4 py-3.5 md:px-5 md:py-4 shrink-0 bg-white border-b border-border">
-              <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-primary-soft flex items-center justify-center shrink-0">
-                <AssistantIcon size={18} color="#1A5F7A" />
+            <div className="flex items-center gap-2.5 px-4 py-3.5 md:px-5 md:py-4 shrink-0 bg-card border-b border-line">
+              <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-brand-100 flex items-center justify-center shrink-0">
+                <AssistantIcon size={18} color="var(--color-brand-700)" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[13px] md:text-sm font-bold text-text">LIMS Assistant</span>
-                  <span className="relative w-1.5 h-1.5 rounded-full bg-success shrink-0">
-                    <span className="absolute inset-0 rounded-full bg-success animate-ping" />
+                  <span className="text-body md:text-body font-bold text-fg">LIMS Assistant</span>
+                  <span className="relative w-1.5 h-1.5 rounded-full bg-ok-solid shrink-0">
+                    <span className="absolute inset-0 rounded-full bg-ok-solid animate-ping" />
                   </span>
                 </div>
-                <div className="text-[10px] md:text-[11px] text-muted truncate">Samples, stok, kalibrasi, analytics</div>
+                <div className="text-caption md:text-caption text-fg-muted truncate">Samples, stok, kalibrasi, analytics</div>
               </div>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="w-8 h-8 rounded-full flex items-center justify-center text-muted hover:bg-chip-bg hover:text-text active:scale-90 transition-transform shrink-0">
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="w-8 h-8 rounded-full flex items-center justify-center text-fg-muted hover:bg-sunken hover:text-fg active:scale-90 transition-transform shrink-0">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
@@ -311,13 +311,13 @@ export default function AssistantWidget() {
               </button>
             </div>
 
-            <div ref={scrollRef} className="flex-1 overflow-y-auto px-3.5 py-3 md:px-4 md:py-4 flex flex-col gap-2.5 bg-page-bg">
+            <div ref={scrollRef} className="flex-1 overflow-y-auto px-3.5 py-3 md:px-4 md:py-4 flex flex-col gap-2.5 bg-page">
               {displayItems.length === 0 && (
                 <div className="bubble-in-assistant flex items-start gap-2 self-start max-w-[88%]">
-                  <div className="w-6 h-6 rounded-full bg-primary-soft flex items-center justify-center shrink-0 mt-0.5">
-                    <AssistantIcon size={13} color="#1A5F7A" />
+                  <div className="w-6 h-6 rounded-full bg-brand-100 flex items-center justify-center shrink-0 mt-0.5">
+                    <AssistantIcon size={13} color="var(--color-brand-700)" />
                   </div>
-                  <div className="text-xs text-text bg-white shadow-card-sm rounded-[14px] rounded-bl-[4px] px-3.5 py-3">
+                  <div className="text-label text-fg bg-card shadow-raise rounded-card rounded-bl-[4px] px-3.5 py-3">
                     Halo! Tanya apa saja soal sampel, stok reagen, jadwal kalibrasi, kinerja teknisi, atau minta ringkasan
                     analytics. Aksi seperti catat pemakaian reagen, approve, atau reject sampel akan selalu saya tunjukkan
                     dulu sebelum dijalankan.
@@ -333,7 +333,7 @@ export default function AssistantWidget() {
                     return (
                       <div
                         key={item.id}
-                        className="bubble-in-user text-[13px] leading-relaxed rounded-[14px] rounded-br-[4px] px-3.5 py-2.5 max-w-[88%] whitespace-pre-wrap self-end text-white bg-primary shadow-card-sm"
+                        className="bubble-in-user text-body leading-relaxed rounded-card rounded-br-[4px] px-3.5 py-2.5 max-w-[88%] whitespace-pre-wrap self-end text-action-fg bg-action shadow-raise"
                       >
                         {item.content}
                       </div>
@@ -341,10 +341,10 @@ export default function AssistantWidget() {
                   }
                   return (
                     <div key={item.id} className="bubble-in-assistant flex items-start gap-2 self-start max-w-[88%]">
-                      <div className="w-6 h-6 rounded-full bg-primary-soft flex items-center justify-center shrink-0 mt-0.5">
-                        <AssistantIcon size={13} color="#1A5F7A" />
+                      <div className="w-6 h-6 rounded-full bg-brand-100 flex items-center justify-center shrink-0 mt-0.5">
+                        <AssistantIcon size={13} color="var(--color-brand-700)" />
                       </div>
-                      <div className="text-[13px] leading-relaxed rounded-[14px] rounded-bl-[4px] px-3.5 py-2.5 bg-white text-text shadow-card-sm min-w-0">
+                      <div className="text-body leading-relaxed rounded-card rounded-bl-[4px] px-3.5 py-2.5 bg-card text-fg shadow-raise min-w-0">
                         <AssistantMarkdown content={item.content} />
                         {item.streaming && <span className="blink-cursor">▌</span>}
                       </div>
@@ -367,22 +367,22 @@ export default function AssistantWidget() {
                 return (
                   <div
                     key={`${item.id}-${item.status}`}
-                    className={`${cardAnim} self-start max-w-[92%] pl-8 w-[92%] bg-warning-bg border border-warning/30 rounded-[14px] rounded-bl-[4px] px-3.5 py-3 flex flex-col gap-2`}
+                    className={`${cardAnim} self-start max-w-[92%] pl-8 w-[92%] bg-warn-bg border border-warn-accent/30 rounded-card rounded-bl-[4px] px-3.5 py-3 flex flex-col gap-2`}
                   >
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-warning-dark uppercase tracking-wide">
+                    <div className="flex items-center gap-1.5 text-caption font-semibold text-warn-fg uppercase tracking-wide">
                       {item.status === "confirmed" && (
-                        <span className="success-pop w-3.5 h-3.5 rounded-full bg-success flex items-center justify-center shrink-0">
+                        <span className="success-pop w-3.5 h-3.5 rounded-full bg-ok-solid flex items-center justify-center shrink-0">
                           <MiniCheckIcon />
                         </span>
                       )}
                       {isActive ? "Confirm action" : item.status === "confirmed" ? "Action completed" : item.status === "error" ? "Action failed" : "Cancelled"}
                     </div>
-                    <div className="text-[13px] text-warning-dark">{item.proposal.description}</div>
+                    <div className="text-body text-warn-fg">{item.proposal.description}</div>
                     {isActive ? (
                       <>
                         {item.proposal.needsPassword && (
                           <div className="flex flex-col gap-1">
-                            <label className="text-[10.5px] font-semibold text-warning-dark" htmlFor={`pw-${item.proposal.toolCallId}`}>
+                            <label className="text-caption font-semibold text-warn-fg" htmlFor={`pw-${item.proposal.toolCallId}`}>
                               Enter your password to sign this action
                             </label>
                             <input
@@ -390,9 +390,9 @@ export default function AssistantWidget() {
                               type="password"
                               value={passwordDrafts[item.proposal.toolCallId] || ""}
                               onChange={(e) => setPasswordDrafts((prev) => ({ ...prev, [item.proposal.toolCallId]: e.target.value }))}
-                              className={`${inputClassSm} border-warning/40`}
+                              className={`${inputClassSm} border-warn-accent/40`}
                             />
-                            {passwordError && <div className="text-[10.5px] text-danger">{passwordError}</div>}
+                            {passwordError && <div className="text-caption text-bad-fg">{passwordError}</div>}
                           </div>
                         )}
                         <div className="flex gap-2 mt-1">
@@ -400,7 +400,7 @@ export default function AssistantWidget() {
                             type="button"
                             onClick={() => handleCancel(item.proposal)}
                             disabled={resolvingId !== null}
-                            className="flex-1 text-xs font-semibold px-3 py-2 rounded-full border border-warning/40 text-warning-dark bg-white disabled:opacity-50 active:scale-95 transition-transform"
+                            className="flex-1 text-label font-semibold px-3 py-2 rounded-full border border-warn-accent/40 text-warn-fg bg-card disabled:opacity-50 active:scale-95 transition-transform"
                           >
                             Cancel
                           </button>
@@ -408,7 +408,7 @@ export default function AssistantWidget() {
                             type="button"
                             onClick={() => handleConfirm(item.proposal)}
                             disabled={resolvingId !== null}
-                            className="flex-1 text-xs font-semibold px-3 py-2 rounded-full bg-warning-dark text-white disabled:opacity-50 active:scale-95 transition-transform"
+                            className="flex-1 text-label font-semibold px-3 py-2 rounded-full bg-warn-fg text-action-fg disabled:opacity-50 active:scale-95 transition-transform"
                           >
                             {resolvingId === item.proposal.toolCallId ? "Working…" : "Confirm"}
                           </button>
@@ -416,7 +416,7 @@ export default function AssistantWidget() {
                       </>
                     ) : (
                       item.note && (
-                        <div className={`text-[11px] font-semibold ${item.status === "error" ? "text-danger" : "text-warning-dark/70"}`}>{item.note}</div>
+                        <div className={`text-caption font-semibold ${item.status === "error" ? "text-bad-fg" : "text-warn-fg/70"}`}>{item.note}</div>
                       )
                     )}
                   </div>
@@ -425,20 +425,20 @@ export default function AssistantWidget() {
 
               {busy && !pendingProposals.length && displayItems.at(-1)?.kind !== "message" && (
                 <div className="bubble-in-assistant flex items-start gap-2 self-start">
-                  <div className="avatar-think w-6 h-6 rounded-full bg-primary-soft flex items-center justify-center shrink-0 mt-0.5">
-                    <AssistantIcon size={13} color="#1A5F7A" />
+                  <div className="avatar-think w-6 h-6 rounded-full bg-brand-100 flex items-center justify-center shrink-0 mt-0.5">
+                    <AssistantIcon size={13} color="var(--color-brand-700)" />
                   </div>
-                  <div className="bg-white shadow-card-sm rounded-[14px] rounded-bl-[4px] px-3.5 py-3 flex items-center gap-1">
-                    <span className="typing-dot w-1.5 h-1.5 rounded-full bg-muted" style={{ animationDelay: "0s" }} />
-                    <span className="typing-dot w-1.5 h-1.5 rounded-full bg-muted" style={{ animationDelay: "0.15s" }} />
-                    <span className="typing-dot w-1.5 h-1.5 rounded-full bg-muted" style={{ animationDelay: "0.3s" }} />
+                  <div className="bg-card shadow-raise rounded-card rounded-bl-[4px] px-3.5 py-3 flex items-center gap-1">
+                    <span className="typing-dot w-1.5 h-1.5 rounded-full bg-ink-500" style={{ animationDelay: "0s" }} />
+                    <span className="typing-dot w-1.5 h-1.5 rounded-full bg-ink-500" style={{ animationDelay: "0.15s" }} />
+                    <span className="typing-dot w-1.5 h-1.5 rounded-full bg-ink-500" style={{ animationDelay: "0.3s" }} />
                   </div>
                 </div>
               )}
-              {error && <div className="shake-x self-start text-xs text-danger px-1">{error}</div>}
+              {error && <div className="shake-x self-start text-label text-bad-fg px-1">{error}</div>}
             </div>
 
-            <div className="border-t border-border-soft p-2.5 md:p-3.5 shrink-0 bg-white">
+            <div className="border-t border-line-soft p-2.5 md:p-3.5 shrink-0 bg-card">
               {displayItems.length === 0 && (
                 <div className="flex flex-wrap gap-1.5 pb-2.5">
                   {[
@@ -453,7 +453,7 @@ export default function AssistantWidget() {
                       onClick={() => {
                         setInput(suggestion);
                       }}
-                      className="text-[11.5px] font-semibold px-3 py-1.5 rounded-full border border-border bg-page-bg text-muted hover:bg-primary-soft hover:text-primary-dark hover:border-primary/30 transition-colors cursor-pointer"
+                      className="text-caption font-semibold px-3 py-1.5 rounded-full border border-line bg-page text-fg-muted hover:bg-brand-100 hover:text-link hover:border-brand-500/30 transition-colors cursor-pointer"
                     >
                       {suggestion}
                     </button>
@@ -473,25 +473,25 @@ export default function AssistantWidget() {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Tanya sesuatu…"
                   disabled={busy || pendingProposals.length > 0}
-                  className="flex-1 text-[13px] md:text-sm px-3.5 py-2.5 md:py-3 rounded-full border border-border bg-chip-bg focus:bg-white transition-colors text-text outline-none placeholder:text-faint disabled:opacity-60 min-w-0"
+                  className="flex-1 text-body md:text-body px-3.5 py-2.5 md:py-3 rounded-full border border-line bg-sunken focus:bg-card transition-colors text-fg outline-none placeholder:text-ink-400 disabled:opacity-60 min-w-0"
                 />
                 {busy ? (
                   <button
                     type="button"
                     onClick={stopStreaming}
                     aria-label="Stop"
-                    className="w-10 h-10 rounded-full bg-danger text-white flex items-center justify-center shrink-0 active:scale-90 transition-transform"
+                    className="w-10 h-10 rounded-full bg-bad-solid text-action-fg flex items-center justify-center shrink-0 active:scale-90 transition-transform"
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><rect x="4" y="4" width="16" height="16" rx="2" /></svg>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--color-action-fg)"><rect x="4" y="4" width="16" height="16" rx="2" /></svg>
                   </button>
                 ) : (
                   <button
                     type="submit"
                     disabled={pendingProposals.length > 0 || !input.trim()}
                     aria-label="Send"
-                    className="w-10 h-10 rounded-full bg-primary shadow-glow-primary text-white flex items-center justify-center shrink-0 disabled:opacity-40 disabled:shadow-none active:scale-90 transition-transform"
+                    className="w-10 h-10 rounded-full bg-action shadow-raise text-action-fg flex items-center justify-center shrink-0 disabled:opacity-40 disabled:shadow-none active:scale-90 transition-transform"
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-action-fg)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="22" y1="2" x2="11" y2="13" />
                       <polygon points="22 2 15 22 11 13 2 9 22 2" />
                     </svg>

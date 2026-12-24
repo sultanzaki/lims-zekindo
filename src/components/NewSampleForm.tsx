@@ -125,14 +125,14 @@ export default function NewSampleForm({
       action={formAction}
       className="flex-1 px-5 md:px-8 pt-4.5 pb-28 md:pb-10 flex flex-col gap-5 md:p-6 md:w-full"
     >
-      <div className="bg-primary-soft border border-[#C4E3F1] rounded-[13px] px-4 py-3.5 flex items-center justify-between gap-3">
+      <div className="bg-brand-100 border border-brand-200 rounded-control px-4 py-3.5 flex items-center justify-between gap-3">
         <div>
-          <div className="text-[11px] font-bold text-primary-dark tracking-wider uppercase">Sample ID</div>
-          <div className="text-lg font-bold text-primary-dark font-mono-data mt-0.5 tracking-tight">
+          <div className="text-caption font-bold text-link tracking-wider uppercase">Sample ID</div>
+          <div className="text-title font-bold text-link font-mono-data mt-0.5 tracking-tight">
             {nextSampleId}
           </div>
         </div>
-        <span className="text-xs text-primary-dark/80 text-right leading-snug">
+        <span className="text-label text-link/80 text-right leading-snug">
           Auto-assigned
           <br />
           on save
@@ -140,16 +140,16 @@ export default function NewSampleForm({
       </div>
 
       {project && (
-        <div className="text-sm text-muted">
+        <div className="text-body text-fg-muted">
           <input type="hidden" name="projectId" value={project.id} />
-          This sample will be added to project <b className="text-text">{project.name}</b>.
+          This sample will be added to project <b className="text-fg">{project.name}</b>.
         </div>
       )}
 
       {request && (
-        <div className="bg-warning-bg border border-warning/30 rounded-[13px] px-4 py-3.5 text-sm text-text flex flex-col gap-1.5">
+        <div className="bg-warn-bg border border-warn-accent/30 rounded-control px-4 py-3.5 text-body text-fg flex flex-col gap-1.5">
           <input type="hidden" name="requestId" value={request.id} />
-          <div className="text-[11px] font-bold text-warning-dark tracking-wider uppercase">From request {request.code}</div>
+          <div className="text-caption font-bold text-warn-fg tracking-wider uppercase">From request {request.code}</div>
           <div className="whitespace-pre-wrap break-words"><b>Tests needed:</b> {request.testsWanted}</div>
           <div className="whitespace-pre-wrap break-words"><b>Description:</b> {request.description}</div>
           {request.reply && <div className="whitespace-pre-wrap break-words"><b>Their answer:</b> {request.reply}</div>}
@@ -168,15 +168,15 @@ export default function NewSampleForm({
           className={inputClass}
         />
         {similarSamples.length > 0 && (
-          <div className="mt-2 flex flex-col gap-1.5 rounded-[10px] border border-warning/40 bg-warning-bg px-3 py-2">
-            <div className="text-[11px] font-semibold text-warning-dark">
+          <div className="mt-2 flex flex-col gap-1.5 rounded-control border border-warn-accent/40 bg-warn-bg px-3 py-2">
+            <div className="text-caption font-semibold text-warn-fg">
               Similar samples logged in the last 7 days — double-check this isn&rsquo;t a repeat login:
             </div>
             {similarSamples.map((s) => (
               <Link
                 key={s.id}
                 href={`/samples/${s.id}`}
-                className="text-[11px] text-warning-dark underline underline-offset-2 truncate"
+                className="text-caption text-warn-fg underline underline-offset-2 truncate"
               >
                 {s.id} · {s.name ?? s.type}
               </Link>
@@ -186,7 +186,7 @@ export default function NewSampleForm({
       </Field>
 
       <div className="flex flex-col gap-2">
-        <label className="text-[13px] font-semibold text-text">Sample type</label>
+        <label className="text-body font-semibold text-fg">Sample type</label>
         <input type="hidden" name="sampleTypeId" value={sampleTypeId} />
         <div className="flex flex-wrap gap-2">
           {sampleTypes.map((opt) => {
@@ -196,11 +196,11 @@ export default function NewSampleForm({
                 key={opt.id}
                 type="button"
                 onClick={() => setSampleTypeId(opt.id)}
-                className="text-[13px] font-semibold px-3.5 py-2.5 rounded-full border cursor-pointer min-h-[40px] transition-colors duration-150"
+                className="text-body font-semibold px-3.5 py-2.5 rounded-full border cursor-pointer min-h-[40px] transition-colors duration-150"
                 style={{
-                  background: active ? "#1A5F7A" : "#FFFFFF",
-                  color: active ? "#ffffff" : "#444444",
-                  borderColor: active ? "#1A5F7A" : "#E3EAEF",
+                  background: active ? "var(--color-brand-700)" : "var(--color-card)",
+                  color: active ? "var(--color-action-fg)" : "var(--color-fg-secondary)",
+                  borderColor: active ? "var(--color-brand-700)" : "var(--color-line)",
                 }}
               >
                 {opt.name}
@@ -209,16 +209,16 @@ export default function NewSampleForm({
           })}
         </div>
         {sampleTypes.length === 0 && (
-          <div className="text-[11px] text-danger">No sample types configured yet — ask an admin to add one under Catalog.</div>
+          <div className="text-caption text-bad-fg">No sample types configured yet — ask an admin to add one under Catalog.</div>
         )}
         {state.error === "Select a sample type." && (
-          <div className="text-[11px] text-danger">Select a sample type to continue.</div>
+          <div className="text-caption text-bad-fg">Select a sample type to continue.</div>
         )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="text-[13px] font-semibold text-text">Additional tests (optional)</label>
-        <div className="text-[11px] text-muted -mt-1">
+        <label className="text-body font-semibold text-fg">Additional tests (optional)</label>
+        <div className="text-caption text-fg-muted -mt-1">
           The sample type&rsquo;s default tests are always included — add extra tests here or quick-add a panel.
         </div>
 
@@ -234,7 +234,7 @@ export default function NewSampleForm({
               type="button"
               onClick={addPanel}
               disabled={!panelToAdd}
-              className="text-[13px] font-semibold px-3.5 py-2.5 rounded-[10px] border border-border bg-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+              className="text-body font-semibold px-3.5 py-2.5 rounded-control border border-line bg-card cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
             >
               Add
             </button>
@@ -249,16 +249,16 @@ export default function NewSampleForm({
             className={inputClass}
           />
           {testSearchResults.length > 0 && (
-            <div className="absolute z-10 top-full left-0 right-0 mt-1 bg-white border border-border rounded-[10px] shadow-card-sm overflow-hidden">
+            <div className="absolute z-10 top-full left-0 right-0 mt-1 bg-card border border-line rounded-control shadow-raise overflow-hidden">
               {testSearchResults.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => addExtraTest(t.id)}
-                  className="w-full text-left px-3.5 py-2 text-[13px] hover:bg-chip-bg cursor-pointer border-b border-border-soft last:border-b-0"
+                  className="w-full text-left px-3.5 py-2 text-body hover:bg-sunken cursor-pointer border-b border-line-soft last:border-b-0"
                 >
-                  <span className="font-medium text-text">{t.name}</span>
-                  <span className="text-muted"> &middot; {t.sampleTypeName}</span>
+                  <span className="font-medium text-fg">{t.name}</span>
+                  <span className="text-fg-muted"> &middot; {t.sampleTypeName}</span>
                 </button>
               ))}
             </div>
@@ -271,10 +271,10 @@ export default function NewSampleForm({
               const t = testById.get(id);
               if (!t) return null;
               return (
-                <span key={id} className="inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-1 rounded-full bg-primary-soft text-primary-dark">
+                <span key={id} className="inline-flex items-center gap-1.5 text-label font-medium px-2.5 py-1 rounded-full bg-brand-100 text-link">
                   <input type="hidden" name="extraTestIds" value={id} />
                   {t.name}
-                  <button type="button" onClick={() => removeExtraTest(id)} className="text-primary-dark/70 hover:text-primary-dark cursor-pointer font-bold">
+                  <button type="button" onClick={() => removeExtraTest(id)} className="text-link/70 hover:text-link cursor-pointer font-bold">
                     ×
                   </button>
                 </span>
@@ -316,7 +316,7 @@ export default function NewSampleForm({
 
       <div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:gap-x-4 md:gap-y-5">
         <div className="flex flex-col gap-2">
-          <label className="text-[13px] font-semibold text-text">Business Unit</label>
+          <label className="text-body font-semibold text-fg">Business Unit</label>
           <select
             name="businessUnitId"
             defaultValue={businessUnits.find((bu) => bu.name.toLowerCase() === request?.businessUnit?.toLowerCase())?.id ?? ""}
@@ -330,7 +330,7 @@ export default function NewSampleForm({
             ))}
           </select>
           {businessUnits.length === 0 && (
-            <div className="text-[11px] text-faint">No business units configured yet — ask an admin to add one under Catalog.</div>
+            <div className="text-caption text-fg-muted">No business units configured yet — ask an admin to add one under Catalog.</div>
           )}
         </div>
 
@@ -351,7 +351,7 @@ export default function NewSampleForm({
         </Field>
 
         <div className="flex flex-col gap-2">
-          <label className="text-[13px] font-semibold text-text">Priority</label>
+          <label className="text-body font-semibold text-fg">Priority</label>
           <input type="hidden" name="priority" value={priority} />
           <div className="flex gap-2">
             {PRIORITIES.map((p) => {
@@ -361,11 +361,11 @@ export default function NewSampleForm({
                   key={p.value}
                   type="button"
                   onClick={() => setPriority(p.value)}
-                  className="flex-1 text-center text-[13px] font-semibold px-2 py-2.5 rounded-[10px] border cursor-pointer min-h-[44px] transition-colors duration-150"
+                  className="flex-1 text-center text-body font-semibold px-2 py-2.5 rounded-control border cursor-pointer min-h-[44px] transition-colors duration-150"
                   style={{
-                    background: active ? "#1A5F7A" : "#FFFFFF",
-                    color: active ? "#ffffff" : "#444444",
-                    borderColor: active ? "#1A5F7A" : "#E3EAEF",
+                    background: active ? "var(--color-brand-700)" : "var(--color-card)",
+                    color: active ? "var(--color-action-fg)" : "var(--color-fg-secondary)",
+                    borderColor: active ? "var(--color-brand-700)" : "var(--color-line)",
                   }}
                 >
                   {p.label}
@@ -387,7 +387,7 @@ export default function NewSampleForm({
       </Field>
 
       {state.error && state.error !== "Select a sample type." && (
-        <div className="text-xs font-medium text-danger">{state.error}</div>
+        <div className="text-label font-medium text-bad-fg">{state.error}</div>
       )}
 
       <div className="md:flex md:justify-end">

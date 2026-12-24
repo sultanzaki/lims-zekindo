@@ -55,29 +55,29 @@ export default async function StorageLocationDetailPage({
   const parentOptions = flattenForSelect(nodes, { excludeId: id });
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
+    <div className="min-h-screen flex flex-col bg-page md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <BackHeader title={location.name} backHref={ancestors.length > 0 ? `/inventory/warehouse/${ancestors[ancestors.length - 1].id}` : "/inventory/warehouse"} />
       <div className="flex-1 px-5 md:px-8 pt-4.5 pb-28 md:pb-10 flex flex-col gap-4 md:max-w-[720px] md:w-full">
         {ancestors.length > 0 && (
-          <div className="flex items-center gap-1 text-xs text-muted -mt-1 flex-wrap">
-            <Link href="/inventory/warehouse" className="hover:text-primary">
+          <div className="flex items-center gap-1 text-label text-fg-muted -mt-1 flex-wrap">
+            <Link href="/inventory/warehouse" className="hover:text-link">
               Warehouse
             </Link>
             {ancestors.map((a) => (
               <span key={a.id} className="flex items-center gap-1">
-                <span className="text-faint">›</span>
-                <Link href={`/inventory/warehouse/${a.id}`} className="hover:text-primary">
+                <span className="text-fg-muted">›</span>
+                <Link href={`/inventory/warehouse/${a.id}`} className="hover:text-link">
                   {a.name}
                 </Link>
               </span>
             ))}
-            <span className="text-faint">›</span>
-            <span className="font-semibold text-text">{location.name}</span>
+            <span className="text-fg-muted">›</span>
+            <span className="font-semibold text-fg">{location.name}</span>
           </div>
         )}
 
         {location.notes && (
-          <div className="bg-white border border-border rounded-[18px] shadow-card-sm px-4 py-3 text-xs text-muted">
+          <div className="bg-card border border-line rounded-card shadow-raise px-4 py-3 text-label text-fg-muted">
             {location.notes}
           </div>
         )}
@@ -100,19 +100,19 @@ export default async function StorageLocationDetailPage({
                 const itemCount = tree.totalItems(c.id);
                 const subCount = tree.subLocationCount(c.id);
                 return (
-                  <div key={c.id} className="bg-white border border-border rounded-2xl shadow-card-sm px-3.5 py-3 flex items-center gap-3">
+                  <div key={c.id} className="bg-card border border-line rounded-card shadow-raise px-3.5 py-3 flex items-center gap-3">
                     <Link href={`/inventory/warehouse/${c.id}`} className="flex-1 min-w-0 flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-[10px] bg-primary-soft flex items-center justify-center shrink-0">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2B8DB8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <div className="w-8 h-8 rounded-control bg-brand-100 flex items-center justify-center shrink-0">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-500)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z" />
                         </svg>
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-sm font-semibold text-text truncate">{c.name}</span>
-                          {!c.active && <span className="text-[10px] font-semibold text-danger shrink-0">(inactive)</span>}
+                          <span className="text-body font-semibold text-fg truncate">{c.name}</span>
+                          {!c.active && <span className="text-caption font-semibold text-bad-fg shrink-0">(inactive)</span>}
                         </div>
-                        <div className="text-xs text-muted mt-0.5">
+                        <div className="text-label text-fg-muted mt-0.5">
                           {subCount > 0 && `${subCount} sub-location${subCount === 1 ? "" : "s"} · `}
                           {itemCount} item{itemCount === 1 ? "" : "s"}
                         </div>
@@ -121,7 +121,7 @@ export default async function StorageLocationDetailPage({
                     <form action={setStorageLocationActiveAction.bind(null, c.id, !c.active)} className="shrink-0">
                       <button
                         type="submit"
-                        className={`text-[11px] font-semibold cursor-pointer ${c.active ? "text-danger" : "text-success-dark"}`}
+                        className={`text-caption font-semibold cursor-pointer ${c.active ? "text-bad-fg" : "text-ok-fg"}`}
                       >
                         {c.active ? "Deactivate" : "Reactivate"}
                       </button>
@@ -143,11 +143,11 @@ export default async function StorageLocationDetailPage({
               <Link
                 key={r.id}
                 href={`/inventory/reagents/${r.id}`}
-                className="bg-white border border-border rounded-2xl shadow-card-sm px-3.5 py-3 flex items-center justify-between gap-2"
+                className="bg-card border border-line rounded-card shadow-raise px-3.5 py-3 flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-text truncate">{r.name}</div>
-                  <div className="text-xs text-muted mt-0.5">
+                  <div className="text-body font-semibold text-fg truncate">{r.name}</div>
+                  <div className="text-label text-fg-muted mt-0.5">
                     {r.quantity} {r.unit} · Lot {r.lotNumber}
                     {r.expiryDate && ` · exp ${formatDate(r.expiryDate)}`}
                   </div>
@@ -166,11 +166,11 @@ export default async function StorageLocationDetailPage({
               <Link
                 key={e.id}
                 href={`/inventory/equipment/${e.id}`}
-                className="bg-white border border-border rounded-2xl shadow-card-sm px-3.5 py-3 flex items-center justify-between gap-2"
+                className="bg-card border border-line rounded-card shadow-raise px-3.5 py-3 flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-text truncate">{e.name}</div>
-                  <div className="text-xs text-muted mt-0.5 font-mono-data">{e.assetTag} · {e.status}</div>
+                  <div className="text-body font-semibold text-fg truncate">{e.name}</div>
+                  <div className="text-label text-fg-muted mt-0.5 font-mono-data">{e.assetTag} · {e.status}</div>
                 </div>
                 <Chevron />
               </Link>

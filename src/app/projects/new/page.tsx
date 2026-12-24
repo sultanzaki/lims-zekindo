@@ -19,7 +19,7 @@ export default async function NewProjectPage() {
           <ProjectDetailsForm people={people} />
         </Panel>
         <Panel title="How projects work">
-          <ul className="list-disc pl-4 text-[13px] text-muted flex flex-col gap-1.5">
+          <ul className="list-disc pl-4 text-body text-fg-muted flex flex-col gap-1.5">
             <li>A project groups the samples of one study.</li>
             <li>Add existing samples, or log new ones from the project page.</li>
             <li>You and the members can edit it, as can Supervisors.</li>

@@ -36,10 +36,10 @@ export function reagentBadge(r: ReagentStock, now: number, soonMs: number) {
   const lowStock = r.quantity <= r.minStockLevel;
   const expiringSoon = r.expiryDate && r.expiryDate.getTime() - now < soonMs;
   const expired = r.expiryDate && r.expiryDate.getTime() < now;
-  if (expired) return { label: "Expired", bg: "#FDECEA", color: "#B00016" };
-  if (lowStock) return { label: "Low stock", bg: "#FDECEA", color: "#B00016" };
-  if (expiringSoon) return { label: "Expiring soon", bg: "#FEF3E0", color: "#9A6100" };
-  return { label: "In stock", bg: "#E6F4EA", color: "#1E7A34" };
+  if (expired) return { label: "Expired", bg: "var(--color-bad-bg)", color: "var(--color-bad-fg)" };
+  if (lowStock) return { label: "Low stock", bg: "var(--color-bad-bg)", color: "var(--color-bad-fg)" };
+  if (expiringSoon) return { label: "Expiring soon", bg: "var(--color-warn-bg)", color: "var(--color-warn-fg)" };
+  return { label: "In stock", bg: "var(--color-ok-bg)", color: "var(--color-ok-fg)" };
 }
 
 export function reagentStockPct(r: ReagentStock, now: number, soonMs: number) {
@@ -48,7 +48,7 @@ export function reagentStockPct(r: ReagentStock, now: number, soonMs: number) {
   const expired = r.expiryDate && r.expiryDate.getTime() < now;
   const reference = r.minStockLevel > 0 ? r.minStockLevel * 2 : r.quantity || 1;
   const pct = Math.max(4, Math.min(100, (r.quantity / reference) * 100));
-  const color = expired || lowStock ? "#D0021B" : expiringSoon ? "#F5A623" : "#28A745";
+  const color = expired || lowStock ? "var(--color-bad-solid)" : expiringSoon ? "var(--color-warn-accent)" : "var(--color-ok-solid)";
   return { pct, color };
 }
 
@@ -79,9 +79,9 @@ export function shapeReagentRow<T extends ReagentStock & { id: string; name: str
 }
 
 export const EQUIPMENT_STATUS_STYLE: Record<string, { bg: string; color: string; dot: string }> = {
-  Operational: { bg: "#E6F4EA", color: "#1E7A34", dot: "#28A745" },
-  "Under Maintenance": { bg: "#FEF3E0", color: "#9A6100", dot: "#F5A623" },
-  "Out of Service": { bg: "#FDECEA", color: "#B00016", dot: "#D0021B" },
+  Operational: { bg: "var(--color-ok-bg)", color: "var(--color-ok-fg)", dot: "var(--color-ok-solid)" },
+  "Under Maintenance": { bg: "var(--color-warn-bg)", color: "var(--color-warn-fg)", dot: "var(--color-warn-accent)" },
+  "Out of Service": { bg: "var(--color-bad-bg)", color: "var(--color-bad-fg)", dot: "var(--color-bad-solid)" },
 };
 
 export function shapeEquipmentRow<T extends { id: string; assetTag: string; name: string; status: string; locationId: string | null; nextCalibrationDue: Date | null }>(

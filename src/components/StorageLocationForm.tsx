@@ -29,7 +29,7 @@ export default function StorageLocationForm({
       <Button type="submit" disabled={pending} size="sm" fullWidth={false} className="shrink-0">
         Save Location
       </Button>
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
     </form>
   );
 }

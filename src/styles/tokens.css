@@ -1,6 +1,6 @@
 /* Zekindo LIMS design tokens. Every new colour, size, radius and shadow comes
    from here; see DESIGN.md for when to use which. */
-@theme {
+@theme static {
   /* Brand blue, taken from the logo */
   --color-brand-50: #f0f8fc;
   --color-brand-100: #ddeef7;
@@ -32,6 +32,7 @@
   --color-warn-bg: #fef2dd;
   --color-warn-fg: #855300;
   --color-warn-solid: #9a6100;
+  --color-warn-accent: #f5a623; /* dots and bars only, never text */
   --color-bad-bg: #fdebec;
   --color-bad-fg: #a80017;
   --color-bad-solid: #c4001a;

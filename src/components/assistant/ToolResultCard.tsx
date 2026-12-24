@@ -15,11 +15,11 @@ type Badge = { label: string; bg: string; color: string };
 type Row = { key: string; primary: string; secondary?: string; badge?: Badge; trailing?: string; href?: string };
 
 const TONE = {
-  success: { bg: "#E6F4EA", color: "#1E7A34" },
-  danger: { bg: "#FDECEA", color: "#B00016" },
-  warning: { bg: "#FEF3E0", color: "#9A6100" },
-  neutral: { bg: "#EEF2F5", color: "#5B6B74" },
-  primary: { bg: "#E8F4FA", color: "#1A5F7A" },
+  success: { bg: "var(--color-ok-bg)", color: "var(--color-ok-fg)" },
+  danger: { bg: "var(--color-bad-bg)", color: "var(--color-bad-fg)" },
+  warning: { bg: "var(--color-warn-bg)", color: "var(--color-warn-fg)" },
+  neutral: { bg: "var(--color-sunken)", color: "var(--color-fg-secondary)" },
+  primary: { bg: "var(--color-brand-100)", color: "var(--color-brand-700)" },
 } as const;
 
 function sampleBadge(status: string): Badge {
@@ -37,12 +37,12 @@ function isErrorResult(result: unknown): result is { error: string } {
 
 function CardShell({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
-    <div className="bg-white border border-border rounded-[14px] overflow-hidden">
-      <div className="flex items-center justify-between px-3 py-2 border-b border-border-soft bg-chip-bg/60">
-        <span className="text-[11px] font-bold text-text uppercase tracking-wide">{title}</span>
-        {typeof count === "number" && <span className="text-[10px] font-bold text-muted font-mono-data">{count}</span>}
+    <div className="bg-card border border-line rounded-card overflow-hidden">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-line-soft bg-sunken/60">
+        <span className="text-caption font-bold text-fg uppercase tracking-wide">{title}</span>
+        {typeof count === "number" && <span className="text-caption font-bold text-fg-muted font-mono-data">{count}</span>}
       </div>
-      <div className="flex flex-col divide-y divide-border-soft max-h-[260px] overflow-y-auto">{children}</div>
+      <div className="flex flex-col divide-y divide-line-soft max-h-[260px] overflow-y-auto">{children}</div>
     </div>
   );
 }
@@ -51,14 +51,14 @@ function RowLine({ row, onNavigate }: { row: Row; onNavigate: () => void }) {
   const content = (
     <div className="flex items-center justify-between gap-2 px-3 py-2">
       <div className="min-w-0">
-        <div className="text-[12px] font-semibold text-text truncate">{row.primary}</div>
-        {row.secondary && <div className="text-[10.5px] text-muted truncate">{row.secondary}</div>}
+        <div className="text-label font-semibold text-fg truncate">{row.primary}</div>
+        {row.secondary && <div className="text-caption text-fg-muted truncate">{row.secondary}</div>}
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
-        {row.trailing && <span className="text-[10.5px] font-mono-data text-muted">{row.trailing}</span>}
+        {row.trailing && <span className="text-caption font-mono-data text-fg-muted">{row.trailing}</span>}
         {row.badge && (
           <span
-            className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap"
+            className="text-caption font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap"
             style={{ background: row.badge.bg, color: row.badge.color }}
           >
             {row.badge.label}
@@ -69,7 +69,7 @@ function RowLine({ row, onNavigate }: { row: Row; onNavigate: () => void }) {
   );
   if (row.href) {
     return (
-      <Link href={row.href} onClick={onNavigate} className="block hover:bg-chip-bg transition-colors">
+      <Link href={row.href} onClick={onNavigate} className="block hover:bg-sunken transition-colors">
         {content}
       </Link>
     );
@@ -81,7 +81,7 @@ function ListCard({ title, count, rows, emptyText, onNavigate }: { title: string
   return (
     <CardShell title={title} count={count}>
       {rows.length === 0 ? (
-        <div className="px-3 py-4 text-[11.5px] text-muted text-center">{emptyText}</div>
+        <div className="px-3 py-4 text-caption text-fg-muted text-center">{emptyText}</div>
       ) : (
         rows.map((r) => <RowLine key={r.key} row={r} onNavigate={onNavigate} />)
       )}
@@ -92,11 +92,11 @@ function ListCard({ title, count, rows, emptyText, onNavigate }: { title: string
 function StatTile({ label, value, tone }: { label: string; value: string; tone?: keyof typeof TONE }) {
   const style = tone ? TONE[tone] : TONE.neutral;
   return (
-    <div className="flex-1 min-w-[84px] rounded-[10px] px-2.5 py-2" style={{ background: style.bg }}>
-      <div className="text-[15px] font-bold font-mono-data" style={{ color: style.color }}>
+    <div className="flex-1 min-w-[84px] rounded-control px-2.5 py-2" style={{ background: style.bg }}>
+      <div className="text-heading font-bold font-mono-data" style={{ color: style.color }}>
         {value}
       </div>
-      <div className="text-[9.5px] font-semibold text-muted uppercase tracking-wide mt-0.5">{label}</div>
+      <div className="text-caption font-semibold text-fg-muted uppercase tracking-wide mt-0.5">{label}</div>
     </div>
   );
 }
@@ -126,9 +126,9 @@ function AnalyticsSummaryCard({ result, ctx }: { result: Record<string, unknown>
   const anomalies = (result.anomalies as Array<Record<string, unknown>>) ?? [];
   const pct = (v: unknown) => (typeof v === "number" ? `${v}%` : "—");
   return (
-    <div className="bg-white border border-border rounded-[14px] overflow-hidden">
-      <div className="px-3 py-2 border-b border-border-soft bg-chip-bg/60">
-        <span className="text-[11px] font-bold text-text uppercase tracking-wide">Analytics Summary</span>
+    <div className="bg-card border border-line rounded-card overflow-hidden">
+      <div className="px-3 py-2 border-b border-line-soft bg-sunken/60">
+        <span className="text-caption font-bold text-fg uppercase tracking-wide">Analytics Summary</span>
       </div>
       <div className="p-2.5 flex flex-wrap gap-2">
         <StatTile label="TAT Compliance" value={pct(kpi.tatComplianceRate)} tone={typeof kpi.tatComplianceRate === "number" && kpi.tatComplianceRate < 80 ? "danger" : "success"} />
@@ -138,21 +138,21 @@ function AnalyticsSummaryCard({ result, ctx }: { result: Record<string, unknown>
         <StatTile label="Reagent Alerts" value={String(kpi.reagentAlertCount ?? 0)} tone={Number(kpi.reagentAlertCount ?? 0) > 0 ? "warning" : "success"} />
       </div>
       {anomalies.length > 0 && (
-        <div className="border-t border-border-soft">
-          <div className="px-3 pt-2 pb-1 text-[10px] font-bold text-muted uppercase tracking-wide">Top anomalies</div>
-          <div className="flex flex-col divide-y divide-border-soft max-h-[160px] overflow-y-auto">
+        <div className="border-t border-line-soft">
+          <div className="px-3 pt-2 pb-1 text-caption font-bold text-fg-muted uppercase tracking-wide">Top anomalies</div>
+          <div className="flex flex-col divide-y divide-line-soft max-h-[160px] overflow-y-auto">
             {anomalies.map((a, i) => (
               <Link
                 key={i}
                 href={`/samples/${a.sampleId}`}
                 onClick={ctx.onNavigate}
-                className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-chip-bg transition-colors"
+                className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-sunken transition-colors"
               >
                 <div className="min-w-0">
-                  <div className="text-[12px] font-semibold text-text truncate">{String(a.testName)}</div>
-                  <div className="text-[10.5px] text-muted truncate">{String(a.sampleId)} · result {String(a.result)}</div>
+                  <div className="text-label font-semibold text-fg truncate">{String(a.testName)}</div>
+                  <div className="text-caption text-fg-muted truncate">{String(a.sampleId)} · result {String(a.result)}</div>
                 </div>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style={{ background: TONE.warning.bg, color: TONE.warning.color }}>
+                <span className="text-caption font-bold px-1.5 py-0.5 rounded-full shrink-0" style={{ background: TONE.warning.bg, color: TONE.warning.color }}>
                   z={String(a.zScore)}
                 </span>
               </Link>
@@ -166,7 +166,7 @@ function AnalyticsSummaryCard({ result, ctx }: { result: Record<string, unknown>
 
 export default function ToolResultCard({ tool, result, onNavigate }: { tool: string; result: unknown; onNavigate: () => void }) {
   if (isErrorResult(result)) {
-    return <div className="text-[11.5px] text-danger bg-danger-bg border border-danger/25 rounded-[12px] px-3 py-2">{result.error}</div>;
+    return <div className="text-caption text-bad-fg bg-bad-bg border border-bad-solid/25 rounded-control px-3 py-2">{result.error}</div>;
   }
   if (!result || typeof result !== "object") return null;
   const r = result as Record<string, unknown>;
@@ -188,7 +188,7 @@ export default function ToolResultCard({ tool, result, onNavigate }: { tool: str
       );
 
     case "get_sample_status": {
-      if (r.found === false) return <div className="text-[11.5px] text-muted px-1">Sample not found.</div>;
+      if (r.found === false) return <div className="text-caption text-fg-muted px-1">Sample not found.</div>;
       const tests = (r.tests as Array<Record<string, unknown>>) ?? [];
       const rows: Row[] = tests.map((t, i) => ({
         key: String(i),
@@ -203,25 +203,25 @@ export default function ToolResultCard({ tool, result, onNavigate }: { tool: str
               : { label: "Pending", ...TONE.neutral },
       }));
       return (
-        <div className="bg-white border border-border rounded-[14px] overflow-hidden">
-          <Link href={`/samples/${r.id}`} onClick={onNavigate} className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-border-soft hover:bg-chip-bg transition-colors">
+        <div className="bg-card border border-line rounded-card overflow-hidden">
+          <Link href={`/samples/${r.id}`} onClick={onNavigate} className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-line-soft hover:bg-sunken transition-colors">
             <div className="min-w-0">
-              <div className="text-[12.5px] font-bold text-text truncate">{(r.name as string) || String(r.id)}</div>
-              <div className="text-[10.5px] text-muted truncate">{String(r.id)} · {String(r.type)}</div>
+              <div className="text-label font-bold text-fg truncate">{(r.name as string) || String(r.id)}</div>
+              <div className="text-caption text-fg-muted truncate">{String(r.id)} · {String(r.type)}</div>
             </div>
-            <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style={sampleBadge(String(r.status))}>
+            <span className="text-caption font-bold px-1.5 py-0.5 rounded-full shrink-0" style={sampleBadge(String(r.status))}>
               {sampleBadge(String(r.status)).label}
             </span>
           </Link>
           {Boolean(r.requestorName || r.businessUnit || r.storageLocation) && (
-            <div className="flex flex-wrap gap-x-3 gap-y-1 px-3 py-2 border-b border-border-soft text-[10.5px] text-muted">
-              {r.requestorName ? <span><span className="text-faint">Requestor:</span> {String(r.requestorName)}</span> : null}
-              {r.businessUnit ? <span><span className="text-faint">Unit:</span> {String(r.businessUnit)}</span> : null}
-              {r.storageLocation ? <span><span className="text-faint">Location:</span> {String(r.storageLocation)}</span> : null}
+            <div className="flex flex-wrap gap-x-3 gap-y-1 px-3 py-2 border-b border-line-soft text-caption text-fg-muted">
+              {r.requestorName ? <span><span className="text-fg-muted">Requestor:</span> {String(r.requestorName)}</span> : null}
+              {r.businessUnit ? <span><span className="text-fg-muted">Unit:</span> {String(r.businessUnit)}</span> : null}
+              {r.storageLocation ? <span><span className="text-fg-muted">Location:</span> {String(r.storageLocation)}</span> : null}
             </div>
           )}
-          <div className="flex flex-col divide-y divide-border-soft max-h-[200px] overflow-y-auto">
-            {rows.length === 0 ? <div className="px-3 py-3 text-[11.5px] text-muted text-center">No tests yet.</div> : rows.map((row) => <RowLine key={row.key} row={row} onNavigate={onNavigate} />)}
+          <div className="flex flex-col divide-y divide-line-soft max-h-[200px] overflow-y-auto">
+            {rows.length === 0 ? <div className="px-3 py-3 text-caption text-fg-muted text-center">No tests yet.</div> : rows.map((row) => <RowLine key={row.key} row={row} onNavigate={onNavigate} />)}
           </div>
         </div>
       );
@@ -234,16 +234,16 @@ export default function ToolResultCard({ tool, result, onNavigate }: { tool: str
       return (
         <CardShell title="Sample Status Breakdown" count={r.total as number}>
           <div className="p-2.5 flex flex-col gap-1.5">
-            {entries.length === 0 && <div className="text-[11.5px] text-muted text-center">No samples yet.</div>}
+            {entries.length === 0 && <div className="text-caption text-fg-muted text-center">No samples yet.</div>}
             {entries.map(([status, count]) => {
               const badge = sampleBadge(status);
               return (
                 <div key={status} className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold text-text w-[132px] shrink-0 truncate">{status}</span>
-                  <div className="flex-1 h-[7px] rounded-full bg-[#EEF2F5] overflow-hidden">
+                  <span className="text-caption font-semibold text-fg w-[132px] shrink-0 truncate">{status}</span>
+                  <div className="flex-1 h-[7px] rounded-full bg-sunken overflow-hidden">
                     <div className="h-full rounded-full" style={{ width: `${(count / total) * 100}%`, background: badge.color }} />
                   </div>
-                  <span className="text-[11px] font-bold font-mono-data text-text w-6 text-right shrink-0">{count}</span>
+                  <span className="text-caption font-bold font-mono-data text-fg w-6 text-right shrink-0">{count}</span>
                 </div>
               );
             })}
@@ -324,7 +324,7 @@ export default function ToolResultCard({ tool, result, onNavigate }: { tool: str
     }
 
     case "get_equipment_detail": {
-      if (r.found === false) return <div className="text-[11.5px] text-muted px-1">Equipment not found.</div>;
+      if (r.found === false) return <div className="text-caption text-fg-muted px-1">Equipment not found.</div>;
       const events = (r.events as Array<Record<string, unknown>>) ?? [];
       const rows: Row[] = events.map((e, i) => ({
         key: String(i),
@@ -333,25 +333,25 @@ export default function ToolResultCard({ tool, result, onNavigate }: { tool: str
         trailing: e.performedAt ? formatDate(String(e.performedAt)) : undefined,
       }));
       return (
-        <div className="bg-white border border-border rounded-[14px] overflow-hidden">
-          <Link href={`/inventory/equipment/${r.id}`} onClick={onNavigate} className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-border-soft hover:bg-chip-bg transition-colors">
+        <div className="bg-card border border-line rounded-card overflow-hidden">
+          <Link href={`/inventory/equipment/${r.id}`} onClick={onNavigate} className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-line-soft hover:bg-sunken transition-colors">
             <div className="min-w-0">
-              <div className="text-[12.5px] font-bold text-text truncate">{String(r.name)}</div>
-              <div className="text-[10.5px] text-muted truncate">{String(r.assetTag)}</div>
+              <div className="text-label font-bold text-fg truncate">{String(r.name)}</div>
+              <div className="text-caption text-fg-muted truncate">{String(r.assetTag)}</div>
             </div>
-            <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style={TONE.neutral}>
+            <span className="text-caption font-bold px-1.5 py-0.5 rounded-full shrink-0" style={TONE.neutral}>
               {String(r.status)}
             </span>
           </Link>
-          <div className="flex flex-col divide-y divide-border-soft max-h-[180px] overflow-y-auto">
-            {rows.length === 0 ? <div className="px-3 py-3 text-[11.5px] text-muted text-center">No history yet.</div> : rows.map((row) => <RowLine key={row.key} row={row} onNavigate={onNavigate} />)}
+          <div className="flex flex-col divide-y divide-line-soft max-h-[180px] overflow-y-auto">
+            {rows.length === 0 ? <div className="px-3 py-3 text-caption text-fg-muted text-center">No history yet.</div> : rows.map((row) => <RowLine key={row.key} row={row} onNavigate={onNavigate} />)}
           </div>
         </div>
       );
     }
 
     case "get_reagent_detail": {
-      if (r.found === false) return <div className="text-[11.5px] text-muted px-1">Reagent not found.</div>;
+      if (r.found === false) return <div className="text-caption text-fg-muted px-1">Reagent not found.</div>;
       const transactions = (r.transactions as Array<Record<string, unknown>>) ?? [];
       const rows: Row[] = transactions.map((t, i) => ({
         key: String(i),
@@ -360,15 +360,15 @@ export default function ToolResultCard({ tool, result, onNavigate }: { tool: str
         trailing: `${Number(t.quantityChange) >= 0 ? "+" : ""}${t.quantityChange} → ${t.quantityAfter}`,
       }));
       return (
-        <div className="bg-white border border-border rounded-[14px] overflow-hidden">
-          <Link href={`/inventory/reagents/${r.id}`} onClick={onNavigate} className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-border-soft hover:bg-chip-bg transition-colors">
+        <div className="bg-card border border-line rounded-card overflow-hidden">
+          <Link href={`/inventory/reagents/${r.id}`} onClick={onNavigate} className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-line-soft hover:bg-sunken transition-colors">
             <div className="min-w-0">
-              <div className="text-[12.5px] font-bold text-text truncate">{String(r.name)}</div>
-              <div className="text-[10.5px] text-muted truncate">Lot {String(r.lotNumber)} · {String(r.quantity)} {String(r.unit)}</div>
+              <div className="text-label font-bold text-fg truncate">{String(r.name)}</div>
+              <div className="text-caption text-fg-muted truncate">Lot {String(r.lotNumber)} · {String(r.quantity)} {String(r.unit)}</div>
             </div>
           </Link>
-          <div className="flex flex-col divide-y divide-border-soft max-h-[180px] overflow-y-auto">
-            {rows.length === 0 ? <div className="px-3 py-3 text-[11.5px] text-muted text-center">No movements yet.</div> : rows.map((row) => <RowLine key={row.key} row={row} onNavigate={onNavigate} />)}
+          <div className="flex flex-col divide-y divide-line-soft max-h-[180px] overflow-y-auto">
+            {rows.length === 0 ? <div className="px-3 py-3 text-caption text-fg-muted text-center">No movements yet.</div> : rows.map((row) => <RowLine key={row.key} row={row} onNavigate={onNavigate} />)}
           </div>
         </div>
       );
@@ -437,9 +437,9 @@ export default function ToolResultCard({ tool, result, onNavigate }: { tool: str
         badge: sampleBadge(status),
       }));
       return (
-        <div className="bg-white border border-border rounded-[14px] overflow-hidden">
-          <div className="px-3 py-2 border-b border-border-soft bg-chip-bg/60">
-            <span className="text-[11px] font-bold text-text uppercase tracking-wide">Lab Briefing</span>
+        <div className="bg-card border border-line rounded-card overflow-hidden">
+          <div className="px-3 py-2 border-b border-line-soft bg-sunken/60">
+            <span className="text-caption font-bold text-fg uppercase tracking-wide">Lab Briefing</span>
           </div>
           <div className="p-2.5 flex flex-wrap gap-2">
             <StatTile label="Overdue" value={String(r.overdueCount ?? 0)} tone={Number(r.overdueCount ?? 0) > 0 ? "danger" : "success"} />
@@ -449,48 +449,48 @@ export default function ToolResultCard({ tool, result, onNavigate }: { tool: str
             <StatTile label="Calibrations" value={String(r.calibrationsDueCount ?? 0)} tone={Number(r.calibrationsDueCount ?? 0) > 0 ? "warning" : "success"} />
             <StatTile label="Deviations" value={String(r.openDeviationsCount ?? 0)} tone={Number(r.openDeviationsCount ?? 0) > 0 ? "warning" : "success"} />
           </div>
-          <div className="grid grid-cols-2 gap-px bg-border-soft">
-            <div className="bg-white min-w-0">
-              <div className="px-3 pt-2 pb-1 text-[10px] font-bold text-muted uppercase tracking-wide">Open samples</div>
-              <div className="flex flex-col divide-y divide-border-soft max-h-[140px] overflow-y-auto">
-                {byStatusRows.length === 0 ? <div className="px-3 py-2 text-[11px] text-muted">None.</div> : byStatusRows.map((row) => <RowLine key={row.key} row={row} onNavigate={onNavigate} />)}
+          <div className="grid grid-cols-2 gap-px bg-line-soft">
+            <div className="bg-card min-w-0">
+              <div className="px-3 pt-2 pb-1 text-caption font-bold text-fg-muted uppercase tracking-wide">Open samples</div>
+              <div className="flex flex-col divide-y divide-line-soft max-h-[140px] overflow-y-auto">
+                {byStatusRows.length === 0 ? <div className="px-3 py-2 text-caption text-fg-muted">None.</div> : byStatusRows.map((row) => <RowLine key={row.key} row={row} onNavigate={onNavigate} />)}
               </div>
             </div>
-            <div className="bg-white min-w-0">
-              <div className="px-3 pt-2 pb-1 text-[10px] font-bold text-muted uppercase tracking-wide">Needs attention</div>
-              <div className="flex flex-col divide-y divide-border-soft max-h-[140px] overflow-y-auto">
+            <div className="bg-card min-w-0">
+              <div className="px-3 pt-2 pb-1 text-caption font-bold text-fg-muted uppercase tracking-wide">Needs attention</div>
+              <div className="flex flex-col divide-y divide-line-soft max-h-[140px] overflow-y-auto">
                 {overdue.length === 0 && lowStock.length === 0 && expiring.length === 0 && calibrations.length === 0 && (
-                  <div className="px-3 py-2 text-[11px] text-muted">All clear.</div>
+                  <div className="px-3 py-2 text-caption text-fg-muted">All clear.</div>
                 )}
                 {overdue.map((s) => (
-                  <Link key={`ov-${s.id}`} href={`/samples/${s.id}`} onClick={onNavigate} className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-chip-bg transition-colors">
-                    <span className="text-[11.5px] font-semibold text-text truncate">{(s.name as string) || String(s.id)}</span>
-                    <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style={TONE.danger}>{String(s.hoursOverdue)}h late</span>
+                  <Link key={`ov-${s.id}`} href={`/samples/${s.id}`} onClick={onNavigate} className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-sunken transition-colors">
+                    <span className="text-caption font-semibold text-fg truncate">{(s.name as string) || String(s.id)}</span>
+                    <span className="text-caption font-bold px-1.5 py-0.5 rounded-full shrink-0" style={TONE.danger}>{String(s.hoursOverdue)}h late</span>
                   </Link>
                 ))}
                 {lowStock.map((rg) => (
                   <div key={`ls-${rg.name}`} className="flex items-center justify-between gap-2 px-3 py-2">
-                    <span className="text-[11.5px] font-semibold text-text truncate">{String(rg.name)}</span>
-                    <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style={TONE.danger}>low stock</span>
+                    <span className="text-caption font-semibold text-fg truncate">{String(rg.name)}</span>
+                    <span className="text-caption font-bold px-1.5 py-0.5 rounded-full shrink-0" style={TONE.danger}>low stock</span>
                   </div>
                 ))}
                 {expiring.map((rg) => (
                   <div key={`ex-${rg.name}`} className="flex items-center justify-between gap-2 px-3 py-2">
-                    <span className="text-[11.5px] font-semibold text-text truncate">{String(rg.name)}</span>
-                    <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style={TONE.warning}>expiring</span>
+                    <span className="text-caption font-semibold text-fg truncate">{String(rg.name)}</span>
+                    <span className="text-caption font-bold px-1.5 py-0.5 rounded-full shrink-0" style={TONE.warning}>expiring</span>
                   </div>
                 ))}
                 {calibrations.map((e) => (
                   <div key={`cal-${e.name}`} className="flex items-center justify-between gap-2 px-3 py-2">
-                    <span className="text-[11.5px] font-semibold text-text truncate">{String(e.name)}</span>
-                    <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0" style={TONE.warning}>cal due</span>
+                    <span className="text-caption font-semibold text-fg truncate">{String(e.name)}</span>
+                    <span className="text-caption font-bold px-1.5 py-0.5 rounded-full shrink-0" style={TONE.warning}>cal due</span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
           {notifications.length > 0 && (
-            <div className="border-t border-border-soft px-3 py-1.5 text-[10.5px] text-muted">
+            <div className="border-t border-line-soft px-3 py-1.5 text-caption text-fg-muted">
               {notifications.length} unread notification{notifications.length > 1 ? "s" : ""} — {notifications.map((n) => String(n.title)).join(" · ")}
             </div>
           )}

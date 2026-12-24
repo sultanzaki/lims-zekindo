@@ -12,7 +12,7 @@ export default function CopyLinkButton({ path }: { path: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }}
-      className="text-xs font-semibold text-primary cursor-pointer shrink-0"
+      className="text-label font-semibold text-link cursor-pointer shrink-0"
     >
       {copied ? "Copied" : "Copy link"}
     </button>

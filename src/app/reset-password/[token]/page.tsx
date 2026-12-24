@@ -18,7 +18,7 @@ export default async function ResetPasswordPage({ params }: { params: Promise<{ 
       {found ? (
         <SetPasswordForm token={token} />
       ) : (
-        <Link href="/forgot-password" className="text-sm font-semibold text-primary">Request a new link</Link>
+        <Link href="/forgot-password" className="text-body font-semibold text-link">Request a new link</Link>
       )}
     </AuthCard>
   );

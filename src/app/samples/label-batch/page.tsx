@@ -58,7 +58,7 @@ export default async function SampleLabelBatchPage({
   );
 
   return (
-    <div className="min-h-screen print:min-h-0 flex flex-col bg-white">
+    <div className="min-h-screen print:min-h-0 flex flex-col bg-card">
       <div className="no-print">
         <BackHeader title={`Batch Labels (${cards.length})`} backHref="/samples" />
       </div>

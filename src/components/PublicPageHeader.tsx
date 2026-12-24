@@ -8,10 +8,10 @@ import Image from "next/image";
  */
 export default function PublicPageHeader({ label }: { label: string }) {
   return (
-    <div className="border-b border-border bg-white px-5 py-4 flex items-center gap-3">
+    <div className="border-b border-line bg-card px-5 py-4 flex items-center gap-3">
       <Image src="/zekindo-logo.png" alt="Zekindo Chemicals" width={92} height={31} style={{ height: 24, width: "auto" }} priority />
-      <div className="h-4 w-px bg-border" />
-      <div className="text-[11px] font-semibold text-muted tracking-[0.14em] uppercase">{label}</div>
+      <div className="h-4 w-px bg-line" />
+      <div className="text-caption font-semibold text-fg-muted tracking-[0.14em] uppercase">{label}</div>
     </div>
   );
 }

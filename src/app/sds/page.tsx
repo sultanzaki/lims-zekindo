@@ -61,10 +61,10 @@ export default async function SdsPage() {
         <>
           <Stats>
             <StatChip label="Products" value={products.length} />
-            <StatChip label="Signal word Danger" value={products.filter((p) => p.signalWord === "Danger").length} dotColor="#D0021B" />
-            <StatChip label="Signal word Warning" value={products.filter((p) => p.signalWord === "Warning").length} dotColor="#F5A623" />
-            <StatChip label="Incomplete documents" value={products.filter((p) => p.missing.length > 0).length} dotColor="#9A6100" />
-            <StatChip label="Missing revision date" value={products.filter((p) => p.undated > 0).length} dotColor="#5B6B74" />
+            <StatChip label="Signal word Danger" value={products.filter((p) => p.signalWord === "Danger").length} dotColor="var(--color-bad-solid)" />
+            <StatChip label="Signal word Warning" value={products.filter((p) => p.signalWord === "Warning").length} dotColor="var(--color-warn-accent)" />
+            <StatChip label="Incomplete documents" value={products.filter((p) => p.missing.length > 0).length} dotColor="var(--color-warn-fg)" />
+            <StatChip label="Missing revision date" value={products.filter((p) => p.undated > 0).length} dotColor="var(--color-fg-secondary)" />
           </Stats>
           <InsightRow>
             <Widget title="Products by hazard">

@@ -37,23 +37,23 @@ export default async function TestEntryPage({
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
+    <div className="min-h-screen flex flex-col bg-page md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <BackHeader title="Enter Result" backHref={`/samples/${id}`} />
       <div className="px-5 md:px-8 pt-4.5 flex flex-col gap-3.5 md:max-w-[640px] md:w-full">
-        <div className="bg-white border border-border rounded-[18px] shadow-card px-4 py-3.5">
-          <div className="text-[15px] font-semibold text-text leading-snug">{test.name}</div>
-          <div className="flex items-center justify-between gap-3 mt-2.5 pt-2.5 border-t border-border-soft">
+        <div className="bg-card border border-line rounded-card shadow-raise px-4 py-3.5">
+          <div className="text-heading font-semibold text-fg leading-snug">{test.name}</div>
+          <div className="flex items-center justify-between gap-3 mt-2.5 pt-2.5 border-t border-line-soft">
             <div>
-              <div className="text-[11px] text-faint tracking-wide uppercase font-semibold">Unit</div>
-              <div className="text-[13px] text-[#444] font-medium mt-0.5">{test.unit || "—"}</div>
+              <div className="text-caption text-fg-muted tracking-wide uppercase font-semibold">Unit</div>
+              <div className="text-body text-fg-secondary font-medium mt-0.5">{test.unit || "—"}</div>
             </div>
             <div className="text-right">
-              <div className="text-[11px] text-faint tracking-wide uppercase font-semibold">Spec</div>
-              <div className="text-[13px] text-[#444] font-semibold font-mono-data mt-0.5">{test.spec}</div>
+              <div className="text-caption text-fg-muted tracking-wide uppercase font-semibold">Spec</div>
+              <div className="text-body text-fg-secondary font-semibold font-mono-data mt-0.5">{test.spec}</div>
             </div>
           </div>
           {isMulti && (
-            <div className="text-[11px] text-muted mt-2 pt-2 border-t border-border-soft">
+            <div className="text-caption text-fg-muted mt-2 pt-2 border-t border-line-soft">
               {[test.replicateCount ? `${test.replicateCount} replicates` : null, test.intervalPlan ? `checkpoints: ${test.intervalPlan}` : null]
                 .filter(Boolean)
                 .join(" · ")}
@@ -72,10 +72,10 @@ export default async function TestEntryPage({
           />
         )}
 
-        <div className="bg-white border border-border rounded-[18px] shadow-card px-4 py-3.5 flex items-center justify-between gap-3">
+        <div className="bg-card border border-line rounded-card shadow-raise px-4 py-3.5 flex items-center justify-between gap-3">
           <div>
-            <div className="text-[13px] font-semibold text-text">Worksheet</div>
-            <div className="text-xs text-muted">
+            <div className="text-body font-semibold text-fg">Worksheet</div>
+            <div className="text-label text-fg-muted">
               {test.worksheet ? `Saved by ${test.worksheet.updatedBy}` : "A spreadsheet for raw data and calculations (desktop)."}
             </div>
           </div>
@@ -87,7 +87,7 @@ export default async function TestEntryPage({
         <TestAttachmentsPanel sampleId={id} testId={test.id} attachments={attachments} />
       </div>
 
-      <div className="mx-5 mt-3.5 border-t border-border-soft" />
+      <div className="mx-5 mt-3.5 border-t border-line-soft" />
       <TestResultForm sampleId={id} testId={test.id} unit={test.unit} spec={test.spec} isMulti={isMulti}
         resultConfig={test}
         manual={test.judgement === "MANUAL"}

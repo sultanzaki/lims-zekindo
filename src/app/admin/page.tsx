@@ -14,13 +14,13 @@ export default async function AdminHubPage() {
   const role = user.accessRole;
 
   return (
-    <div className="min-h-screen flex flex-col bg-page-bg md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
+    <div className="min-h-screen flex flex-col bg-page md:pl-[var(--sidebar-w)] transition-[padding-left] duration-200">
       <BackHeader title="Lab Management" backHref="/profile" />
       <div className="flex-1 px-5 md:px-8 pt-4.5 pb-7 flex flex-col gap-5 md:grid md:grid-cols-3 md:gap-4 md:items-start md:max-w-[1680px] md:w-full md:mx-auto">
         {(canViewAnalytics(role) || canReviewAsSupervisor(role)) && (
           <div>
             <SectionLabel className="mb-2.5 px-1">Insights</SectionLabel>
-            <div className="bg-white border border-border rounded-[18px] shadow-card overflow-hidden">
+            <div className="bg-card border border-line rounded-card shadow-raise overflow-hidden">
               {canViewAnalytics(role) && <SettingsRow label="Analytics" href="/analytics" />}
               {canReviewAsSupervisor(role) && <SettingsRow label="Deviations" href="/deviations" last />}
             </div>
@@ -30,7 +30,7 @@ export default async function AdminHubPage() {
         {canManageInventoryAndCatalog(role) && (
           <div>
             <SectionLabel className="mb-2.5 px-1">Catalog &amp; Inventory</SectionLabel>
-            <div className="bg-white border border-border rounded-[18px] shadow-card overflow-hidden">
+            <div className="bg-card border border-line rounded-card shadow-raise overflow-hidden">
               <SettingsRow label="Sample & Test Catalog" href="/admin/catalog" />
               <SettingsRow label="Business Units" href="/admin/business-units" />
               <AccordionRow
@@ -50,7 +50,7 @@ export default async function AdminHubPage() {
         {isAdmin(role) && (
           <div>
             <SectionLabel className="mb-2.5 px-1">Administration</SectionLabel>
-            <div className="bg-white border border-border rounded-[18px] shadow-card overflow-hidden">
+            <div className="bg-card border border-line rounded-card shadow-raise overflow-hidden">
               <SettingsRow label="Users" href="/admin/users" />
               <SettingsRow label="Audit Log" href="/admin/audit" last />
             </div>
@@ -64,8 +64,8 @@ export default async function AdminHubPage() {
 function SettingsRow({ label, href, last }: { label: string; href: string; last?: boolean }) {
   return (
     <Link href={href}>
-      <div className={`flex items-center justify-between px-4 py-3.5 min-h-[52px] ${last ? "" : "border-b border-border-soft"}`}>
-        <span className="text-sm font-medium text-text">{label}</span>
+      <div className={`flex items-center justify-between px-4 py-3.5 min-h-[52px] ${last ? "" : "border-b border-line-soft"}`}>
+        <span className="text-body font-medium text-fg">{label}</span>
         <Chevron />
       </div>
     </Link>

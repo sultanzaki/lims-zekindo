@@ -69,7 +69,7 @@ export default function EditSampleForm({
         />
       </Field>
 
-      {state.error && <div className="text-xs font-medium text-danger">{state.error}</div>}
+      {state.error && <div className="text-label font-medium text-bad-fg">{state.error}</div>}
 
       <Button type="submit" disabled={pending} className="mt-1">
         {pending ? "Saving…" : "Save Changes"}

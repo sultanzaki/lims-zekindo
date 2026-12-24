@@ -19,11 +19,11 @@ export default function AssistantMarkdown({ content }: { content: string }) {
         ul: ({ children }) => <ul className="list-disc pl-4 mb-1.5 last:mb-0 flex flex-col gap-0.5">{children}</ul>,
         ol: ({ children }) => <ol className="list-decimal pl-4 mb-1.5 last:mb-0 flex flex-col gap-0.5">{children}</ol>,
         li: ({ children }) => <li className="pl-0.5">{children}</li>,
-        h1: ({ children }) => <div className="font-bold text-[13.5px] mb-1">{children}</div>,
-        h2: ({ children }) => <div className="font-bold text-[13px] mb-1">{children}</div>,
-        h3: ({ children }) => <div className="font-bold text-[12.5px] mb-1">{children}</div>,
-        code: ({ children }) => <code className="font-mono-data text-[11.5px] bg-black/5 rounded px-1 py-0.5">{children}</code>,
-        pre: ({ children }) => <pre className="font-mono-data text-[11px] bg-black/5 rounded-lg p-2 mb-1.5 overflow-x-auto">{children}</pre>,
+        h1: ({ children }) => <div className="font-bold text-body mb-1">{children}</div>,
+        h2: ({ children }) => <div className="font-bold text-body mb-1">{children}</div>,
+        h3: ({ children }) => <div className="font-bold text-label mb-1">{children}</div>,
+        code: ({ children }) => <code className="font-mono-data text-caption bg-black/5 rounded px-1 py-0.5">{children}</code>,
+        pre: ({ children }) => <pre className="font-mono-data text-caption bg-black/5 rounded-control p-2 mb-1.5 overflow-x-auto">{children}</pre>,
         a: ({ href, children }) =>
           href ? (
             <Link href={href} className="underline underline-offset-2 font-semibold">
@@ -34,7 +34,7 @@ export default function AssistantMarkdown({ content }: { content: string }) {
           ),
         table: ({ children }) => (
           <div className="overflow-x-auto mb-1.5">
-            <table className="text-[11.5px] border-collapse w-full">{children}</table>
+            <table className="text-caption border-collapse w-full">{children}</table>
           </div>
         ),
         th: ({ children }) => <th className="text-left font-bold border-b border-current/15 px-1.5 py-1">{children}</th>,

@@ -58,7 +58,7 @@ export default function DeviationForm({
         </select>
       </div>
       <input type="date" name="dueDate" defaultValue={dueDate ?? ""} className={inputClassSm} />
-      {state.error && <div className="text-xs text-danger">{state.error}</div>}
+      {state.error && <div className="text-label text-bad-fg">{state.error}</div>}
       <div className="flex gap-2">
         <Button type="submit" name="close" value="false" disabled={pending} variant="secondary" size="sm">
           Save

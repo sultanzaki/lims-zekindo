@@ -23,7 +23,7 @@ function formatBytes(bytes: number) {
 
 function FileIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B8DB8" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-500)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
       <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
       <path d="M14 2v6h6" />
     </svg>
@@ -52,32 +52,32 @@ export default function SampleReportPanel({
   const [state, formAction, pending] = useActionState(uploadAction, initialState);
 
   return (
-    <div className="bg-white border border-border rounded-[18px] shadow-card p-[15px] flex flex-col gap-3">
+    <div className="bg-card border border-line rounded-card shadow-raise p-[15px] flex flex-col gap-3">
       <SectionLabel>Report</SectionLabel>
-      <p className="text-xs text-muted -mt-1">
+      <p className="text-label text-fg-muted -mt-1">
         The finished report document for this sample — separate from the per-parameter documentation attached under each test.
       </p>
 
       {reports.length > 0 ? (
         <div className="flex flex-col gap-2">
           {reports.map((r) => (
-            <div key={r.id} className="flex items-center gap-2.5 bg-page-bg border border-border-soft rounded-[12px] px-3 py-2.5">
+            <div key={r.id} className="flex items-center gap-2.5 bg-page border border-line-soft rounded-control px-3 py-2.5">
               <FileIcon />
               <div className="flex-1 min-w-0">
                 {r.url ? (
-                  <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-medium text-primary truncate block">
+                  <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-body font-medium text-link truncate block">
                     {r.fileName}
                   </a>
                 ) : (
-                  <span className="text-[13px] font-medium text-faint truncate block">{r.fileName}</span>
+                  <span className="text-body font-medium text-fg-muted truncate block">{r.fileName}</span>
                 )}
-                <div className="text-[11px] text-faint mt-0.5">
+                <div className="text-caption text-fg-muted mt-0.5">
                   {formatBytes(r.fileSize)} · {r.uploadedBy}
                 </div>
               </div>
               {canManage && (
                 <form action={deleteAction.bind(null, r.id)}>
-                  <button type="submit" className="text-[11px] font-semibold text-danger cursor-pointer shrink-0">
+                  <button type="submit" className="text-caption font-semibold text-bad-fg cursor-pointer shrink-0">
                     Remove
                   </button>
                 </form>
@@ -86,24 +86,24 @@ export default function SampleReportPanel({
           ))}
         </div>
       ) : (
-        <div className="text-xs text-muted">No report uploaded yet.</div>
+        <div className="text-label text-fg-muted">No report uploaded yet.</div>
       )}
 
       {canUpload && (
-        <form action={formAction} className="flex items-center gap-2 pt-1 border-t border-border-soft">
+        <form action={formAction} className="flex items-center gap-2 pt-1 border-t border-line-soft">
           <input
             type="file"
             name="file"
             required
             accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
-            className="flex-1 text-[11px] text-muted file:mr-2 file:py-1.5 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:font-semibold file:bg-primary-soft file:text-primary-dark"
+            className="flex-1 text-caption text-fg-muted file:mr-2 file:py-1.5 file:px-2.5 file:rounded-full file:border-0 file:text-caption file:font-semibold file:bg-brand-100 file:text-link"
           />
           <Button type="submit" disabled={pending} size="sm" fullWidth={false} className="shrink-0 px-3.5">
             {pending ? "Uploading…" : "Upload"}
           </Button>
         </form>
       )}
-      {state.error && <div className="text-[11px] font-medium text-danger">{state.error}</div>}
+      {state.error && <div className="text-caption font-medium text-bad-fg">{state.error}</div>}
     </div>
   );
 }

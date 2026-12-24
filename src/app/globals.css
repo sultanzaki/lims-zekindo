@@ -2,31 +2,6 @@
 @import "../styles/tokens.css";
 
 :root {
-  --color-primary: #2b8db8;
-  --color-primary-dark: #1a5f7a;
-  --color-primary-soft: #e8f4fa;
-  --color-page-bg: #f4f8fa;
-  --color-surface: #ffffff;
-  --color-surface-alt: #edf3f7;
-  --color-border: #ecf1f4;
-  --color-border-soft: #f2f6f8;
-  --color-chip-bg: #eef2f5;
-  --color-text: #111111;
-  --color-muted: #7a8b94;
-  --color-faint: #93a6b0;
-  --color-success: #28a745;
-  --color-success-dark: #1e7a34;
-  --color-success-bg: #e6f4ea;
-  --color-warning: #f5a623;
-  --color-warning-dark: #9a6100;
-  --color-warning-bg: #fef3e0;
-  --color-danger: #d0021b;
-  --color-danger-bg: #fdecea;
-  --color-scanner-bg: #0b1418;
-  --shadow-card: 0 1px 2px rgba(16, 42, 58, 0.04), 0 8px 22px rgba(16, 42, 58, 0.05);
-  --shadow-card-sm: 0 1px 2px rgba(16, 42, 58, 0.04), 0 4px 12px rgba(16, 42, 58, 0.04);
-  --shadow-glow-primary: 0 6px 16px rgba(43, 141, 184, 0.26);
-
   /* Sidebar width, mirrored on every page's content offset (md:pl-[var(--sidebar-w)])
      so toggling collapse in Sidebar.tsx resizes both at once without prop drilling
      through a shared layout (this app has none — each page composes its own chrome). */
@@ -34,30 +9,6 @@
 }
 
 @theme inline {
-  --color-primary: var(--color-primary);
-  --color-primary-dark: var(--color-primary-dark);
-  --color-primary-soft: var(--color-primary-soft);
-  --color-page-bg: var(--color-page-bg);
-  --color-surface: var(--color-surface);
-  --color-surface-alt: var(--color-surface-alt);
-  --color-border: var(--color-border);
-  --color-border-soft: var(--color-border-soft);
-  --color-chip-bg: var(--color-chip-bg);
-  --color-text: var(--color-text);
-  --color-muted: var(--color-muted);
-  --color-faint: var(--color-faint);
-  --color-success: var(--color-success);
-  --color-success-dark: var(--color-success-dark);
-  --color-success-bg: var(--color-success-bg);
-  --color-warning: var(--color-warning);
-  --color-warning-dark: var(--color-warning-dark);
-  --color-warning-bg: var(--color-warning-bg);
-  --color-danger: var(--color-danger);
-  --color-danger-bg: var(--color-danger-bg);
-  --color-scanner-bg: var(--color-scanner-bg);
-  --shadow-card: var(--shadow-card);
-  --shadow-card-sm: var(--shadow-card-sm);
-  --shadow-glow-primary: var(--shadow-glow-primary);
   --font-sans: var(--font-poppins);
   --font-mono: var(--font-roboto-mono);
 }
@@ -109,15 +60,15 @@ html {
   overscroll-behavior-y: none;
 }
 
-/* No hardcoded background here on purpose — body's bg-page-bg Tailwind class
+/* No hardcoded background here on purpose — body's bg-page Tailwind class
    (set in layout.tsx) needs to be the only source of truth for this color.
    A previous version of this rule hardcoded `background: #ffffff` here as a
-   plain (unlayered) declaration, which silently beat the layered bg-page-bg
+   plain (unlayered) declaration, which silently beat the layered bg-page
    utility class on every screen regardless of that screen's actual design —
-   the real cause of a white flash/seam on bg-page-bg screens (e.g. the
+   the real cause of a white flash/seam on bg-page screens (e.g. the
    dashboard) during overscroll. Don't reintroduce a raw background here. */
 body {
-  color: var(--color-text);
+  color: var(--color-fg);
   font-family: var(--font-poppins), "Segoe UI", system-ui, sans-serif;
   overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
@@ -129,10 +80,10 @@ body {
    "View Certificate of Analysis" rendered as invisible blue-on-blue). */
 @layer base {
   a {
-    color: var(--color-primary);
+    color: var(--color-link);
   }
   a:hover {
-    color: var(--color-primary-dark);
+    color: var(--color-action-hover);
   }
 }
 
@@ -162,8 +113,8 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: var(--color-primary) !important;
-  box-shadow: 0 0 0 3px var(--color-primary-soft);
+  border-color: var(--color-link) !important;
+  box-shadow: 0 0 0 3px var(--color-brand-100);
 }
 
 /* Inline, borderless fields (e.g. the large result-entry value) opt out of
@@ -294,7 +245,7 @@ input.field-plain:focus {
 .skeleton-shimmer {
   position: relative;
   overflow: hidden;
-  background: var(--color-chip-bg);
+  background: var(--color-sunken);
   /* Invisible for the first moment, so a quick page change shows no flash of
      placeholders. */
   animation: fade-in 150ms ease-out 200ms both;
@@ -437,7 +388,7 @@ input.field-plain:focus {
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  border: 2px solid #2b8db8;
+  border: 2px solid var(--color-focus);
   animation: nfc-pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
@@ -465,7 +416,7 @@ input.field-plain:focus {
   width: 64px;
   height: 64px;
   border-radius: 9999px;
-  border: 3px solid #28a745;
+  border: 3px solid var(--color-ok-solid);
   animation: success-ring-burst 650ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 
@@ -826,18 +777,18 @@ input.field-plain:focus {
 button:not(:disabled):active {
   scale: 0.97;
 }
-a[class*="shadow-card"],
-a[class*="hover:bg-chip-bg"] {
+a[class*="shadow-raise"],
+a[class*="hover:bg-sunken"] {
   transition: translate 0.18s ease, scale 0.12s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 @media (hover: hover) {
-  a[class*="shadow-card"]:hover {
+  a[class*="shadow-raise"]:hover {
     translate: 0 -2px;
     box-shadow: 0 10px 24px rgba(16, 42, 58, 0.11);
   }
 }
-a[class*="shadow-card"]:active,
-a[class*="hover:bg-chip-bg"]:active {
+a[class*="shadow-raise"]:active,
+a[class*="hover:bg-sunken"]:active {
   scale: 0.985;
 }
 

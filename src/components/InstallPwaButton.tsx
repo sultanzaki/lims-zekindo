@@ -45,10 +45,10 @@ export default function InstallPwaButton() {
         await deferredPrompt.userChoice;
         setDeferredPrompt(null);
       }}
-      className="flex items-center justify-between px-4 py-3.5 min-h-[52px] w-full text-left cursor-pointer border-b border-border-soft"
+      className="flex items-center justify-between px-4 py-3.5 min-h-[52px] w-full text-left cursor-pointer border-b border-line-soft"
     >
-      <span className="text-sm font-medium text-text">Install App</span>
-      <span className="text-[11px] font-semibold text-primary">Add to Home Screen</span>
+      <span className="text-body font-medium text-fg">Install App</span>
+      <span className="text-caption font-semibold text-link">Add to Home Screen</span>
     </button>
   );
 }

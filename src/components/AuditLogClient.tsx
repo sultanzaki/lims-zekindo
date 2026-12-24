@@ -129,12 +129,12 @@ export default function AuditLogClient({ insights,
       {/* Desktop header + toolbar */}
       <div className="hidden md:flex md:items-start md:justify-between md:gap-6 md:pr-10">
         <div>
-          <div className="text-[20px] font-bold text-text tracking-tight">Audit Log</div>
-          <div className="text-[13px] text-muted mt-0.5">Most recent {entries.length} events</div>
+          <div className="text-title font-bold text-fg tracking-tight">Audit Log</div>
+          <div className="text-body text-fg-muted mt-0.5">Most recent {entries.length} events</div>
         </div>
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-2 h-[38px] px-3 rounded-[10px] bg-white border border-border w-[260px]">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#93A6B0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+          <div className="flex items-center gap-2 h-[38px] px-3 rounded-control bg-card border border-line w-[260px]">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-ink-400)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
               <circle cx="11" cy="11" r="7" />
               <path d="M21 21l-4.35-4.35" />
             </svg>
@@ -143,12 +143,12 @@ export default function AuditLogClient({ insights,
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by actor, action, or entity…"
-              className="border-none bg-transparent text-[13px] text-text flex-1 outline-none placeholder:text-faint min-w-0"
+              className="border-none bg-transparent text-body text-fg flex-1 outline-none placeholder:text-ink-400 min-w-0"
             />
           </div>
           <button
             onClick={() => downloadCsv(filtered)}
-            className="flex items-center gap-1.5 h-[38px] px-4 rounded-[10px] bg-white border border-border text-[13px] font-semibold text-primary-dark cursor-pointer"
+            className="flex items-center gap-1.5 h-[38px] px-4 rounded-control bg-card border border-line text-body font-semibold text-link cursor-pointer"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
@@ -162,14 +162,14 @@ export default function AuditLogClient({ insights,
 
       {/* Mobile header + search (unchanged) */}
       <div className="md:hidden flex items-center justify-between gap-3">
-        <div className="text-[11px] text-muted">Most recent {entries.length} events</div>
-        <button onClick={() => downloadCsv(filtered)} className="text-xs font-semibold text-primary cursor-pointer">
+        <div className="text-caption text-fg-muted">Most recent {entries.length} events</div>
+        <button onClick={() => downloadCsv(filtered)} className="text-label font-semibold text-link cursor-pointer">
           Export CSV
         </button>
       </div>
 
-      <div className="md:hidden flex items-center gap-2 bg-chip-bg border border-border rounded-[13px] px-3.5 py-2.5">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7A8B94" strokeWidth="2" className="shrink-0">
+      <div className="md:hidden flex items-center gap-2 bg-sunken border border-line rounded-control px-3.5 py-2.5">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-fg-muted)" strokeWidth="2" className="shrink-0">
           <circle cx="11" cy="11" r="7" />
           <path d="M21 21l-4.35-4.35" />
         </svg>
@@ -178,7 +178,7 @@ export default function AuditLogClient({ insights,
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by actor, action, or entity…"
-          className="border-none bg-transparent text-[15px] text-text flex-1 outline-none placeholder:text-faint min-w-0"
+          className="border-none bg-transparent text-heading text-fg flex-1 outline-none placeholder:text-ink-400 min-w-0"
         />
       </div>
 
@@ -193,20 +193,20 @@ export default function AuditLogClient({ insights,
               <button
                 key={opt}
                 onClick={() => setCategory(opt)}
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold px-3.5 py-2 rounded-full whitespace-nowrap shrink-0 cursor-pointer border transition-colors duration-150"
+                className="inline-flex items-center gap-1.5 text-body font-semibold px-3.5 py-2 rounded-full whitespace-nowrap shrink-0 cursor-pointer border transition-colors duration-150"
                 style={{
-                  background: active ? "#1A5F7A" : "#FFFFFF",
-                  color: active ? "#ffffff" : "#444444",
-                  borderColor: active ? "#1A5F7A" : "#E3EAEF",
+                  background: active ? "var(--color-brand-700)" : "var(--color-card)",
+                  color: active ? "var(--color-action-fg)" : "var(--color-fg-secondary)",
+                  borderColor: active ? "var(--color-brand-700)" : "var(--color-line)",
                 }}
               >
                 <span>{opt === "All" ? "All" : style!.label}</span>
-                <span className="text-[11px] font-bold opacity-75 font-mono-data">{categoryCounts[opt] ?? 0}</span>
+                <span className="text-caption font-bold opacity-75 font-mono-data">{categoryCounts[opt] ?? 0}</span>
               </button>
             );
           })}
         </div>
-        <div className="pointer-events-none absolute top-0 right-0 bottom-0.5 w-8 bg-gradient-to-l from-page-bg to-transparent md:hidden" />
+        <div className="pointer-events-none absolute top-0 right-0 bottom-0.5 w-8 bg-gradient-to-l from-page to-transparent md:hidden" />
       </div>
 
       {/* Mobile: grouped card feed */}
@@ -214,8 +214,8 @@ export default function AuditLogClient({ insights,
         {groups.map((group) => (
           <div key={group.label}>
             <div className="pt-3 pb-1.5 flex items-baseline justify-between">
-              <span className="text-[11px] font-bold text-muted tracking-[0.08em] uppercase">{group.label}</span>
-              <span className="text-[11px] text-faint font-mono-data">{group.items.length}</span>
+              <span className="text-caption font-bold text-fg-muted tracking-[0.08em] uppercase">{group.label}</span>
+              <span className="text-caption text-fg-muted font-mono-data">{group.items.length}</span>
             </div>
             <div className="flex flex-col gap-2">
               {group.items.map((e, i) => {
@@ -223,25 +223,25 @@ export default function AuditLogClient({ insights,
                 return (
                   <div
                     key={e.id}
-                    className="bg-white border border-border rounded-2xl shadow-card-sm p-3.5"
+                    className="bg-card border border-line rounded-card shadow-raise p-3.5"
                   >
                     <div className="flex items-start gap-2.5">
                       <div
-                        className="w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0 mt-px"
+                        className="w-8 h-8 rounded-control flex items-center justify-center shrink-0 mt-px"
                         style={{ background: style.bg }}
                       >
                         <CategoryIcon category={e.category} color={style.color} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline justify-between gap-2.5">
-                          <span className="text-[13px] font-semibold text-text leading-snug">{e.label}</span>
-                          <span className="text-[11px] text-faint whitespace-nowrap shrink-0">{formatDateTime(e.createdAt)}</span>
+                          <span className="text-body font-semibold text-fg leading-snug">{e.label}</span>
+                          <span className="text-caption text-fg-muted whitespace-nowrap shrink-0">{formatDateTime(e.createdAt)}</span>
                         </div>
-                        <div className="text-[12px] text-muted mt-0.5">
+                        <div className="text-label text-fg-muted mt-0.5">
                           {e.actorName}
                           {" · "}
                           {e.entityType === "Sample" ? (
-                            <Link href={`/samples/${e.entityId}`} className="font-mono-data text-primary font-semibold">
+                            <Link href={`/samples/${e.entityId}`} className="font-mono-data text-link font-semibold">
                               {e.entityType} {e.entityId}
                             </Link>
                           ) : e.entityLabel ? (
@@ -251,7 +251,7 @@ export default function AuditLogClient({ insights,
                           )}
                         </div>
                         {[e.detail, metadataSummary(e.metadata)].filter(Boolean).length > 0 && (
-                          <div className="text-[12px] text-faint mt-1 leading-snug">
+                          <div className="text-label text-fg-muted mt-1 leading-snug">
                             {[e.detail, metadataSummary(e.metadata)].filter(Boolean).join(" · ")}
                           </div>
                         )}
@@ -266,23 +266,23 @@ export default function AuditLogClient({ insights,
       </div>
 
       {/* Desktop: table */}
-      <div className="hidden md:block bg-white border border-border rounded-2xl shadow-card-sm overflow-hidden">
+      <div className="hidden md:block bg-card border border-line rounded-card shadow-raise overflow-hidden">
         <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-left border-collapse">
           <thead>
-            <tr className="border-b border-border-soft">
-              <th className="text-[11px] font-semibold text-faint uppercase tracking-wider py-2.5 px-4">Event</th>
-              <th className="text-[11px] font-semibold text-faint uppercase tracking-wider py-2.5 px-3">Actor</th>
-              <th className="text-[11px] font-semibold text-faint uppercase tracking-wider py-2.5 px-3">Entity</th>
-              <th className="text-[11px] font-semibold text-faint uppercase tracking-wider py-2.5 px-3">Detail</th>
-              <th className="text-[11px] font-semibold text-faint uppercase tracking-wider py-2.5 px-3 pr-4">Time</th>
+            <tr className="border-b border-line-soft">
+              <th className="text-caption font-semibold text-fg-muted uppercase tracking-wider py-2.5 px-4">Event</th>
+              <th className="text-caption font-semibold text-fg-muted uppercase tracking-wider py-2.5 px-3">Actor</th>
+              <th className="text-caption font-semibold text-fg-muted uppercase tracking-wider py-2.5 px-3">Entity</th>
+              <th className="text-caption font-semibold text-fg-muted uppercase tracking-wider py-2.5 px-3">Detail</th>
+              <th className="text-caption font-semibold text-fg-muted uppercase tracking-wider py-2.5 px-3 pr-4">Time</th>
             </tr>
           </thead>
           <tbody>
             {groups.flatMap((group) => [
               <tr key={`${group.label}-header`}>
                 <td colSpan={5} className="p-0">
-                  <div className="px-4 pt-2.5 pb-1 text-[11px] font-bold text-faint uppercase tracking-wider bg-[#FAFBFC]">
+                  <div className="px-4 pt-2.5 pb-1 text-caption font-bold text-fg-muted uppercase tracking-wider bg-page">
                     {group.label}
                   </div>
                 </td>
@@ -290,31 +290,31 @@ export default function AuditLogClient({ insights,
               ...group.items.map((e) => {
                 const style = AUDIT_CATEGORY_STYLE[e.category];
                 return (
-                  <tr key={e.id} className="border-b border-border-soft last:border-b-0 hover:bg-chip-bg transition-colors">
+                  <tr key={e.id} className="border-b border-line-soft last:border-b-0 hover:bg-sunken transition-colors">
                     <td className="py-2.5 px-4">
                       <div className="flex items-center gap-2">
                         <div className="w-6 h-6 rounded-[7px] flex items-center justify-center shrink-0" style={{ background: style.bg }}>
                           <CategoryIcon category={e.category} color={style.color} />
                         </div>
-                        <span className="text-[13px] font-semibold text-text whitespace-nowrap">{e.label}</span>
+                        <span className="text-body font-semibold text-fg whitespace-nowrap">{e.label}</span>
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-[13px] text-muted whitespace-nowrap">{e.actorName}</td>
-                    <td className="py-2.5 px-3 text-[13px] whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-body text-fg-muted whitespace-nowrap">{e.actorName}</td>
+                    <td className="py-2.5 px-3 text-body whitespace-nowrap">
                       {e.entityType === "Sample" ? (
-                        <Link href={`/samples/${e.entityId}`} className="font-mono-data text-primary font-semibold hover:underline">
+                        <Link href={`/samples/${e.entityId}`} className="font-mono-data text-link font-semibold hover:underline">
                           {e.entityType} {e.entityId}
                         </Link>
                       ) : e.entityLabel ? (
-                        <span className="text-muted">{e.entityType} · {e.entityLabel}</span>
+                        <span className="text-fg-muted">{e.entityType} · {e.entityLabel}</span>
                       ) : (
-                        <span className="text-muted font-mono-data">{e.entityType} {e.entityId}</span>
+                        <span className="text-fg-muted font-mono-data">{e.entityType} {e.entityId}</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-[12px] text-faint max-w-[320px] truncate">
+                    <td className="py-2.5 px-3 text-label text-fg-muted max-w-[320px] truncate">
                       {[e.detail, metadataSummary(e.metadata)].filter(Boolean).join(" · ") || "—"}
                     </td>
-                    <td className="py-2.5 px-3 pr-4 text-[12px] text-faint whitespace-nowrap">{formatDateTime(e.createdAt)}</td>
+                    <td className="py-2.5 px-3 pr-4 text-label text-fg-muted whitespace-nowrap">{formatDateTime(e.createdAt)}</td>
                   </tr>
                 );
               }),
@@ -328,7 +328,7 @@ export default function AuditLogClient({ insights,
 
       {hasMore && (
         <div className="flex flex-col items-center gap-1.5 pt-1">
-          {loadError && <div className="text-xs text-danger">{loadError}</div>}
+          {loadError && <div className="text-label text-bad-fg">{loadError}</div>}
           <button
             type="button"
             disabled={loadingMore}
@@ -350,7 +350,7 @@ export default function AuditLogClient({ insights,
                 setLoadingMore(false);
               }
             }}
-            className="text-[13px] font-semibold px-5 py-2.5 rounded-full border border-border bg-white text-primary-dark hover:bg-chip-bg transition-colors disabled:opacity-50 cursor-pointer"
+            className="text-body font-semibold px-5 py-2.5 rounded-full border border-line bg-card text-link hover:bg-sunken transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loadingMore ? "Loading…" : "Load older events"}
           </button>

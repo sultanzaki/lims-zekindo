@@ -37,10 +37,10 @@ export function relativeTime(date: Date | string): string {
 export function dueLabelFor(receivedDate: Date, targetTatHours: number): { label: string; color: string } {
   const dueAt = receivedDate.getTime() + targetTatHours * 60 * 60 * 1000;
   const hoursLeft = (dueAt - Date.now()) / (60 * 60 * 1000);
-  if (hoursLeft <= 0) return { label: "Overdue", color: "#D0021B" };
-  if (hoursLeft < 1) return { label: "Due <1h", color: "#F5A623" };
-  if (hoursLeft < 24) return { label: `Due in ${Math.round(hoursLeft)}h`, color: "#F5A623" };
-  return { label: `Due in ${Math.round(hoursLeft / 24)}d`, color: "#7A8B94" };
+  if (hoursLeft <= 0) return { label: "Overdue", color: "var(--color-bad-solid)" };
+  if (hoursLeft < 1) return { label: "Due <1h", color: "var(--color-warn-accent)" };
+  if (hoursLeft < 24) return { label: `Due in ${Math.round(hoursLeft)}h`, color: "var(--color-warn-accent)" };
+  return { label: `Due in ${Math.round(hoursLeft / 24)}d`, color: "var(--color-fg-muted)" };
 }
 
 export function dayGroupLabel(date: Date): "Today" | "Yesterday" | "Earlier" {

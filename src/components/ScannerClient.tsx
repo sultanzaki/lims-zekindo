@@ -66,12 +66,12 @@ export default function ScannerClient() {
     };
   }, [router]);
 
-  const cornerColor = status === "found" ? "#28A745" : "#2B8DB8";
+  const cornerColor = status === "found" ? "var(--color-ok-solid)" : "var(--color-brand-500)";
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center gap-6 px-6 py-8 mx-3.5 mt-3.5 mb-2.5 pb-bottom-nav bg-scanner-bg rounded-[20px]">
+    <div className="flex-1 flex flex-col items-center justify-center gap-6 px-6 py-8 mx-3.5 mt-3.5 mb-2.5 pb-bottom-nav bg-ink-900 rounded-card">
       <div
-        className={`relative w-[232px] h-[232px] rounded-[20px] overflow-hidden bg-white/[0.04] ${
+        className={`relative w-[232px] h-[232px] rounded-card overflow-hidden bg-white/[0.04] ${
           status === "scanning" ? "frame-glow" : ""
         }`}
       >
@@ -83,14 +83,14 @@ export default function ScannerClient() {
         {status === "scanning" && (
           <div
             className="scan-line absolute left-5 right-5 h-[2px]"
-            style={{ background: "#2B8DB8", boxShadow: "0 0 14px rgba(43,141,184,0.9)" }}
+            style={{ background: "var(--color-brand-500)", boxShadow: "0 0 14px rgba(43,141,184,0.9)" }}
           />
         )}
         {status === "found" && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/35">
             <div className="relative w-16 h-16 flex items-center justify-center">
               <span className="success-ring-burst" />
-              <div className="success-pop relative z-10 w-14 h-14 rounded-full bg-success flex items-center justify-center shadow-[0_4px_16px_rgba(40,167,69,0.5)]">
+              <div className="success-pop relative z-10 w-14 h-14 rounded-full bg-ok-solid flex items-center justify-center shadow-[0_4px_16px_rgba(40,167,69,0.5)]">
                 <CheckIcon />
               </div>
             </div>
@@ -100,8 +100,8 @@ export default function ScannerClient() {
 
       <div
         key={status}
-        className={`text-center text-[14px] leading-relaxed ${
-          status === "found" ? "pop-in text-[#6EE7A8] font-semibold" : "text-[#B4C6CF]"
+        className={`text-center text-body leading-relaxed ${
+          status === "found" ? "pop-in text-[#6EE7A8] font-semibold" : "text-ink-300"
         } ${status === "error" ? "shake-x" : ""}`}
       >
         {status === "starting" && "Requesting camera access…"}
@@ -128,7 +128,7 @@ export default function ScannerClient() {
           value={manualId}
           onChange={(e) => setManualId(e.target.value)}
           placeholder="Enter Sample ID e.g. LAB-24-0143"
-          className="text-sm px-4 py-3.5 rounded-[13px] border border-white/15 bg-white/10 text-white placeholder:text-[#8C97A6]"
+          className="text-body px-4 py-3.5 rounded-control border border-white/15 bg-white/10 text-action-fg placeholder:text-[#8C97A6]"
         />
         <Button type="submit">Look Up Sample ID</Button>
       </form>
@@ -152,7 +152,7 @@ function Corner({ pos, color }: { pos: CornerPos; color: string }) {
 
 function CheckIcon() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--color-action-fg)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20 6L9 17l-5-5" />
     </svg>
   );
